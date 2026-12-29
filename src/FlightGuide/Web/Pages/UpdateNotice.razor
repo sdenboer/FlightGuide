@@ -10,7 +10,7 @@
     <FluentDialogBody>
         <TitleTemplate>FlightGuide @state.NewVersion</TitleTemplate>
         <ChildContent>
-            <FluentText Block="true">FlightGuide closes and starts again. Your settings and data stay.</FluentText>
+            <FluentText Block="true">FlightGuide will restart.</FluentText>
             @if (state.IsRunning)
             {
                 <FluentProgressBar Value="state.Percent" Width="100%" />
