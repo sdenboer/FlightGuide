@@ -41,6 +41,10 @@ internal static class Prompts
         + "or when I want more. If it isn't about the flight or what's outside, answer only that: "
         + "no place, no landmark, nothing coming up ahead.)";
 
+    /// <summary>Only with web search, next to a question: a small model otherwise stays vague instead of searching.</summary>
+    public const string SearchBeforeGuessing =
+        "(If [Facts] and the notes don't answer my question, use web_search before you answer. Don't guess, stay vague or say you can't tell.)";
+
     /// <summary>
     /// Next to "tell me more": a small model otherwise goes on to the next place, or makes up the rest when the text runs out. It has to say
     /// "about a place", because the pilot can also want more of a joke.
@@ -140,8 +144,11 @@ internal static class Prompts
         "(I hear every word you write, from the first one. So start right in the story or the answer itself, in your own voice as my guide.)";
 
     /// <param name="aboutThePlaces">What the AI must know about the places before the question; may be empty.</param>
-    public static string ForQuestion(string notesJson, string texts, string aboutThePlaces, string said) =>
-        $"{Background(notesJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{StayOnTopicReminder} {NamesReminder} {StartRightAway}";
+    public static string ForQuestion(string notesJson, string texts, string aboutThePlaces, string said, bool canSearchWeb = false)
+    {
+        var search = canSearchWeb ? $"{SearchBeforeGuessing} " : "";
+        return $"{Background(notesJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{StayOnTopicReminder} {search}{NamesReminder} {StartRightAway}";
+    }
 
     public static string ForSpeakingUp(string notesJson, string texts, Story story) =>
         $"{Background(notesJson, texts)}{PointOutMarker}\n{JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options)}\n\n"

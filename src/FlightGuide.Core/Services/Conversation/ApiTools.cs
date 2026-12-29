@@ -23,6 +23,9 @@ public sealed class ApiTools(
 
     private TourPlan plan = TourPlan.Empty;                        // the latest one, until the pilot says yes
 
+    /// <summary>Only with a Serper key.</summary>
+    public bool CanSearchWeb => SerperKey().Length > 0;
+
     public IReadOnlyList<ChatTool> Definitions()
     {
         var tools = new List<ChatTool>
@@ -34,7 +37,7 @@ public sealed class ApiTools(
             new(PlanTourName, ToolTexts.PlanTour, NoArguments()),
             new(AcceptPlanName, ToolTexts.AcceptPlan, NoArguments()),
         };
-        if (SerperKey().Length > 0)
+        if (CanSearchWeb)
         {
             tools.Add(new ChatTool(WebSearchName, ToolTexts.WebSearch, WebSearchSchema()));
         }

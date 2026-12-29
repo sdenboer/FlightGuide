@@ -228,7 +228,8 @@ public sealed partial class ChatTurn(
         var texts = facts?.ForQuestion(notes, said, lastTold) ?? "";
         var aboutSelected = justSelected is null ? "" : Prompts.JustSelected(justSelected);
         var onlyFromTheTexts = texts.Length > 0 ? Prompts.OnlyFromTheTexts : "";
-        return Prompts.ForQuestion(notesJson, texts, aboutSelected + Prompts.PlacesOnAskedSide(notes, said) + onlyFromTheTexts, said);
+        var aboutThePlaces = aboutSelected + Prompts.PlacesOnAskedSide(notes, said) + onlyFromTheTexts;
+        return Prompts.ForQuestion(notesJson, texts, aboutThePlaces, said, toolbox.CanSearchWeb);
     }
 
     /// <param name="tools">None for a region story: with tools a small model says "let me look", and that is then the whole story.</param>

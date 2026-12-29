@@ -80,6 +80,32 @@ public class ChatTurnTests
         Assert.DoesNotContain("[That side]", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
     }
 
+    [Theory]
+    [InlineData("serper", true)]
+    [InlineData("", false)]
+    public void Only_with_a_serper_key_a_question_asks_to_search_before_guessing(string key, bool expected)
+    {
+        secrets.Keys["SERPER_API_KEY"] = key;
+        var claude = new FakeClaude(Streams.Text("Sure."));
+
+        ConversationWith(claude).Turn("Do a lot of people live here?");
+
+        Assert.Equal(expected, ((string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!).Contains(Prompts.SearchBeforeGuessing));
+    }
+
+    [Fact]
+    public void Tell_me_more_does_not_ask_to_search()
+    {
+        secrets.Keys["SERPER_API_KEY"] = "serper";
+        var claude = new FakeClaude(Streams.Text("A tower."), Streams.Text("Old."));
+        var chat = ConversationWith(claude, facts: FactsAboutTheDomTower());
+
+        chat.Turn("What's that?");
+        chat.Turn("Tell me more");
+
+        Assert.DoesNotContain(Prompts.SearchBeforeGuessing, (string)claude.Sent[1]["messages"]!.FromEnd(1)["content"]!);
+    }
+
     [Fact]
     public void Speaking_up_gets_the_text_of_its_place()
     {
