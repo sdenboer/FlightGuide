@@ -914,7 +914,7 @@ public class VoiceChatTests
 
         voiceChat.TestVoice();
 
-        Assert.Contains("Dom tower", voice.Said[0]);
+        Assert.Contains("Hi", voice.Said[0]);
         Assert.Equal("That is the Merwedekanaal.", voice.Said[1]);
     }
 

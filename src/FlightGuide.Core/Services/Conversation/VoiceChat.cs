@@ -28,7 +28,7 @@ public sealed class VoiceChat(
 {
     private const int PlaceNamesForWhisper = 15;
     private const string SpeechDoesNotLoad = "Speech does not load, see Log";
-    private const string DomTower = "Out your left window, that's the Dom tower, the tallest church tower in the Netherlands.";
+    private const string ExampleMessage = "Hi there. I'm your tour guide. Pleased to meet you!";
 
     private static readonly TimeSpan WhenIdle = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan WhenNotListening = TimeSpan.FromSeconds(1);
@@ -217,7 +217,7 @@ public sealed class VoiceChat(
         }
 
         voice.Stop();
-        voice.Say(session.LastReply() ?? DomTower);
+        voice.Say(session.LastReply() ?? ExampleMessage);
         return new TestVoiceResult(true, null);
     }
 
