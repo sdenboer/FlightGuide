@@ -1,0 +1,10 @@
+@* One choice from a list. The names are what you see, the keys are what is saved. *@
+<FluentSelect TOption="Choice" TValue="string" Width="100%" Label="@Label" Items="Choices" OptionValue="choice => choice.Key" OptionText="choice => choice.Value"
+              Value="@Value" ValueChanged="ValueChanged" />
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IEnumerable<Choice> Choices { get; set; } = [];
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+}

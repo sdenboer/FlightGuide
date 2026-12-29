@@ -1,0 +1,29 @@
+{
+    "content":  [
+                    {
+                        "path":  "html_ui/icons/toolbar/ICON_TOOLBAR_FLIGHTGUIDE_SUBS.svg",
+                        "size":  11182,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "html_ui/InGamePanels/FlightGuideSubtitles/SubtitlesPanel.css",
+                        "size":  882,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "html_ui/InGamePanels/FlightGuideSubtitles/SubtitlesPanel.html",
+                        "size":  1140,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "html_ui/InGamePanels/FlightGuideSubtitles/SubtitlesPanel.js",
+                        "size":  1459,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "InGamePanels/flightguide-toolbar-subtitles.spb",
+                        "size":  708,
+                        "date":  134429390780000002
+                    }
+                ]
+}

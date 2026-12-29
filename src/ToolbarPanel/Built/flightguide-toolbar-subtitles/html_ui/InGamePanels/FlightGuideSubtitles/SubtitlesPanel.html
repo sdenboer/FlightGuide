@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<link rel="stylesheet" href="/SCSS/common.css">
+	<link rel="stylesheet" href="SubtitlesPanel.css">
+	<script src="/JS/coherent.js"></script>
+	<script src="/JS/common.js"></script>
+	<script src="/JS/dataStorage.js"></script>
+	<script src="/JS/buttons.js"></script>
+	<script src="/JS/SimVar.js"></script>
+	<script src="/JS/Services/ToolBarPanels.js"></script>
+	<script src="/Pages/VCockpit/Instruments/Shared/BaseInstrument.js"></script>
+	<link rel="import" href="/templates/NewPushButton/NewPushButton.html">
+	<link rel="import" href="/templates/ingameUi/ingameUi.html">
+	<link rel="import" href="/templates/ingameUiHeader/ingameUiHeader.html">
+	<script src="SubtitlesPanel.js"></script>
+</head>
+<body class="border-box">
+	<ingamepanel-flightguide-subtitles>
+		<ingame-ui id="FlightGuideSubtitles" panel-id="PANEL_FLIGHTGUIDE_SUBS" title="FG Subs" class="ingameUiFrame panelInvisible" content-fit="true" resize="both" min-width="480" min-height="130">
+			<iframe id="SubtitlesPage"></iframe>
+		</ingame-ui>
+	</ingamepanel-flightguide-subtitles>
+</body>
+</html>

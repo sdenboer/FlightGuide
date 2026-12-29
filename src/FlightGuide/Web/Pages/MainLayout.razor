@@ -1,0 +1,62 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime Browser
+@inject IThemeService Theme
+@inject SettingsEditor Settings
+
+<FluentLayout MobileBreakdownWidth="0">
+    <FluentLayoutItem Area="LayoutArea.Navigation" Width="@(isMenuSmall ? "48px" : MenuWidth)" Style="overflow: clip">
+        <FluentNav Width="@MenuWidth" UseIcons="true" BackgroundColor="var(--colorNeutralBackground3)" Style="height: 100vh; white-space: nowrap">
+            <FluentNavItem Title="@(isMenuSmall ? "Expand navigation" : "Collapse navigation")" OnClick="ResizeMenuAsync" IconRest="@(isMenuSmall ? new Icons.Size20.PanelLeftExpand() : new Icons.Size20.PanelLeftContract())" />
+            <FluentNavItem Href="/" Match="NavLinkMatch.All" IconRest="@(new Icons.Size20.Airplane())">Flight</FluentNavItem>
+            <FluentNavItem Href="/data" IconRest="@(new Icons.Size20.Database())">Data</FluentNavItem>
+            <FluentNavItem Href="/log" IconRest="@(new Icons.Size20.DocumentText())">Log</FluentNavItem>
+            <FluentNavItem Href="/settings" IconRest="@(new Icons.Size20.Settings())">Settings</FluentNavItem>
+            <FluentSpacer />
+            <UpdateNotice />
+            <ReadyCheck />
+        </FluentNav>
+    </FluentLayoutItem>
+    <FluentLayoutItem Area="LayoutArea.Content">
+        <div style="padding: 16px">
+            @foreach (var problem in Settings.Problems)
+            {
+                <FluentMessageBar Intent="MessageBarIntent.Error" AllowDismiss="false">@problem</FluentMessageBar>
+            }
+            <PageErrors @ref="pageErrors">
+                <ChildContent>@Body</ChildContent>
+                <ErrorContent Context="problem">
+                    <FluentMessageBar Intent="MessageBarIntent.Error" AllowDismiss="false">Something went wrong: @problem.Message Open the page again to try once more.</FluentMessageBar>
+                </ErrorContent>
+            </PageErrors>
+        </div>
+    </FluentLayoutItem>
+</FluentLayout>
+<FluentProviders />
+
+@code {
+    private const string MenuWidth = "144px";
+    private const string SmallMenuKey = "smallMenu";
+
+    private PageErrors? pageErrors;
+    private bool isMenuSmall;
+
+    /// <summary>Another page was opened: an error on the one before it is over.</summary>
+    protected override void OnParametersSet() => pageErrors?.Recover();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ThemeChoice.ShowAsync(Theme, await ThemeChoice.ReadAsync(Browser));
+            isMenuSmall = await Browser.InvokeAsync<string?>("localStorage.getItem", SmallMenuKey) == "yes";
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>Small: only the icons, the names are cut off. It stays that way after a restart.</summary>
+    private async Task ResizeMenuAsync()
+    {
+        isMenuSmall = !isMenuSmall;
+        await Browser.InvokeVoidAsync("localStorage.setItem", SmallMenuKey, isMenuSmall ? "yes" : "no");
+    }
+}

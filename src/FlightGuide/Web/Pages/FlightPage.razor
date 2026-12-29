@@ -1,0 +1,121 @@
+@page "/"
+@inherits LivePage
+@inject ITourGuide Guide
+@inject SettingsEditor Settings
+@inject VoiceChat VoiceChat
+
+<TourBar UsesAi="settings.UseAi" />
+<FluentGrid Spacing="4">
+    <FluentGridItem Xs="8">
+        <FlightMapView @ref="mapView" Map="map" SelectedKey="@selected?.Key" OnPicked="SelectOnTheMap" />
+        <GreyText>@Over()</GreyText>
+    </FluentGridItem>
+    <FluentGridItem Xs="4">
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="12px" Style="height: calc(100vh - 114px)">
+            <FluentCard Width="100%" Style="flex-shrink: 0">
+                @if (settings.TalksItself())
+                {
+                    <ConversationBox Lines="guide.Conversation" />
+                }
+                @if (settings.UseAi)
+                {
+                    <TalkStatus IsApiMode="settings.AnswersThroughApi()" Guide="guide" />
+                }
+                else
+                {
+                    <FluentText>@TalkLine.WithoutAi(guide)</FluentText>
+                }
+            </FluentCard>
+            @if (notes.IsOk())
+            {
+                <FluentCard Width="100%" Style="overflow-y: auto">
+                    @if (selected is not null && !IsInAList(selected))
+                    {
+                        <FluentText Weight="TextWeight.Semibold">On the map</FluentText>
+                        @Row(selected)
+                    }
+                    @foreach (var group in groups)
+                    {
+                        <FluentText @key="group.Title" Weight="TextWeight.Semibold" Block="true" Style="margin-top: 12px">@group.Title</FluentText>
+                        @foreach (var place in group.Places)
+                        {
+                            @Row(place)
+                        }
+                    }
+                    @if (groups.Count == 0)
+                    {
+                        <FluentText>No places</FluentText>
+                    }
+                </FluentCard>
+            }
+        </FluentStack>
+    </FluentGridItem>
+</FluentGrid>
+
+@code {
+    private FlightNotes notes = null!;
+    private FlightMap map = FlightMap.Empty;
+    private VoiceChatState guide = null!;
+    private IReadOnlyList<PlaceGroup> groups = [];
+    private ShownPlace? selected;
+    private FlightMapView mapView = null!;
+    private GuideSettings settings = null!;
+
+    protected override Task ReadAsync()
+    {
+        notes = Guide.CurrentNotes();
+        map = Guide.CurrentMap();
+        guide = VoiceChat.State();
+        settings = Settings.Current;
+        groups = notes.IsOk() ? PlaceGroups.Of(notes, map) : [];
+        selected = notes.IsOk() ? WhereItIsNow(selected) : null;
+        return Task.CompletedTask;
+    }
+
+    private RenderFragment Row(ShownPlace place) =>
+        @<PlaceRow @key="place.Key" Place="place" IsOpen="@(place.Key == selected?.Key)" CanTell="@(CanTellAbout(place))" IsThinking="@(guide.Status.Phase == GuidePhase.Thinking)"
+                   OnClick="() => SelectInTheList(place)" OnChange="ReadAsync" />;
+
+    /// <summary>While you fly, a place goes from ahead to around you to passed: it stays the selected one.</summary>
+    private ShownPlace? WhereItIsNow(ShownPlace? place)
+    {
+        if (place is null)
+        {
+            return null;
+        }
+
+        var shown = groups.SelectMany(group => group.Places).ToList();
+        return shown.Find(other => other.Key == place.Key)
+            ?? shown.Find(other => other.Marker.Name == place.Marker.Name)
+            ?? PlaceGroups.OnTheMap(place.Marker, map);
+    }
+
+    private bool IsInAList(ShownPlace place) => groups.Any(group => group.Places.Any(other => other.Key == place.Key));
+
+    private async Task SelectInTheList(ShownPlace place)
+    {
+        selected = place.Key == selected?.Key ? null : place;
+        if (selected is not null)
+        {
+            await mapView.ShowAsync(selected);
+        }
+    }
+
+    private async Task SelectOnTheMap(MapMarker marker)
+    {
+        selected = WhereItIsNow(PlaceGroups.OnTheMap(marker, map));
+        await Task.Yield();                    // the list opens the place first
+        await mapView.ShowInTheListAsync();
+    }
+
+    /// <summary>Only about a place with an article, because there is nothing to tell otherwise, and not in Claude Desktop, which cannot be made to talk.</summary>
+    private bool CanTellAbout(ShownPlace place) =>
+        settings.TalksItself() && place.Marker.Wikipedia && guide.Status.IsReadyOrThinking;
+
+    private string Over()
+    {
+        var crossed = notes.CrossedInto is { } into ? $"Just crossed into {into}" : "";
+        var region = notes.Region?.Split(" (")[0] ?? "";
+        return WayThere.Join(crossed.Length > 0 ? crossed : region, crossed.Length > 0 ? "" : notes.Country ?? "");
+    }
+}

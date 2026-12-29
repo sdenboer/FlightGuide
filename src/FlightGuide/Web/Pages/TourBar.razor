@@ -1,0 +1,41 @@
+@inject FilterPicker Filters
+@inject IDialogService Dialogs
+
+<FluentStack VerticalAlignment="VerticalAlignment.Bottom" HorizontalGap="8px" Style="margin-bottom: 16px">
+    <FluentSelect TOption="ListedTour" TValue="string" Label="Tour" Items="listing.Tours.OrderByDescending(tour => tour.Mine == true)" OptionValue="tour => tour.Id" OptionText="tour => tour.Label"
+                  Value="listing.Tour" ValueChanged="tour => listing = Filters.PickTour(tour)" />
+    @if (Mine() is { } mine)
+    {
+        <FluentButton Style="margin-bottom: 7px" Title="Edit your tour" IconOnly="true" IconStart="@(new Icons.Size20.Edit())" OnClick="() => OpenAsync(mine)" />
+    }
+    <FluentButton Style="margin-bottom: 7px" Title="New tour" IconOnly="true" IconStart="@(new Icons.Size20.Add())" OnClick="() => OpenAsync(null)" />
+    @if (UsesAi)
+    {
+        <FluentTextInput Width="100%" Style="padding-bottom: 1px" Label="Focus" MaxLength="120" Placeholder="Castles, WW2, architecture"
+                         Value="@listing.ExtraFocus" ValueChanged="focus => listing = Filters.SetExtraFocus(focus)" />
+    }
+    <FluentSelect TOption="ListedFameStep" TValue="string" Label="Fame" Items="listing.FameSteps" OptionValue="step => step.Id" OptionText="step => step.Label"
+                  Value="listing.Fame" ValueChanged="step => listing = Filters.SetFame(step)" />
+</FluentStack>
+
+@code {
+    private FilterListing listing = null!;
+
+    /// <summary>Only an AI can follow a focus in your own words.</summary>
+    [Parameter, EditorRequired] public bool UsesAi { get; set; }
+
+    protected override void OnInitialized() => listing = Filters.Listing();
+
+    /// <summary>The picked tour, when it is one you made.</summary>
+    private ListedTour? Mine() => listing.Tours.FirstOrDefault(tour => tour.Id == listing.Tour && tour.Mine == true);
+
+    private async Task OpenAsync(ListedTour? tour)
+    {
+        await Dialogs.ShowDialogAsync<TourDialog>(options =>
+        {
+            options.Header.Title = tour is null ? "New tour" : "Edit your tour";
+            options.Parameters.Add(nameof(TourDialog.Tour), tour);
+        });
+        listing = Filters.Listing();
+    }
+}

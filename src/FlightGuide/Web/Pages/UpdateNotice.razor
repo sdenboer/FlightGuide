@@ -1,0 +1,33 @@
+@inherits LivePage
+@inject AppUpdate Update
+
+@if (newVersion is not null)
+{
+    <FluentNavItem Style="font: inherit" OnClick="() => dialog.ShowAsync()" IconRest="@(new Icons.Size20.ArrowCircleDown().WithColor(Color.Primary))">Update</FluentNavItem>
+}
+
+<FluentDialog @ref="dialog">
+    <FluentDialogBody>
+        <TitleTemplate>FlightGuide @newVersion</TitleTemplate>
+        <ChildContent>
+            <FluentText Block="true">1. <a href="@($"{AppVersion.ProjectPage}/releases/latest")" target="_blank" rel="noopener" style="color: inherit">Download the zip</a></FluentText>
+            <FluentText Block="true">2. Close FlightGuide, and Claude Desktop if you use it</FluentText>
+            <FluentText Block="true">3. Unzip it in @Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)) and replace the files</FluentText>
+            <FluentText Block="true" Style="margin-top: 8px">Your settings and data stay.</FluentText>
+        </ChildContent>
+        <ActionTemplate><FluentButton OnClick="() => dialog.HideAsync()">Close</FluentButton></ActionTemplate>
+    </FluentDialogBody>
+</FluentDialog>
+
+@code {
+    private FluentDialog dialog = null!;
+    private string? newVersion;
+
+    protected override TimeSpan ReadEvery => TimeSpan.FromSeconds(10);
+
+    protected override Task ReadAsync()
+    {
+        newVersion = Update.NewVersion;
+        return Task.CompletedTask;
+    }
+}

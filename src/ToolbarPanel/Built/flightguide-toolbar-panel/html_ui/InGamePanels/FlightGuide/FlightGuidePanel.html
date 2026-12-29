@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<link rel="stylesheet" href="/SCSS/common.css">
+	<link rel="stylesheet" href="FlightGuidePanel.css">
+	<script src="/JS/coherent.js"></script>
+	<script src="/JS/common.js"></script>
+	<script src="/JS/dataStorage.js"></script>
+	<script src="/JS/buttons.js"></script>
+	<script src="/JS/SimVar.js"></script>
+	<script src="/JS/Services/ToolBarPanels.js"></script>
+	<script src="/Pages/VCockpit/Instruments/Shared/BaseInstrument.js"></script>
+	<link rel="import" href="/templates/NewPushButton/NewPushButton.html">
+	<link rel="import" href="/templates/ingameUi/ingameUi.html">
+	<link rel="import" href="/templates/ingameUiHeader/ingameUiHeader.html">
+	<script src="FlightGuidePanel.js"></script>
+</head>
+<body class="border-box">
+	<ingamepanel-flightguide>
+		<ingame-ui id="FlightGuide" panel-id="PANEL_FLIGHTGUIDE" title="FG Map" class="ingameUiFrame panelInvisible" content-fit="true" resize="both" min-width="640" min-height="400">
+			<iframe id="FlightGuidePage"></iframe>
+			<div id="FlightGuideOff">FlightGuide is off</div>
+		</ingame-ui>
+	</ingamepanel-flightguide>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<div style="padding: 16px; font-family: Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere">@Text</div>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<string> Lines { get; set; } = [];
+
+    private string Text => Lines.Any() ? string.Join('\n', Lines) : "Nothing yet.";
+}

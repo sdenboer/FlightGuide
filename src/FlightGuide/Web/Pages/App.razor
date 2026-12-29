@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>FlightGuide</title>
+    <base href="/" />
+    <link href="_content/Microsoft.FluentUI.AspNetCore.Components/Microsoft.FluentUI.AspNetCore.Components.bundle.scp.css" rel="stylesheet" />
+    <link href="leaflet.css" rel="stylesheet" />
+</head>
+@* The letters of Windows 11. Fluent itself takes those of Windows 10. *@
+<body style="--fontFamilyBase: 'Segoe UI Variable Text', 'Segoe UI', sans-serif">
+    <Routes @rendermode="new InteractiveServerRenderMode(prerender: false)" />
+    <script src="leaflet.js"></script>
+    <script src="Pages/flight-map.js"></script>
+    <script src="_framework/blazor.web.js" autostart="false"></script>
+    <script src="Pages/start.js" type="module"></script>
+</body>
+</html>

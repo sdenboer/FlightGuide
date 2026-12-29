@@ -1,0 +1,6 @@
+@* Small grey text, for what matters less. *@
+<FluentText Block="true" Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground3)">@ChildContent</FluentText>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

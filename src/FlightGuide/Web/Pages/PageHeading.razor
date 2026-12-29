@@ -1,0 +1,5 @@
+<FluentText As="TextTag.H1" Size="TextSize.Size600" Weight="TextWeight.Semibold" Block="true" Style="margin-bottom: 16px">@ChildContent</FluentText>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

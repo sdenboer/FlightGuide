@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FlightGuide</title>
+<link rel="stylesheet" href="/leaflet.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<div id="main">
+	<div id="map">
+		<div class="left">
+			<button id="follow" class="on" aria-label="Center"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
+			<button id="range" aria-label="Ranges"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><path d="M12 12h9M18 9l3 3-3 3M12 12h.01"/></svg></button>
+			<button id="notes" class="on" aria-label="Notes"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+		</div>
+		<div class="right">
+			<button id="zoomIn" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+			<button id="zoomOut" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+		</div>
+		<div class="talk"><button id="mic" aria-label="Talk to the guide"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span id="talkText"></span><button id="telling" aria-label="Open the article"></button></div>
+		<div id="toldAway"></div>
+		<div class="attr">© OpenStreetMap contributors</div>
+	</div>
+	<div id="side">
+		<button id="tour"></button>
+		<div id="list"></div>
+		<div id="article"></div>
+	</div>
+	<div id="message"></div>
+</div>
+<script>window.L_DISABLE_3D = true;</script>
+<script src="/leaflet.js"></script>
+<script src="/markers.js"></script>
+<script src="elements.js"></script>
+<script src="server.js"></script>
+<script src="places.js"></script>
+<script src="gps.js"></script>
+<script src="map.js"></script>
+<script src="list.js"></script>
+<script src="plan.js"></script>
+<script src="article.js"></script>
+<script src="tours.js"></script>
+<script src="talk.js"></script>
+<script src="telling.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

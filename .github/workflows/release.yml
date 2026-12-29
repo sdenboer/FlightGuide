@@ -1,0 +1,36 @@
+name: Release
+
+# A version tag, such as v1.0.1, makes the zip and puts it on a draft release. Publishing the draft is done by hand.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Not windows-latest: tools\make-release.ps1 needs the C++ runtime of Visual Studio 2022.
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      # MSBuild reads environment variables as properties, so every dotnet command after this builds this version.
+      - name: Take the version from the tag
+        shell: powershell
+        run: |
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v(\d+\.\d+\.\d+)$') {
+              throw "The tag is $env:GITHUB_REF_NAME, but a release tag looks like v1.0.1."
+          }
+          "VERSION=$($Matches[1])" | Out-File $env:GITHUB_ENV -Append -Encoding ascii
+      - name: Test and make the zip
+        shell: powershell
+        run: tools\make-release.ps1
+      - name: Put the zip on a draft release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME "artifacts\release\FlightGuide-$env:VERSION.zip" --draft --verify-tag --title "FlightGuide $env:VERSION" --generate-notes

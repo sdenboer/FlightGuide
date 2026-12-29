@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <!-- The app, the web requests and the zip take the version from here. A release on GitHub takes it from the tag instead. -->
+    <Version Condition="'$(Version)' == ''">1.0.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- WebView2 also ships a WPF assembly we do not use; it clashes with the WindowsBase of the framework. -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+</Project>

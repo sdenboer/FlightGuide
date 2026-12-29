@@ -1,0 +1,37 @@
+@page "/log"
+@inherits LivePage
+@inject ActivityLog Log
+@inject SettingsEditor Settings
+@inject VoiceChat VoiceChat
+
+<PageHeading>Log</PageHeading>
+<FluentTabs>
+    <FluentTab Header="Application"><LogLines Lines="lines" /></FluentTab>
+    <FluentTab Header="Data downloads"><LogLines Lines="downloadLines" /></FluentTab>
+    <FluentTab Header="Conversation" Visible="talksItself"><LogLines Lines="conversation" /></FluentTab>
+</FluentTabs>
+
+@code {
+    private const int LinesShown = 150;
+
+    private IEnumerable<string> lines = [];
+    private IEnumerable<string> downloadLines = [];
+    private IEnumerable<string> conversation = [];
+    private bool talksItself;
+
+    /// <summary>All newest first.</summary>
+    protected override Task ReadAsync()
+    {
+        talksItself = Settings.Current.TalksItself();
+        lines = Log.Recent(LinesShown);
+        downloadLines = Log.RecentAboutData(LinesShown);
+        conversation = VoiceChat.State().Conversation.Reverse().Select(ConversationText);
+        return Task.CompletedTask;
+    }
+
+    private static string ConversationText(ConversationLine line)
+    {
+        var byItself = line.ByItself ? "  (by itself)" : "";
+        return $"{line.Who}: {line.Text}{byItself}";
+    }
+}

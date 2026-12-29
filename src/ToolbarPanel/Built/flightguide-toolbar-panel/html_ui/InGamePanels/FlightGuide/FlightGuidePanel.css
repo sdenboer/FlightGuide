@@ -1,0 +1,8 @@
+/* The sim's own window frame around FlightGuide's page. The page has its own styles, so the sim's do not touch it. */
+ingame-ui#FlightGuide { width: 100%; height: 100%; }
+ingame-ui#FlightGuide .ingameUiContent,
+ingame-ui#FlightGuide .ingameUiWrapper { display: flex; flex-direction: column; flex: 1 1 auto; width: 100%; height: 100%; min-width: 0; min-height: 0; padding: 0; overflow: hidden; }
+#FlightGuidePage { display: none; flex: 1 1 auto; width: 100%; height: 100%; border: 0; }
+#FlightGuideOff { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 600; }
+.isPageThere #FlightGuidePage { display: block; }
+.isPageThere #FlightGuideOff { display: none; }

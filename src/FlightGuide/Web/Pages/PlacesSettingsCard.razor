@@ -1,0 +1,48 @@
+@inherits SettingsPart
+
+<SettingsCard Title="Places">
+    <ChoiceField Label="Range" Choices="rangeModes" Value="@Now.RangeMode.ToString()" ValueChanged="mode => Save(now => now with { RangeMode = Enum.Parse<RangeMode>(mode) })" />
+    @if (Now.RangeMode == RangeMode.Custom)
+    {
+        <NumberField Label="Look ahead (nm)" Min="FlightRanges.LeastLookAheadNm" Max="FlightRanges.MostLookAheadNm" Step="1"
+                         Value="Now.LookupAheadNm" ValueChanged="nm => Save(now => now with { LookupAheadNm = nm })" />
+        <NumberField Label="Around you (nm)" Min="SettingsEditor.LeastAroundNm" Max="FlightRanges.MostAroundNm" Step="0.5"
+                         Value="Now.AroundNm" ValueChanged="nm => Save(now => now with { AroundNm = nm })" />
+        <NumberField Label="Course length (nm)" Min="SettingsEditor.LeastCourseAheadNm" Max="SettingsEditor.MostCourseAheadNm" Step="1"
+                         Value="Now.CourseAheadNm" ValueChanged="nm => Save(now => now with { CourseAheadNm = nm })" />
+        <NumberField Label="Course measured over (s)" Min="SettingsEditor.LeastCourseWindowSeconds" Max="SettingsEditor.MostCourseWindowSeconds" Step="30"
+                         Value="Now.CourseWindowSeconds" ValueChanged="seconds => Save(now => now with { CourseWindowSeconds = (int)Math.Round(seconds) })" />
+        <FluentButton OnClick="ResetRanges">Reset</FluentButton>
+    }
+    <NumberField Label="Towns within (nm)" Min="SettingsEditor.LeastNearbyTownsNm" Max="SettingsEditor.MostNearbyTownsNm" Step="1"
+                     Value="Now.NearbyTownsNm" ValueChanged="nm => Save(now => now with { NearbyTownsNm = nm })" />
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="4px">
+        <FluentText Block="true">Hidden places</FluentText>
+        @if (Now.HiddenPlaces.Count == 0)
+        {
+            <GreyText>None</GreyText>
+        }
+        else
+        {
+            <RemovableTexts Texts="[.. Now.HiddenPlaces.Select(place => place.Name).Distinct()]" OnRemove="name => Save(now => now with { HiddenPlaces = [.. now.HiddenPlaces.Where(place => place.Name != name)] })" />
+        }
+    </FluentStack>
+
+    <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Recommendations</FluentText>
+    <NumberField Label="Range (nm)" Min="SettingsEditor.LeastRecommendationsNm" Max="SettingsEditor.MostRecommendationsNm" Step="1"
+                     Value="Now.RecommendationsNm" ValueChanged="nm => Save(now => now with { RecommendationsNm = nm })" />
+    <NumberField Label="Max places" Min="SettingsEditor.LeastRecommendations" Max="SettingsEditor.MostRecommendations" Step="1"
+                     Value="Now.RecommendationsCount" ValueChanged="count => Save(now => now with { RecommendationsCount = (int)Math.Round(count) })" />
+</SettingsCard>
+
+@code {
+    private static readonly Choice[] rangeModes = [new(nameof(RangeMode.Dynamic), "Auto"), new(nameof(RangeMode.Custom), "Custom")];
+
+    private Task ResetRanges() => Save(now => now with
+    {
+        LookupAheadNm = FlightRanges.LowAndSlow.LookupAheadNm,
+        AroundNm = FlightRanges.LowAndSlow.AroundNm,
+        CourseAheadNm = FlightRanges.LowAndSlow.CourseAheadNm,
+        CourseWindowSeconds = FlightRanges.LowAndSlow.CourseWindowSeconds,
+    });
+}

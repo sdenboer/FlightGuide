@@ -1,0 +1,29 @@
+{
+    "content":  [
+                    {
+                        "path":  "html_ui/icons/toolbar/ICON_TOOLBAR_FLIGHTGUIDE.svg",
+                        "size":  10199,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "html_ui/InGamePanels/FlightGuide/FlightGuidePanel.css",
+                        "size":  737,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "html_ui/InGamePanels/FlightGuide/FlightGuidePanel.html",
+                        "size":  1165,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "html_ui/InGamePanels/FlightGuide/FlightGuidePanel.js",
+                        "size":  6062,
+                        "date":  134429390780000000
+                    },
+                    {
+                        "path":  "InGamePanels/flightguide-toolbar-panel.spb",
+                        "size":  686,
+                        "date":  134429390780000002
+                    }
+                ]
+}

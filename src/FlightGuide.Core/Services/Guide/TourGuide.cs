@@ -1,0 +1,487 @@
+using System.Globalization;
+using FlightGuide.Core.Domain.Flight;
+using FlightGuide.Core.Domain.Geography;
+using FlightGuide.Core.Domain.Places;
+using FlightGuide.Core.Domain.Settings;
+using FlightGuide.Core.Services.Filters;
+using FlightGuide.Core.Ports.In;
+using FlightGuide.Core.Ports.Out;
+using FlightGuide.Core.Services.Logging;
+
+namespace FlightGuide.Core.Services.Guide;
+
+/// <summary>
+/// Follows the flight: takes the readings of the sim, runs the lookups and answers what the page and the guide ask.
+/// The lookups run on their own threads, so everything that changes is behind one lock.
+/// </summary>
+public sealed class TourGuide : ITourGuide
+{
+    /// <summary>The plane jumped this far in a second: a new flight or a teleport.</summary>
+    private const double NewFlightJumpNm = 10;
+
+    private const double SecondsPerMinute = 60;
+
+    private readonly IClock clock;
+    private readonly ISettingsStore settingsStore;
+    private readonly ISelectedFilters filterChoices;
+    private readonly FameRules fameRules;
+    private readonly AreaLookup search;
+    private readonly ExploreArea explore;
+    private readonly ActivityLog? log;
+
+    private readonly Lock gate = new();
+    private readonly CourseTracker course = new();
+    private readonly RangeKeeper ranges = new();
+    private readonly LookupLog lookups = new();
+    private readonly Surroundings around = new();
+    private readonly ToldPlaces told = new();
+    private readonly HeardStories heard;
+    private readonly AreaStories areaStories;
+    private readonly StoryPicker stories;
+    private int flight;                                            // goes up with every new flight
+    private string status = "starting";
+    private string whyStoryOrSilence = "";
+    private FlightReading? latest;
+    private FlightMap map = FlightMap.Empty;
+    private IReadOnlyList<LatLon> flightPlan = [];
+    private IReadOnlyList<Place> recommended = [];                 // the Recommendations of the latest notes
+
+    public TourGuide(
+        IClock clock, ISettingsStore settingsStore, ISelectedFilters filterChoices, IPlaceStore placeStore, IRegionStore regionStore, FameRules fameRules,
+        IHeardStoriesStore heardStoriesStore, ActivityLog? log = null)
+    {
+        this.clock = clock;
+        this.settingsStore = settingsStore;
+        this.filterChoices = filterChoices;
+        this.fameRules = fameRules;
+        this.log = log;
+        search = new AreaLookup(placeStore, regionStore, filterChoices);
+        explore = new ExploreArea(placeStore, filterChoices, fameRules);
+        heard = new HeardStories(heardStoriesStore);
+        areaStories = new AreaStories(told, heard);
+        stories = new StoryPicker(told, areaStories);
+    }
+
+    private double NowSeconds => clock.Now.ToUnixTimeMilliseconds() / 1000.0;
+
+    /// <summary>The plane, or null when there is no flight. Call inside the lock.</summary>
+    private FlightReading? Plane => status == FlightNotes.OkStatus ? latest : null;
+
+    // ----- the flight
+    public void Update(FlightReading sample)
+    {
+        var now = NowSeconds;
+        lock (gate)
+        {
+            if (latest is not null && EarthMath.DistanceNm(latest.Position, sample.Position) > NewFlightJumpNm)
+            {
+                log?.Detail("the plane jumped to another place: a new flight");
+                StartNewFlight();
+            }
+
+            latest = sample;
+            status = FlightNotes.OkStatus;
+            ranges.Record(sample, now);
+            course.Record(sample, now, SettingsInUse());
+        }
+    }
+
+    public void SimNotRunning(string newStatus)
+    {
+        lock (gate)
+        {
+            status = newStatus;
+            flightPlan = [];
+        }
+    }
+
+    public void SetFlightPlan(IReadOnlyList<LatLon> points)
+    {
+        lock (gate)
+        {
+            flightPlan = points;
+        }
+    }
+
+    private void StartNewFlight()
+    {
+        flight++;
+        course.ForgetHistory();
+        ranges.Forget();
+        lookups.ForgetLastRuns();
+        around.Forget();
+        told.Forget();
+        areaStories.StartNewFlight();
+        stories.StartNewFlight();
+        flightPlan = [];
+        recommended = [];
+    }
+
+    // ----- the lookups
+    public bool IsLookupDue(LookupKind kind)
+    {
+        lock (gate)
+        {
+            return status == FlightNotes.OkStatus && lookups.IsDue(kind, settingsStore.Current.LookupEverySeconds.Of(kind), NowSeconds);
+        }
+    }
+
+    public void RunLookup(LookupKind kind)
+    {
+        FlightReading here;
+        double direction;
+        GuideSettings settings;
+        IReadOnlySet<string> scoredArticles;
+        int flightAtStart;
+        lock (gate)
+        {
+            if (latest is null)
+            {
+                return;
+            }
+
+            here = latest;
+            flightAtStart = flight;
+            direction = course.Course ?? here.TrackDegrees;
+            settings = SettingsInUse();
+            scoredArticles = settings.SpeaksUp ? around.ScoredArticles : new HashSet<string>();
+        }
+
+        // The database is asked outside the lock; what it found is remembered inside it.
+        var startedAt = NowSeconds;
+        LookupResult? result = null;
+        Exception? problem = null;
+        try
+        {
+            result = Search(kind, here, direction, settings, scoredArticles);
+        }
+        catch (Exception problemFound)
+        {
+            problem = problemFound;
+            log?.Failure($"{kind} lookup", problemFound);
+        }
+
+        lock (gate)
+        {
+            if (flight != flightAtStart)
+            {
+                return;                                            // about the place the plane has jumped away from
+            }
+
+            result?.Remember();
+            around.ForgetFarAway(latest.Position, SettingsInUse().ForgetNm, filterChoices.Current);
+            lookups.Record(kind, problem, NowSeconds);
+            LogWhenSlow(kind, result, NowSeconds - startedAt);
+        }
+    }
+
+    private void LogWhenSlow(LookupKind kind, LookupResult? result, double tookSeconds)
+    {
+        if (result is not null && lookups.IsSlowToTell(kind, tookSeconds, NowSeconds))
+        {
+            log?.Detail(string.Create(CultureInfo.InvariantCulture, $"{kind} lookup was slow: {tookSeconds:F1} s, {result.Found} found"));
+        }
+    }
+
+    /// <summary>Asks the databases.</summary>
+    private LookupResult Search(
+        LookupKind kind, FlightReading here, double direction, GuideSettings settings, IReadOnlySet<string> scoredArticles)
+    {
+        switch (kind)
+        {
+            case LookupKind.Map:
+                var onTheMap = search.FindOnMap(here, direction, settings, scoredArticles);
+                return new LookupResult(onTheMap.Places.Count, () => around.Remember(onTheMap));
+            case LookupKind.Wikipedia:
+                return SearchWikipedia(here, direction, settings);
+            default:
+                var where = search.FindWhere(here);
+                return new LookupResult(1, () => around.Remember(where, NowSeconds));
+        }
+    }
+
+    private LookupResult SearchWikipedia(FlightReading here, double direction, GuideSettings settings)
+    {
+        var articles = search.FindWikipediaPlaces(here, direction, settings);
+        var filters = filterChoices.Current;
+        var question = new FamousQuestion(filters.Fame, string.Join(",", filters.Tags ?? []), Recommendations.RadiusNm(settings));
+        var now = NowSeconds;
+        bool isTimeForFamous;
+        Locality? regionToTell;
+        AreasBelow? alreadyFound;
+        lock (gate)
+        {
+            isTimeForFamous = around.IsTimeForFamous(here.Position, question, now);
+            regionToTell = settings.Stories ? around.Where : null;
+            alreadyFound = around.RegionArticlesOf;
+        }
+
+        var famous = isTimeForFamous ? search.FindFamousPlaces(here, filters, settings) : null;
+        var past = isTimeForFamous && regionToTell is not null ? search.FindPastArticles(here) : null;
+        var areas = regionToTell is null ? null : search.FindAreasBelow(here, regionToTell);
+        var regionArticles = areas is null || areas.AreTheSameAs(alreadyFound) ? null : search.FindRegionArticles(areas);
+        return new LookupResult(articles.Count, () =>
+        {
+            around.Remember(articles);
+            if (famous is not null)
+            {
+                around.RememberFamous(famous, here.Position, question, now);
+            }
+
+            around.PastArticles = past ?? around.PastArticles;
+            if (regionArticles is not null)
+            {
+                around.RememberRegionArticles(regionArticles, areas!);
+            }
+        });
+    }
+
+    // ----- the notes and the map
+    public FlightNotes CurrentNotes()
+    {
+        var updated = clock.Now.ToString("HH:mm:ss");
+        lock (gate)
+        {
+            if (Plane is not { } plane)
+            {
+                return FlightNotes.WithoutFlight(status, updated);
+            }
+
+            var written = new NotesWriter(plane, course, around, SettingsInUse(), filterChoices.Current, Fame())
+                .Write(NowSeconds, updated, lookups.Problems());
+            (map, recommended) = (written.Map, written.Recommended);
+            return written.Notes;
+        }
+    }
+
+    public FlightMap CurrentMap()
+    {
+        lock (gate)
+        {
+            return Plane is null ? FlightMap.Empty : map with { FlightPlan = flightPlan };
+        }
+    }
+
+    public ListedPlace? PlaceNow(MapMarker marker)
+    {
+        lock (gate)
+        {
+            return Plane is { } plane ? SelectedPlace.See(plane, marker, around, settingsStore.Current, Fame()) : null;
+        }
+    }
+
+    /// <summary>Your ticked places in this part of the map, without the ones you hid or picked (those have their own markers).</summary>
+    public IReadOnlyList<MapMarker> Explore(MapBox box, int zoom)
+    {
+        var settings = settingsStore.Current;
+        var picked = settings.PickedPlaces.Select(pick => pick.Id).ToHashSet();
+        return [.. explore.Find(box, zoom, settings.Hidden()).Where(marker => marker.Id is null || !picked.Contains(marker.Id))];
+    }
+
+    /// <summary>
+    /// Every name found nearby with the area's language: the most common non-English language of all Wikipedia articles
+    /// around the plane (in the Netherlands nl, in Germany de). English-Wikipedia titles stay English.
+    /// </summary>
+    public IReadOnlyList<LocalName> LocalNames()
+    {
+        List<Place> found;
+        List<string> below;
+        LatLon? here;
+        lock (gate)
+        {
+            found = [.. around.Places];
+            below = [.. around.Below.Values];                          // the road, river or area right below: the guide names them too
+            here = latest?.Position;
+        }
+
+        var areaLanguage = here is { } position ? LanguageAround(position) : null;
+        string? LanguageOf(Place place) =>
+            place.Source == PlaceSource.Wikipedia && place.Language == LocalName.English ? LocalName.English : areaLanguage ?? place.Language;
+        return [.. found
+            .Select(place => new LocalName(place.Name, LanguageOf(place)))
+            .Concat(below.Select(name => new LocalName(name, areaLanguage)))
+            .Distinct()];
+    }
+
+    /// <summary>The names are only for the pronunciation, so an answer does not fail without this.</summary>
+    private string? LanguageAround(LatLon here)
+    {
+        try
+        {
+            return search.FindLanguage(here);
+        }
+        catch (Exception problem)
+        {
+            log?.Failure("Language lookup", problem);
+            return null;
+        }
+    }
+
+    // ----- speaking up
+    public Story? NextStory()
+    {
+        lock (gate)
+        {
+            if (Plane is not { } plane)
+            {
+                return null;
+            }
+
+            var story = stories.Pick(plane, around, Fame(), settingsStore.Current, NowSeconds);
+            LogWhenNew(stories.Why);
+            return story;
+        }
+    }
+
+    public string? OpeningNow(Story story)
+    {
+        if (story.Chapter is not null)
+        {
+            return story.Opening;
+        }
+
+        lock (gate)
+        {
+            if (Plane is not { } plane)
+            {
+                return null;
+            }
+
+            var seen = story.Places.Select(place => (place.Name, Sighting: plane.SeeNearest(place.Shapes))).ToList();
+            return seen.Any(place => StoryReach.IsPassed(place.Sighting))
+                ? null
+                : string.Join(" ", seen.Select(place => StoryOpening.OfASight(place.Sighting.Side, place.Sighting.DistanceNm, PlaceNames.WithoutNote(place.Name))));
+        }
+    }
+
+    public ListedPlace? WhereNow(Story story)
+    {
+        lock (gate)
+        {
+            if (Plane is not { } plane || story.Places[0] is not { Marker: { } marker } place)
+            {
+                return null;
+            }
+
+            var point = new LatLon(marker.Lat, marker.Lon);
+            var seen = place.Shapes.Count > 0 ? plane.SeeNearest(place.Shapes) : plane.See(point);
+            return new ListedPlace
+            {
+                Name = marker.Name, DistNm = Math.Round(seen.DistanceNm, 1), Side = seen.Side, Compass = StoryOpening.DirectionTo(plane.Position, point),
+            };
+        }
+    }
+
+    /// <summary>The guide looks for a story every second, so only a change goes in the log.</summary>
+    private void LogWhenNew(string why)
+    {
+        if (why != whyStoryOrSilence)
+        {
+            whyStoryOrSilence = why;
+            log?.Detail($"speaking up: {why}");
+        }
+    }
+
+    public void GuideIsTalking(Story? story)
+    {
+        lock (gate)
+        {
+            stories.Said(story, NowSeconds);
+        }
+    }
+
+    public ArticleTitle? RegionToFetch()
+    {
+        lock (gate)
+        {
+            var settings = settingsStore.Current;
+            return settings.Stories && Plane is { } plane ? areaStories.ToFetch(around, plane.Position, settings) : null;
+        }
+    }
+
+    public void RememberArticle(ArticleTitle article, IReadOnlyList<ArticleSection> sections)
+    {
+        lock (gate)
+        {
+            around.RememberArticle(article, sections);
+        }
+    }
+
+    public void MarkTold(Story story)
+    {
+        MarkTold(story.Places);
+        if (story.Chapter is { } chapter)
+        {
+            lock (gate)
+            {
+                areaStories.Told(chapter);
+            }
+        }
+    }
+
+    public void MarkHeard(RegionChapter chapter)
+    {
+        lock (gate)
+        {
+            heard.Add(new HeardStory(chapter.Article, chapter.Topic));
+        }
+    }
+
+    public void MarkNamed(FlightNotes notes, string answer) => MarkTold(ToldPlaces.NamedIn(answer, notes.EveryPlace()));
+
+    private void MarkTold(IEnumerable<ListedPlace> places)
+    {
+        lock (gate)
+        {
+            foreach (var place in places)
+            {
+                told.Add(place, NowSeconds);
+            }
+        }
+    }
+
+    // ----- only when you ask
+    public ListedPlace? WhatsNext()
+    {
+        lock (gate)
+        {
+            var settings = settingsStore.Current;
+            return Plane is { } plane ? OnRequest.Next(plane, around.Famous, Fame(), told, settings.Hidden(), settings) : null;
+        }
+    }
+
+    public TourPlan PlanTour()
+    {
+        lock (gate)
+        {
+            return Plane is { } plane ? OnRequest.Plan(plane, recommended, Fame(), told) : TourPlan.Empty;
+        }
+    }
+
+    public IReadOnlyList<ListedPlace> ToldSoFar()
+    {
+        lock (gate)
+        {
+            return [.. told.InOrder.Select(entry => new ListedPlace
+            {
+                Name = entry.Place.Name,
+                Type = entry.Place.Type,
+                About = entry.Place.About,
+                MinAgo = (int)Math.Round((NowSeconds - entry.Seconds) / SecondsPerMinute),
+            })];
+        }
+    }
+
+    private FameFilter Fame() => new(filterChoices.Current, fameRules);
+
+    /// <summary>The settings with the ranges in use: the ones you chose (Custom) or the ones that follow the flight (Dynamic). Call inside the lock.</summary>
+    private GuideSettings SettingsInUse()
+    {
+        var settings = settingsStore.Current;
+        var rangesInUse = settings.RangeMode == RangeMode.Dynamic ? ranges.InUse ?? FlightRanges.LowAndSlow : settings.CustomRanges;
+        return settings.WithRanges(rangesInUse);
+    }
+
+    /// <param name="Remember">What to do with the answer, inside the lock.</param>
+    private sealed record LookupResult(int Found, Action Remember);
+}

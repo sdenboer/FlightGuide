@@ -1,0 +1,42 @@
+@page "/settings"
+@inject SettingsEditor Settings
+@inject INotificationService Messages
+
+@* Fluent gives some parts a margin and others none. Here only the gap of the card counts, so all settings are equally far apart. *@
+<style>
+    .settings fluent-field, .settings fluent-radio-group { margin: 0 !important; }
+    .settings .options-of-switch { padding-left: 52px; }
+</style>
+
+<PageHeading>Settings</PageHeading>
+<FluentGrid Spacing="4" Style="max-width: 1100px">
+    <FluentGridItem Xs="12" Sm="6">
+        <GuideSettingsCard Page="page" OnSaved="ShowSavedAsync" />
+        <VoiceSettingsCard Page="page" OnSaved="ShowSavedAsync" />
+    </FluentGridItem>
+    <FluentGridItem Xs="12" Sm="6">
+        <PlacesSettingsCard Page="page" OnSaved="ShowSavedAsync" />
+        <AppSettingsCard Page="page" OnSaved="ShowSavedAsync" />
+        <ToolbarAddonsCard />
+    </FluentGridItem>
+</FluentGrid>
+
+@code {
+    private PageSettings page = null!;
+    private Task savedMessage = Task.CompletedTask;
+
+    protected override void OnInitialized() => page = Settings.Read();
+
+    /// <summary>Reading again shows what was really saved: a number outside its limits is moved to the nearest one.</summary>
+    private async Task ShowSavedAsync(IReadOnlyList<string> notes)
+    {
+        page = Settings.Read();
+        StateHasChanged();                    // the messages stay a while
+        if (savedMessage.IsCompleted)
+        {
+            savedMessage = Messages.ShowSuccessToastAsync("Saved", lifetime: 1);
+        }
+
+        await Task.WhenAll([savedMessage, .. notes.Select(note => Messages.ShowInfoToastAsync(note))]);
+    }
+}

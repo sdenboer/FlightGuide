@@ -1,0 +1,16 @@
+# Line endings: text files are CRLF in the working copy, so git never warns.
+* text=auto eol=crlf
+
+# Built packages for the sim: layout.json has the size of every file, so git leaves them exactly as they are.
+src/ToolbarPanel/Built/** -text
+
+# espeak-ng exactly as it was released.
+lib/espeak-ng/** -text
+
+# Binary data
+*.onnx binary
+*.bin binary
+*.sqlite binary
+*.pbf binary
+*.png binary
+*.ico binary

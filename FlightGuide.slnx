@@ -1,0 +1,16 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/FlightGuide.Builds/FlightGuide.Builds.csproj" />
+    <Project Path="src/FlightGuide.ClaudeTools/FlightGuide.ClaudeTools.csproj" />
+    <Project Path="src/FlightGuide.Core/FlightGuide.Core.csproj" />
+    <Project Path="src/FlightGuide/FlightGuide.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FlightGuide.Tests/FlightGuide.Tests.csproj" />
+  </Folder>
+</Solution>

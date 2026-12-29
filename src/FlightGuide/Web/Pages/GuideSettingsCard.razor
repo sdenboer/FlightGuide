@@ -1,0 +1,81 @@
+@inherits SettingsPart
+@inject ClaudeDesktopSetup Setup
+@inject IJSRuntime Browser
+@inject INotificationService Messages
+
+<SettingsCard Title="Guide">
+    <FluentSwitch Label="AI" Value="Now.UseAi" ValueChanged="on => Save(now => now with { UseAi = on })" />
+    @if (Now.UseAi)
+    {
+        <ChoiceField Label="Provider" Choices="modes" Value="@Now.GuideMode" ValueChanged="mode => Save(now => now with { GuideMode = mode })" />
+    }
+
+    @if (Now.Ai() is { } chosen)
+    {
+        <FluentTextInput Width="100%" Label="API key" TextInputType="TextInputType.Password" Placeholder="@($"From {chosen.KeyPage}")"
+                      Value="@KeyEndOf(chosen)" ValueChanged="key => SaveKey(chosen.KeyName, key)" />
+        <ChoiceField Label="Model" Choices="Page.Models[chosen].Select(model => new Choice(model.Id, model.Text))"
+                     Value="@Now.ModelOf(chosen)" ValueChanged="model => Save(now => now.WithModel(chosen, model))" />
+        <NumberField Label="Max price ($ per 1M tokens)" Min="SettingsEditor.LeastMaxModelPrice" Step="0.5"
+                         Value="Now.MaxModelPrice" ValueChanged="price => Save(now => now with { MaxModelPrice = price })" />
+        <FluentTextInput Width="100%" Label="Web search key (Serper)" TextInputType="TextInputType.Password" Placeholder="Optional"
+                      Value="@Page.SerperApiKeyEnd" ValueChanged="key => SaveKey(SettingsEditor.SerperKeyName, key)" />
+        <FluentTextInput Width="100%" Label="Your name" Placeholder="Optional"
+                      Value="@Now.PilotName" ValueChanged="name => Save(now => now with { PilotName = name })" />
+    }
+
+    @if (Now.TalksItself())
+    {
+        <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Commentary</FluentText>
+        <FluentSwitch Label="Sights"
+                      Value="Now.SpeaksUp" ValueChanged="on => Save(now => now with { SpeaksUp = on })" />
+        @if (Now.SpeaksUp)
+        {
+            <FluentStack Class="options-of-switch" Orientation="Orientation.Vertical" VerticalGap="12px">
+                <FluentRadioGroup TValue="int" Label="How often" Value="Now.SpeaksUpSeconds" ValueChanged="seconds => Save(now => now with { SpeaksUpSeconds = seconds })">
+                    <FluentRadio Value="45" Label="45 s" />
+                    <FluentRadio Value="120" Label="2 min" />
+                    <FluentRadio Value="300" Label="5 min" />
+                    <FluentRadio Value="600" Label="10 min" />
+                </FluentRadioGroup>
+                <FluentRadioGroup TValue="StoryDistance" Label="Distance" Value="Now.StoryDistance" ValueChanged="distance => Save(now => now with { StoryDistance = distance })">
+                    <FluentRadio Value="StoryDistance.Close" Label="Close" />
+                    <FluentRadio Value="StoryDistance.Normal" Label="Normal" />
+                    <FluentRadio Value="StoryDistance.Far" Label="Far" />
+                </FluentRadioGroup>
+            </FluentStack>
+        }
+        <FluentSwitch Label="Stories"
+                      Value="Now.Stories" ValueChanged="on => Save(now => now with { Stories = on })" />
+        @if (Now.Stories)
+        {
+            <FluentStack Class="options-of-switch" Orientation="Orientation.Vertical" VerticalGap="12px">
+                <FluentRadioGroup TValue="int" Label="How often" Value="Now.StoryAfterSeconds" ValueChanged="seconds => Save(now => now with { StoryAfterSeconds = seconds })">
+                    <FluentRadio Value="600" Label="Now and then" />
+                    <FluentRadio Value="300" Label="Often" />
+                </FluentRadioGroup>
+            </FluentStack>
+        }
+    }
+    else
+    {
+        <FluentText Block="true">1. Paste this into your Claude project's instructions.</FluentText>
+        <FluentButton OnClick="() => CopyAsync(ToolTexts.DesktopLine)">Copy instructions</FluentButton>
+        <FluentText Block="true">2. In Claude Desktop, open Settings, Developer, Edit Config. Paste the setup there and restart Claude Desktop.</FluentText>
+        <FluentButton OnClick="() => CopyAsync(Setup.SettingsEntry())">Copy setup</FluentButton>
+        <FluentText Block="true">3. Start voice mode in that project.</FluentText>
+    }
+</SettingsCard>
+
+@code {
+    private readonly IEnumerable<Choice> modes = [new("desktop", "Claude Desktop"), .. GuideAi.All.Select(ai => new Choice(ai.Mode, $"{ai.Name} API"))];
+
+    private string KeyEndOf(GuideAi ai) =>
+        ai == GuideAi.Claude ? Page.ClaudeApiKeyEnd : ai == GuideAi.OpenAi ? Page.OpenAiApiKeyEnd : Page.GeminiApiKeyEnd;
+
+    private async Task CopyAsync(string? text)
+    {
+        await Browser.InvokeVoidAsync("navigator.clipboard.writeText", text);
+        await Messages.ShowSuccessToastAsync("Copied", lifetime: 1);
+    }
+}

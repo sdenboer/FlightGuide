@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SimBase.Document Type="InGamePanels" version="1,0">
+	<Filename>flightguide-toolbar-subtitles.spb</Filename>
+	<InGamePanels.InGamePanelDefinition id="PANEL_FLIGHTGUIDE_SUBS" Name="FG Subs" url="html_ui/InGamePanels/FlightGuideSubtitles/SubtitlesPanel.html" resizeDirections="Both" minWidth="25" minHeight="12" defaultWidth="50" defaultHeight="18" defaultTop="75" defaultRight="25" icon="ICON_TOOLBAR_FLIGHTGUIDE_SUBS" buttonVisible="true">
+	</InGamePanels.InGamePanelDefinition>
+</SimBase.Document>

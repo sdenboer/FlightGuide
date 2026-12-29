@@ -1,0 +1,31 @@
+@inherits LivePage
+@inject PushToTalk PushToTalk
+
+@* Green while you talk, grey when not. *@
+<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+    @if (key.Live)
+    {
+        <FluentIcon Value="@(new FilledIcons.Size24.Mic())" Color="Color.Success" />
+    }
+    else
+    {
+        <FluentIcon Value="@(new Icons.Size24.Mic())" Color="Color.Disabled" />
+    }
+    <FluentText>@TalkLine.Of(key, IsApiMode, Guide)</FluentText>
+</FluentStack>
+
+@code {
+    private PushToTalkState key = null!;
+
+    [Parameter] public bool IsApiMode { get; set; }
+    [Parameter, EditorRequired] public VoiceChatState Guide { get; set; } = null!;
+
+    /// <summary>Faster than the rest of the page, so you see at once that you can talk.</summary>
+    protected override TimeSpan ReadEvery => TimeSpan.FromSeconds(0.1);
+
+    protected override Task ReadAsync()
+    {
+        key = PushToTalk.State;
+        return Task.CompletedTask;
+    }
+}

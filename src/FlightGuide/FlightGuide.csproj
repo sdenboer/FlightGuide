@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>FlightGuide</AssemblyName>
+    <ApplicationIcon>Desktop\FlightGuide.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- The files of the page are embedded (below), so no wwwroot folder beside the exe. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="KokoroSharp" Version="0.8.5" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <!-- Runs the voice. Without "native" the copies for Android, Linux and Mac (over 200 MB) stay out; its build step still adds the one for Windows. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.22.0" ExcludeAssets="native" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="5.1.0" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components.Icons" Version="5.1.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <!-- Newer than the one Microsoft.Data.Sqlite brings: 2.1.11 has a known vulnerability in its SQLite. -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The SimConnect client library of the MSFS 2024 SDK. -->
+    <None Include="..\..\lib\SimConnect.dll" Link="SimConnect.dll" CopyToOutputDirectory="PreserveNewest" />
+    <!-- espeak-ng says how the locals pronounce a name. Its own files, unchanged. -->
+    <None Include="..\..\lib\espeak-ng\**" LinkBase="espeak-ng" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The two windows in the sim, ready-built by tools\install-panel.ps1: the Settings page puts them in the sim's Community folder. -->
+    <EmbeddedResource Include="..\ToolbarPanel\Built\**" LogicalName="toolbar-addons\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\ToolbarPanel\**\html_ui\icons\toolbar\*.svg" Exclude="..\ToolbarPanel\Built\**;..\ToolbarPanel\Packages\**" LogicalName="FlightGuide.Web/toolbar-icons\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Portable)' == 'true'">
+    <!-- The version for the zip: the data folder is in AppData (AppFolders). -->
+    <AssemblyMetadata Include="Portable" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FlightGuide.Tests" />
+    <InternalsVisibleTo Include="FlightGuide.Builds" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The exe's own icon, also for the window and the tray. -->
+    <EmbeddedResource Include="Desktop\FlightGuide.ico" LogicalName="FlightGuide.Desktop.FlightGuide.ico" />
+    <!-- Embedded below, so they do not have to be beside the exe as well. -->
+    <Content Remove="Data\*.json" />
+    <EmbeddedResource Include="Data\filter-catalog.json" LogicalName="FlightGuide.Data.filter-catalog.json" />
+    <!-- All numbers and lists of the fame score. -->
+    <EmbeddedResource Include="Data\fame.json" LogicalName="FlightGuide.Data.fame.json" />
+    <!-- PanPhon's table of speech sounds, for the names of places. -->
+    <EmbeddedResource Include="Speech\panphon-ipa-all.csv" LogicalName="FlightGuide.Speech.panphon-ipa-all.csv" />
+    <!-- The guide's instructions. -->
+    <EmbeddedResource Include="Files\*.txt" LogicalName="FlightGuide.Files.%(Filename)%(Extension)" />
+    <!-- Every file of the page (html, css, js, later icons) is embedded and served by name from Web/. -->
+    <EmbeddedResource Include="Web\**\*.html;Web\**\*.css;Web\**\*.js;Web\**\*.svg" LogicalName="FlightGuide.Web/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The files Blazor and Fluent UI need, from their packages. Blazor only adds its script by itself to a program without a window. -->
+    <EmbeddedResource Include="$(BlazorFrameworkStaticWebAssetRoot)\blazor.web.js" LogicalName="FlightGuide.Web/_framework\blazor.web.js" />
+    <EmbeddedResource Include="$(PkgMicrosoft_FluentUI_AspNetCore_Components)\staticwebassets\**\*.js;$(PkgMicrosoft_FluentUI_AspNetCore_Components)\staticwebassets\**\*.css" LogicalName="FlightGuide.Web/_content\Microsoft.FluentUI.AspNetCore.Components\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FlightGuide.Core\FlightGuide.Core.csproj" />
+  </ItemGroup>
+
+</Project>

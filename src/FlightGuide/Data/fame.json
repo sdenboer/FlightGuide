@@ -1,0 +1,442 @@
+{
+  "_comment": "All numbers and lists of the fame score. After a change run: FlightGuide.exe --build fame. Every Wikidata kind has its name next to it.",
+  "minimumScore": {
+    "_comment": "The steps of the Fame button",
+    "famous": 100000,
+    "national": 30000,
+    "local": 5000,
+    "everything": 0
+  },
+  "oneStepLowerForTour": true,
+  "leastViews": 1000,
+  "countsAs": {
+    "_comment": "What a page view of each kind of place is worth. The order also decides: a place with several kinds is the first one here",
+    "river": 0.1,
+    "town": 0.5,
+    "sight": 1,
+    "airport": 1,
+    "sport": 0.4,
+    "station": 0.4,
+    "hotel": 0.4,
+    "shop": 0.4,
+    "university": 0.05,
+    "hospital": 0,
+    "prison": 0,
+    "area": 0,
+    "no": 0,
+    "eventOnItsTour": 0.5
+  },
+  "town": {
+    "_comment": "More views per resident than normal: a town people visit",
+    "normalViewsPerResident": 4,
+    "leastFactor": 0.3,
+    "mostFactor": 3,
+    "ordinaryBelowViewsPerResident": 4,
+    "worldCityScore": 400000
+  },
+  "boost": {
+    "_comment": "Quiet regions count more",
+    "withinNm": 40,
+    "rank": 10,
+    "typicalViews": 360682,
+    "most": 8,
+    "power": 0.75,
+    "leastViews": 5000,
+    "roundDegrees": 0.1,
+    "wikipediaTypes": ["city", "adm2nd", "adm3rd", "landmark", "building", "airport", "mountain", "pass", "glacier", "isle", "waterbody", "forest", "landscape"]
+  },
+  "climb": {
+    "_comment": "How many steps up Wikidata's tree of kinds (subclass of) to look",
+    "stepsToAKind": 12,
+    "stepsToATour": 3
+  },
+  "heritageTown": {
+    "_comment": "A small town whose World Heritage sight has its name (Kinderdijk, Kinderdijk windmills) is that sight",
+    "fewerPeopleThan": 10000,
+    "withinNm": 2
+  },
+  "worldHeritage": "Q9259",
+  "kindWithoutWikidata": {
+    "_comment": "Wikidata gives no kind: then by Wikipedia's own type. Any other type: no",
+    "city": "town",
+    "adm2nd": "town",
+    "adm3rd": "town",
+    "landmark": "sight",
+    "building": "sight",
+    "mountain": "sight",
+    "waterbody": "sight",
+    "forest": "sight",
+    "isle": "sight"
+  },
+  "recommendations": {
+    "_comment": "Close places of the same group count less, so the list spreads out",
+    "closeNm": 3,
+    "closeCountsAs": 0.6,
+    "mostTownsShare": 0.5,
+    "atlasObscuraSpots": 1,
+    "atlasObscuraApartNm": 1
+  },
+  "yardstick": {
+    "_comment": "All views are scaled so that the 10,000th most viewed article has this many",
+    "rank": 10000,
+    "views": 170643
+  },
+  "wikidataKinds": {
+    "river": {
+      "Q4022": "river",
+      "Q355304": "watercourse"
+    },
+    "town": {
+      "Q702492": "urban area",
+      "Q13218690": "town in Hungary",
+      "Q486972": "human settlement",
+      "Q515": "city",
+      "Q3957": "town",
+      "Q532": "village",
+      "Q15284": "municipality",
+      "Q123705": "neighborhood",
+      "Q2983893": "quarter",
+      "Q5119": "capital city",
+      "Q1549591": "big city",
+      "Q70208": "municipality of Switzerland"
+    },
+    "sight": {
+      "Q130326199": "preserved watercraft",
+      "Q575727": "museum ship",
+      "Q581776": "boulder",
+      "Q107425": "landscape",
+      "Q1415274": "film set",
+      "Q187971": "wadi",
+      "Q860861": "sculpture",
+      "Q41176": "building",
+      "Q811979": "built structure",
+      "Q839954": "archaeological site",
+      "Q4989906": "monument",
+      "Q570116": "tourist attraction",
+      "Q271669": "landform",
+      "Q15324": "body of water",
+      "Q473972": "protected area",
+      "Q22698": "park",
+      "Q39614": "cemetery",
+      "Q2416723": "theme park",
+      "Q33506": "museum",
+      "Q40080": "beach",
+      "Q8502": "mountain",
+      "Q46831": "mountain range",
+      "Q179700": "statue",
+      "Q174782": "square",
+      "Q23413": "castle",
+      "Q16560": "palace",
+      "Q12280": "bridge",
+      "Q23442": "island",
+      "Q23397": "lake",
+      "Q4421": "forest",
+      "Q43501": "zoo",
+      "Q1107656": "garden",
+      "Q152081": "concentration camp",
+      "Q35145263": "natural geographic object",
+      "Q17715832": "castle ruin",
+      "Q109607": "ruins",
+      "Q575759": "war memorial",
+      "Q9259": "World Heritage Site",
+      "Q34038": "waterfall",
+      "Q1329623": "cultural center",
+      "Q1497375": "architectural ensemble",
+      "Q18247357": "group of structures or buildings",
+      "Q811534": "remarkable tree",
+      "Q820477": "mine",
+      "Q653208": "monolith",
+      "Q207326": "summit",
+      "Q79007": "street",
+      "Q1788454": "road junction"
+    },
+    "airport": {
+      "Q1248784": "airport",
+      "Q62447": "aerodrome"
+    },
+    "sport": {
+      "Q483110": "stadium",
+      "Q1777138": "race track",
+      "Q1076486": "sports venue",
+      "Q7579839": "sports complex"
+    },
+    "station": {
+      "Q55488": "railway station"
+    },
+    "hotel": {
+      "Q27686": "hotel",
+      "Q133215": "casino"
+    },
+    "shop": {
+      "Q11315": "shopping center",
+      "Q216107": "department store",
+      "Q597052": "commercial gallery"
+    },
+    "university": {
+      "Q3918": "university",
+      "Q3914": "school",
+      "Q38723": "higher education institution"
+    },
+    "hospital": {
+      "Q16917": "hospital"
+    },
+    "prison": {
+      "Q40357": "prison"
+    },
+    "area": {
+      "Q10864048": "first-level administrative division",
+      "Q56061": "administrative territorial entity",
+      "Q6256": "country",
+      "Q3624078": "sovereign state",
+      "Q82794": "region",
+      "Q3024240": "historical country"
+    },
+    "no": {
+      "Q4830453": "business",
+      "Q43229": "organization",
+      "Q1190554": "occurrence",
+      "Q1656682": "planned event",
+      "Q5": "human",
+      "Q7397": "software",
+      "Q17537576": "creative work",
+      "Q34442": "road",
+      "Q188451": "music genre"
+    }
+  },
+  "tourKinds": {
+    "history": {
+      "Q2977": "cathedral",
+      "Q5119": "capital city",
+      "Q11204": "legislature",
+      "Q12518": "tower",
+      "Q16560": "palace",
+      "Q16970": "church building",
+      "Q23413": "castle",
+      "Q32815": "mosque",
+      "Q34627": "synagogue",
+      "Q35749": "parliament",
+      "Q40231": "public election",
+      "Q44539": "temple",
+      "Q44613": "monastery",
+      "Q57821": "fortification",
+      "Q82117": "city gate",
+      "Q108325": "chapel",
+      "Q109607": "ruins",
+      "Q124757": "riot",
+      "Q131569": "treaty",
+      "Q152081": "concentration camp",
+      "Q160742": "abbey",
+      "Q162875": "mausoleum",
+      "Q168983": "conflagration",
+      "Q178561": "battle",
+      "Q188055": "siege",
+      "Q190752": "supreme court",
+      "Q245065": "intergovernmental organization",
+      "Q381885": "tomb",
+      "Q427287": "wat",
+      "Q481289": "official residence",
+      "Q543654": "Rathaus",
+      "Q697295": "shrine",
+      "Q751876": "château",
+      "Q839954": "archaeological site",
+      "Q845945": "Shinto shrine",
+      "Q1081138": "historic site",
+      "Q1129743": "filial church",
+      "Q1137809": "courthouse",
+      "Q1343246": "English country house",
+      "Q1370598": "structure of worship",
+      "Q2087181": "historic house museum",
+      "Q3199915": "massacre",
+      "Q3882219": "assassination",
+      "Q3917681": "embassy",
+      "Q4989906": "monument",
+      "Q5003624": "memorial",
+      "Q7138926": "parliament building",
+      "Q14752696": "ancient Roman structure",
+      "Q15661340": "ancient city",
+      "Q16735822": "history museum",
+      "Q25550691": "city hall",
+      "Q53536964": "royal palace",
+      "Q108178728": "national capital"
+    },
+    "military": {
+      "Q57821": "fortification",
+      "Q57831": "fortress",
+      "Q88291": "citadel",
+      "Q91122": "bunker",
+      "Q131263": "barracks",
+      "Q178561": "battle",
+      "Q188055": "siege",
+      "Q245016": "military base",
+      "Q245117": "relief sculpture",
+      "Q575759": "war memorial",
+      "Q645883": "military operation",
+      "Q695850": "airbase",
+      "Q1241568": "war cemetery",
+      "Q1261499": "naval battle",
+      "Q1785071": "fort",
+      "Q2772772": "military museum",
+      "Q4895508": "battlefield"
+    },
+    "nature": {
+      "Q4022": "river",
+      "Q4421": "forest",
+      "Q8072": "volcano",
+      "Q8502": "mountain",
+      "Q23397": "lake",
+      "Q23442": "island",
+      "Q34038": "waterfall",
+      "Q34763": "peninsula",
+      "Q35509": "cave",
+      "Q35666": "glacier",
+      "Q39594": "bay",
+      "Q39816": "valley",
+      "Q40080": "beach",
+      "Q43501": "zoo",
+      "Q46169": "national park",
+      "Q46831": "mountain range",
+      "Q83471": "geyser",
+      "Q107425": "landscape",
+      "Q133056": "mountain pass",
+      "Q150784": "canyon",
+      "Q167346": "botanical garden",
+      "Q179049": "nature reserve",
+      "Q271669": "landform",
+      "Q473972": "protected area",
+      "Q631305": "rock formation"
+    },
+    "engineering": {
+      "Q474": "aqueduct",
+      "Q12280": "bridge",
+      "Q12284": "canal",
+      "Q12323": "dam",
+      "Q13691": "artificial island",
+      "Q25653": "ferry",
+      "Q34442": "road",
+      "Q38720": "windmill",
+      "Q39715": "lighthouse",
+      "Q44377": "tunnel",
+      "Q44782": "port",
+      "Q55488": "railway station",
+      "Q55491": "underground railway station",
+      "Q55678": "railway stop",
+      "Q62447": "aerodrome",
+      "Q105190": "levee",
+      "Q105731": "lock",
+      "Q106259": "polder",
+      "Q131681": "reservoir",
+      "Q142031": "funicular",
+      "Q159719": "power station",
+      "Q181348": "viaduct",
+      "Q190928": "shipyard",
+      "Q502074": "heliport",
+      "Q575727": "museum ship",
+      "Q644371": "international airport",
+      "Q695850": "airbase",
+      "Q728937": "railway line",
+      "Q744913": "aviation accident",
+      "Q852190": "shipwreck",
+      "Q928830": "metro station",
+      "Q1078765": "railway accident",
+      "Q1210334": "railway bridge",
+      "Q1248784": "airport",
+      "Q1311958": "railway tunnel",
+      "Q1440300": "observation tower",
+      "Q2175765": "tram stop",
+      "Q2630707": "flood control structure",
+      "Q12819564": "station",
+      "Q15911738": "hydroelectric power station",
+      "Q21028957": "Hochschule",
+      "Q94993988": "commercial traffic aerodrome"
+    },
+    "culture": {
+      "Q7075": "library",
+      "Q24354": "theatre building",
+      "Q33506": "museum",
+      "Q132241": "festival",
+      "Q153562": "opera house",
+      "Q194195": "amusement park",
+      "Q235065": "Broadway theatre",
+      "Q860861": "sculpture",
+      "Q868557": "music festival",
+      "Q1007870": "art gallery",
+      "Q1060829": "concert hall",
+      "Q1329623": "cultural center",
+      "Q2190251": "arts center",
+      "Q2416723": "theme park",
+      "Q8719053": "music venue"
+    },
+    "architecture": {
+      "Q12280": "bridge",
+      "Q16970": "church building",
+      "Q23413": "castle",
+      "Q41176": "building",
+      "Q811165": "architectural heritage monument",
+      "Q2319498": "architectural landmark"
+    }
+  },
+  "tourKindsAtNormalMinimum": [
+    "architecture"
+  ],
+  "neverOnATour": {
+    "Q245065": "intergovernmental organization",
+    "Q327333": "government agency",
+    "Q476028": "association football club",
+    "Q4830453": "business",
+    "Q6881511": "enterprise",
+    "Q783794": "company",
+    "Q847017": "sports club",
+    "Q891723": "public company"
+  },
+  "eventKinds": {
+    "Q1190554": "occurrence",
+    "Q1656682": "planned event"
+  },
+  "past": {
+    "_comment": "Which articles make a story about the past, for a quiet stretch: the kinds themselves and everything under them",
+    "leastCharacters": 8000,
+    "leastViews": 5000,
+    "latestYear": 1976,
+    "never": {
+      "Q83267": "crime",
+      "Q744913": "aviation accident",
+      "Q1078765": "railway accident"
+    },
+    "notOneSpot": {
+      "_comment": "Only the kinds themselves: a battle is under both, and that did happen in one spot",
+      "Q198": "war",
+      "Q831663": "military campaign"
+    },
+    "events": {
+      "Q7944": "earthquake",
+      "Q8068": "flood",
+      "Q60186": "meteorite",
+      "Q171558": "accident",
+      "Q180684": "conflict",
+      "Q210112": "nuclear weapons test",
+      "Q852190": "shipwreck",
+      "Q2401485": "expedition",
+      "Q3839081": "disaster",
+      "Q7692360": "volcanic eruption"
+    },
+    "fighting": {
+      "Q180684": "conflict"
+    },
+    "families": {
+      "Q8436": "family"
+    },
+    "persons": {
+      "_comment": "Only when Wikipedia itself calls the article an event",
+      "Q5": "human"
+    },
+    "places": {
+      "Q55818": "impact crater",
+      "Q74047": "ghost town",
+      "Q2403977": "labor camp",
+      "Q2974842": "abandoned city"
+    },
+    "digSites": {
+      "Q839954": "archaeological site"
+    }
+  }
+}

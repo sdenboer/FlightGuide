@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SimBase.Document Type="InGamePanels" version="1,0">
+	<Filename>flightguide-toolbar-panel.spb</Filename>
+	<InGamePanels.InGamePanelDefinition id="PANEL_FLIGHTGUIDE" Name="FG Map" url="html_ui/InGamePanels/FlightGuide/FlightGuidePanel.html" resizeDirections="Both" minWidth="33" minHeight="35" defaultWidth="50" defaultHeight="60" defaultTop="20" defaultRight="2" icon="ICON_TOOLBAR_FLIGHTGUIDE" buttonVisible="true">
+	</InGamePanels.InGamePanelDefinition>
+</SimBase.Document>

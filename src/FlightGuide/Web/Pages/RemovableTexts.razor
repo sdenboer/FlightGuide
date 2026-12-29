@@ -1,0 +1,11 @@
+<FluentStack Wrap="true" HorizontalGap="8px" VerticalGap="8px">
+    @foreach (var text in Texts)
+    {
+        <FluentButton @key="text" Size="ButtonSize.Small" IconEnd="@(new Icons.Size16.Dismiss())" Title="Remove" OnClick="() => OnRemove.InvokeAsync(text)">@text</FluentButton>
+    }
+</FluentStack>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Texts { get; set; } = [];
+    [Parameter, EditorRequired] public EventCallback<string> OnRemove { get; set; }
+}

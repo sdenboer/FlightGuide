@@ -1,0 +1,48 @@
+@inherits LivePage
+@inject ReadyToFlyChecks Checks
+
+<FluentNavItem Style="font: inherit" OnClick="() => dialog.ShowAsync()" IconRest="@(isReady ? new Icons.Size20.CheckmarkCircle().WithColor(Color.Success) : new Icons.Size20.ErrorCircle().WithColor(Color.Error))">
+    @(isReady ? "Ready" : "Not ready")
+</FluentNavItem>
+
+<FluentDialog @ref="dialog">
+    <FluentDialogBody>
+        <TitleTemplate>Ready to fly?</TitleTemplate>
+        <ChildContent>
+            <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px">
+                @foreach (var check in checks)
+                {
+                    <FluentMessageBar @key="check.Name" Intent="IntentOf(check)" AllowDismiss="false" Title="@check.Name">
+                        @check.Detail
+                        @if (check.Ok != true && check.Fix.Length > 0)
+                        {
+                            <br />@check.Fix
+                        }
+                    </FluentMessageBar>
+                }
+            </FluentStack>
+        </ChildContent>
+        <ActionTemplate><FluentButton OnClick="() => dialog.HideAsync()">Close</FluentButton></ActionTemplate>
+    </FluentDialogBody>
+</FluentDialog>
+
+@code {
+    private FluentDialog dialog = null!;
+    private IReadOnlyList<CheckResult> checks = [];
+    private bool isReady;
+
+    protected override TimeSpan ReadEvery => TimeSpan.FromSeconds(10);
+
+    protected override async Task ReadAsync()
+    {
+        checks = await Task.Run(Checks.Run);
+        isReady = checks.All(check => check.Ok != false);
+    }
+
+    private static MessageBarIntent IntentOf(CheckResult check) => check.Ok switch
+    {
+        true => MessageBarIntent.Success,
+        false => MessageBarIntent.Error,
+        null => MessageBarIntent.Info,
+    };
+}

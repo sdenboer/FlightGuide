@@ -1,0 +1,360 @@
+[
+ {
+  "model": "claude-haiku-5-5",
+  "max_tokens": 2000,
+  "stream": true,
+  "tools": [
+   {
+    "name": "look",
+    "description": "What's at a clock position and distance from the plane, or right below it (no arguments). Use when the pilot asks about something that isn't in the notes, like \"what's that road below me?\" or \"what's that village at my two o'clock?\". Returns the nearest places to that spot, with distance, clock position and side of the plane.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "clock": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12,
+       "description": "12 = straight ahead, 3 = off the right wing, 6 = behind, 9 = off the left wing"
+      },
+      "distance_nm": {
+       "type": "number",
+       "minimum": 0,
+       "description": "roughly how far out, in nautical miles"
+      }
+     }
+    }
+   },
+   {
+    "name": "find",
+    "description": "Where a named place is, within about 25 nm: distance, clock position and side of the plane. Use for \"where's the Vecht?\" or \"can we see Amersfoort from here?\" when it isn't in the notes, and before saying where any place I name is. When no name matches, it gives names spelled close to it (close_spelling): speech recognition often gets local names a little wrong.",
+    "input_schema": {
+     "type": "object",
+     "required": [
+      "name"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "the name, or part of it"
+      }
+     }
+    }
+   },
+   {
+    "name": "whats_next",
+    "description": "The best place coming up ahead that you haven't told me about yet, with distance and heading. Use when the pilot asks \"what's next?\" or \"what's coming up?\", and talk about the place it gives.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "flight_recap",
+    "description": "The places you have told the pilot about this flight, in order. Use when the pilot asks \"what did we see?\" or wants a recap of the flight.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "plan_tour",
+    "description": "Plans a tour of up to five stops from here, in the order to fly them; leg_nm is the distance from the stop before. Only when the pilot asks for a plan or where to go; never offer one yourself. Name the stops in a sentence or two and ask if they like it.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "accept_plan",
+    "description": "Puts the stops of the tour you just planned on the map as the pilot's picks. Only after plan_tour, and only when the pilot says yes to that plan.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "[Notes]\n{\"status\":\"ok\",\"updated\":\"12:00:00\",\"lat\":52.09,\"lon\":5.12,\"straightness\":null,\"around\":[{\"name\":\"Dom Tower\",\"wikipedia\":true,\"dist_nm\":1,\"clock\":12,\"side\":\"ahead\"},{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]}\n\n[Facts]\nDom Tower: About Dom Tower.\n\n(If you tell something about a place, all of it must be in [Facts] or the notes. Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.)\n\n[Pilot]\nWhat's that?\n\n(Answer what I asked. For \"what's that?\" or \"tell me about this area\": four or five sentences, no more. Take your time only for a story or when I want more. If it isn't about the flight or what's outside, answer only that: no place, no landmark, nothing coming up ahead.) (Remember: write every local place name with how the locals say it, like [Nieuwegein](/nˈiʋəɣɛin/) or [Lek](/lɛk/); the voice needs it and never reads the symbols out. English names such as The Hague stay plain.) (I hear every word you write, from the first one. So start right in the story or the answer itself, in your own voice as my guide.)"
+   }
+  ],
+  "system": [
+   {
+    "type": "text",
+    "text": "Always.\nNotes come with each message.\nA message with [Point out] is not from me.\nAlso always.\n",
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  ],
+  "thinking": {
+   "type": "disabled"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "max_tokens": 2000,
+  "stream": true,
+  "tools": [
+   {
+    "name": "look",
+    "description": "What's at a clock position and distance from the plane, or right below it (no arguments). Use when the pilot asks about something that isn't in the notes, like \"what's that road below me?\" or \"what's that village at my two o'clock?\". Returns the nearest places to that spot, with distance, clock position and side of the plane.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "clock": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12,
+       "description": "12 = straight ahead, 3 = off the right wing, 6 = behind, 9 = off the left wing"
+      },
+      "distance_nm": {
+       "type": "number",
+       "minimum": 0,
+       "description": "roughly how far out, in nautical miles"
+      }
+     }
+    }
+   },
+   {
+    "name": "find",
+    "description": "Where a named place is, within about 25 nm: distance, clock position and side of the plane. Use for \"where's the Vecht?\" or \"can we see Amersfoort from here?\" when it isn't in the notes, and before saying where any place I name is. When no name matches, it gives names spelled close to it (close_spelling): speech recognition often gets local names a little wrong.",
+    "input_schema": {
+     "type": "object",
+     "required": [
+      "name"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "the name, or part of it"
+      }
+     }
+    }
+   },
+   {
+    "name": "whats_next",
+    "description": "The best place coming up ahead that you haven't told me about yet, with distance and heading. Use when the pilot asks \"what's next?\" or \"what's coming up?\", and talk about the place it gives.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "flight_recap",
+    "description": "The places you have told the pilot about this flight, in order. Use when the pilot asks \"what did we see?\" or wants a recap of the flight.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "plan_tour",
+    "description": "Plans a tour of up to five stops from here, in the order to fly them; leg_nm is the distance from the stop before. Only when the pilot asks for a plan or where to go; never offer one yourself. Name the stops in a sentence or two and ask if they like it.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "accept_plan",
+    "description": "Puts the stops of the tour you just planned on the map as the pilot's picks. Only after plan_tour, and only when the pilot says yes to that plan.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's that?"
+   },
+   {
+    "role": "assistant",
+    "content": "The Dom Tower."
+   },
+   {
+    "role": "user",
+    "content": "[Notes]\n{\"status\":\"ok\",\"updated\":\"12:00:00\",\"lat\":52.09,\"lon\":5.12,\"straightness\":null,\"around\":[{\"name\":\"Dom Tower\",\"wikipedia\":true,\"dist_nm\":1,\"clock\":12,\"side\":\"ahead\"},{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]}\n\n[Facts]\nDom Tower: About Dom Tower.\n\n[That side]\nleft: [{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]\n\n(If you tell something about a place, all of it must be in [Facts] or the notes. Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.)\n\n[Pilot]\nAnd what's that on my left?\n\n(Answer what I asked. For \"what's that?\" or \"tell me about this area\": four or five sentences, no more. Take your time only for a story or when I want more. If it isn't about the flight or what's outside, answer only that: no place, no landmark, nothing coming up ahead.) (Remember: write every local place name with how the locals say it, like [Nieuwegein](/nˈiʋəɣɛin/) or [Lek](/lɛk/); the voice needs it and never reads the symbols out. English names such as The Hague stay plain.) (I hear every word you write, from the first one. So start right in the story or the answer itself, in your own voice as my guide.)"
+   }
+  ],
+  "system": [
+   {
+    "type": "text",
+    "text": "Always.\nNotes come with each message.\nA message with [Point out] is not from me.\nAlso always.\n",
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  ],
+  "thinking": {
+   "type": "disabled"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "max_tokens": 2000,
+  "stream": true,
+  "tools": [
+   {
+    "name": "look",
+    "description": "What's at a clock position and distance from the plane, or right below it (no arguments). Use when the pilot asks about something that isn't in the notes, like \"what's that road below me?\" or \"what's that village at my two o'clock?\". Returns the nearest places to that spot, with distance, clock position and side of the plane.",
+    "input_schema": {
+     "type": "object",
+     "properties": {
+      "clock": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 12,
+       "description": "12 = straight ahead, 3 = off the right wing, 6 = behind, 9 = off the left wing"
+      },
+      "distance_nm": {
+       "type": "number",
+       "minimum": 0,
+       "description": "roughly how far out, in nautical miles"
+      }
+     }
+    }
+   },
+   {
+    "name": "find",
+    "description": "Where a named place is, within about 25 nm: distance, clock position and side of the plane. Use for \"where's the Vecht?\" or \"can we see Amersfoort from here?\" when it isn't in the notes, and before saying where any place I name is. When no name matches, it gives names spelled close to it (close_spelling): speech recognition often gets local names a little wrong.",
+    "input_schema": {
+     "type": "object",
+     "required": [
+      "name"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "description": "the name, or part of it"
+      }
+     }
+    }
+   },
+   {
+    "name": "whats_next",
+    "description": "The best place coming up ahead that you haven't told me about yet, with distance and heading. Use when the pilot asks \"what's next?\" or \"what's coming up?\", and talk about the place it gives.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "flight_recap",
+    "description": "The places you have told the pilot about this flight, in order. Use when the pilot asks \"what did we see?\" or wants a recap of the flight.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "plan_tour",
+    "description": "Plans a tour of up to five stops from here, in the order to fly them; leg_nm is the distance from the stop before. Only when the pilot asks for a plan or where to go; never offer one yourself. Name the stops in a sentence or two and ask if they like it.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   },
+   {
+    "name": "accept_plan",
+    "description": "Puts the stops of the tour you just planned on the map as the pilot's picks. Only after plan_tour, and only when the pilot says yes to that plan.",
+    "input_schema": {
+     "type": "object",
+     "properties": {}
+    }
+   }
+  ],
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's that?"
+   },
+   {
+    "role": "assistant",
+    "content": "The Dom Tower."
+   },
+   {
+    "role": "user",
+    "content": "[Notes]\n{\"status\":\"ok\",\"updated\":\"12:00:00\",\"lat\":52.09,\"lon\":5.12,\"straightness\":null,\"around\":[{\"name\":\"Dom Tower\",\"wikipedia\":true,\"dist_nm\":1,\"clock\":12,\"side\":\"ahead\"},{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]}\n\n[Facts]\nDom Tower: About Dom Tower.\n\n[That side]\nleft: [{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]\n\n(If you tell something about a place, all of it must be in [Facts] or the notes. Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.)\n\n[Pilot]\nAnd what's that on my left?\n\n(Answer what I asked. For \"what's that?\" or \"tell me about this area\": four or five sentences, no more. Take your time only for a story or when I want more. If it isn't about the flight or what's outside, answer only that: no place, no landmark, nothing coming up ahead.) (Remember: write every local place name with how the locals say it, like [Nieuwegein](/nˈiʋəɣɛin/) or [Lek](/lɛk/); the voice needs it and never reads the symbols out. English names such as The Hague stay plain.) (I hear every word you write, from the first one. So start right in the story or the answer itself, in your own voice as my guide.)"
+   },
+   {
+    "role": "assistant",
+    "content": [
+     {
+      "type": "tool_use",
+      "id": "t1",
+      "name": "look",
+      "input": {
+       "clock": 9
+      }
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "content": [
+     {
+      "type": "tool_result",
+      "tool_use_id": "t1",
+      "content": "[{\"name\":\"A12\",\"type\":\"highway\",\"dist_nm\":1,\"clock\":2,\"side\":\"ahead on the right\"}]"
+     }
+    ]
+   }
+  ],
+  "system": [
+   {
+    "type": "text",
+    "text": "Always.\nNotes come with each message.\nA message with [Point out] is not from me.\nAlso always.\n",
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  ],
+  "thinking": {
+   "type": "disabled"
+  }
+ },
+ {
+  "model": "claude-haiku-5-5",
+  "max_tokens": 2000,
+  "stream": true,
+  "tools": [],
+  "messages": [
+   {
+    "role": "user",
+    "content": "What's that?"
+   },
+   {
+    "role": "assistant",
+    "content": "The Dom Tower."
+   },
+   {
+    "role": "user",
+    "content": "And what's that on my left?"
+   },
+   {
+    "role": "assistant",
+    "content": "An old mill."
+   },
+   {
+    "role": "user",
+    "content": "[Notes]\n{\"status\":\"ok\",\"updated\":\"12:00:00\",\"lat\":52.09,\"lon\":5.12,\"straightness\":null}\n\n[Facts]\nDom Tower: About Dom Tower.\n\n[Point out]\n[{\"name\":\"Dom Tower\"}]\n\n(I have just heard the name of the place in [Point out], on which side it is and how far away. So give no direction and no distance, do not tell me where to look, and do not begin with the name again. Only when there are two places: one sentence about each, and that sentence begins with its name. Say what it is, and then the one thing from [Facts] that a passenger would still remember tonight. Only when [Facts] says what it looks like from outside, its colour, shape, height or towers, start with that, so I can pick it out. Otherwise say nothing about its looks. One or two sentences in all, in your own spoken words, and everything from [Facts], no stronger than the text. Nothing true to tell? Then answer with just SKIP. Never mention facts, notes or a text.)\n\n(Remember: write every local place name with how the locals say it, like [Nieuwegein](/nˈiʋəɣɛin/) or [Lek](/lɛk/); the voice needs it and never reads the symbols out. English names such as The Hague stay plain.)"
+   }
+  ],
+  "system": [
+   {
+    "type": "text",
+    "text": "Always.\nNotes come with each message.\nA message with [Point out] is not from me.\nAlso always.\n",
+    "cache_control": {
+     "type": "ephemeral"
+    }
+   }
+  ],
+  "thinking": {
+   "type": "disabled"
+  }
+ }
+]

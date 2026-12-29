@@ -1,0 +1,78 @@
+@inject SettingsEditor Settings
+@inject VoiceChat VoiceChat
+@inject INotificationService Messages
+
+<FluentButton Appearance="ButtonAppearance.Subtle" Style="width: 100%; height: auto; padding: 4px; justify-content: start; text-align: start; font-weight: inherit" OnClick="OnClick">
+    <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px">
+        <img src="@($"markers/badge/{Marker.Filter ?? "other"}.svg")" width="28" height="28" alt="" style="@(Place.FitsTour ? YellowRing : null)" />
+        <div>@Marker.Name<GreyText>@Place.Where</GreyText></div>
+    </FluentStack>
+</FluentButton>
+@if (IsOpen)
+{
+    <div id="@OpenRowId" style="padding-left: 44px">
+        @Place.About@(Marker.Year is { } year ? $", {year}" : "")
+        @if (Place.FitsTour)
+        {
+            <GreyText>Fits your tour</GreyText>
+        }
+        <FluentStack HorizontalGap="4px" Style="margin-top: 8px">
+            @if (CanTell)
+            {
+                <FluentButton Title="Tell me about this" IconOnly="true" IconStart="@(new Icons.Size20.Chat())" Appearance="ButtonAppearance.Subtle" Disabled="IsThinking" OnClick="() => VoiceChat.TellAbout(Marker)" />
+            }
+            @if (Marker.WikipediaLink is { } article)
+            {
+                <FluentAnchorButton Title="Wikipedia" IconOnly="true" IconStart="@(new WikipediaIcon())" Appearance="ButtonAppearance.Subtle" Href="@article" Target="LinkTarget.Blank" />
+            }
+            @if (Place.AtlasObscuraLink is { } atlasObscura)
+            {
+                <FluentAnchorButton Title="Atlas Obscura" IconOnly="true" IconStart="@(new Icons.Size20.CompassNorthwest())" Appearance="ButtonAppearance.Subtle" Href="@atlasObscura" Target="LinkTarget.Blank" />
+            }
+            @if (Marker.Id is { } id)
+            {
+                <FluentButton Title="@(isPicked ? "Remove from picks" : "Add to picks")" IconOnly="true" IconStart="@(isPicked ? new FilledIcons.Size20.Star() : new Icons.Size20.Star())" Appearance="ButtonAppearance.Subtle" OnClick="() => PickAsync(id)" />
+            }
+            @if (!isPicked)
+            {
+                <FluentButton Title="Hide" IconOnly="true" IconStart="@(new Icons.Size20.EyeOff())" Appearance="ButtonAppearance.Subtle" OnClick="HideAsync" />
+            }
+        </FluentStack>
+    </div>
+}
+
+@code {
+    /// <summary>One place is open at a time.</summary>
+    public const string OpenRowId = "open-place";
+
+    /// <summary>Around the icon of a place that fits your tour, as in the sim's panel.</summary>
+    private const string YellowRing = "border-radius: 50%; box-shadow: 0 0 0 2px #f5b800";
+
+    [Parameter, EditorRequired] public ShownPlace Place { get; set; } = null!;
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public bool CanTell { get; set; }
+    [Parameter] public bool IsThinking { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    /// <summary>You picked or hid the place.</summary>
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private MapMarker Marker => Place.Marker;
+
+    private bool isPicked => Marker.List == "your_picks";
+
+    private Task PickAsync(string id)
+    {
+        var place = new PickedPlace(id, Marker.Name, Marker.Type, Marker.Filter, Marker.Lat, Marker.Lon, Marker.Wikipedia, Marker.Description, Marker.WikipediaLink);
+        Settings.SetPicked(place, pick: !isPicked);
+        return OnChange.InvokeAsync();
+    }
+
+    private async Task HideAsync()
+    {
+        Settings.Hide(new HiddenPlace(Marker.Name, Marker.Lat, Marker.Lon));
+        await OnClick.InvokeAsync();                    // closes the row
+        await OnChange.InvokeAsync();
+        await Messages.ShowInfoToastAsync($"{Marker.Name} is hidden. You can bring it back on Settings.");
+    }
+}

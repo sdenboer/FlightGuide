@@ -1,0 +1,23 @@
+@using FlightGuide.Core.Services.Conversation
+
+@* What you and the guide said, like messages on a phone: yours on the right, the guide's on the left.
+   The newest comes first here and "column-reverse" turns that around, so the box always shows the last message. *@
+<div style="display: flex; flex-direction: column-reverse; gap: 8px; max-height: 35vh; overflow-y: auto; margin-bottom: 12px">
+    @foreach (var line in Lines.Reverse())
+    {
+        <div style="max-width: 85%; padding: 8px 12px; border-radius: 8px; @(line.Who == Speaker.You ? Yours : Guides)">
+            @line.Text
+            @if (line.IsFromWikipedia)
+            {
+                <GreyText>From Wikipedia, CC BY-SA 4.0</GreyText>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private const string Yours = "align-self: end; background: var(--colorBrandBackground); color: var(--colorNeutralForegroundOnBrand)";
+    private const string Guides = "align-self: start; background: var(--colorNeutralBackground3)";
+
+    [Parameter, EditorRequired] public IReadOnlyList<ConversationLine> Lines { get; set; } = [];
+}

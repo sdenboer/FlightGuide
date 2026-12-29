@@ -1,0 +1,39 @@
+@inject ToolbarAddons Addons
+
+<SettingsCard Title="Toolbar addons">
+    @if (!Addons.IsSimFound)
+    {
+        <GreyText>Sim not found</GreyText>
+    }
+    else
+    {
+        @foreach (var addon in ToolbarAddon.All)
+        {
+            var state = Addons.StateOf(addon);
+            <FluentStack @key="addon" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+                <img src="@($"/toolbar-icons/{addon.Icon}.svg")" alt="" style="@IconStyle" />
+                <FluentText>@addon.Name</FluentText>
+                <FluentSpacer />
+                @if (state != ToolbarAddonState.NotInstalled)
+                {
+                    <FluentButton OnClick="() => note = Addons.Remove(addon)">Remove</FluentButton>
+                }
+                @if (state != ToolbarAddonState.Installed)
+                {
+                    <FluentButton Appearance="ButtonAppearance.Primary" OnClick="() => note = Addons.Install(addon)">@(state == ToolbarAddonState.Outdated ? "Update" : "Install")</FluentButton>
+                }
+            </FluentStack>
+        }
+        @if (note is not null)
+        {
+            <FluentText Block="true">@note</FluentText>
+        }
+    }
+</SettingsCard>
+
+@code {
+    /// <summary>The icons are white, for the dark toolbar of the sim.</summary>
+    private const string IconStyle = "width: 32px; height: 32px; padding: 4px; box-sizing: border-box; border-radius: 4px; background: #202020";
+
+    private string? note;
+}

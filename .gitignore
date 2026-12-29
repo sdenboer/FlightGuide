@@ -1,0 +1,19 @@
+bin/
+obj/
+.vs/
+.devbuild*/
+
+# What tools\publish.ps1 and tools\make-release.ps1 make
+/artifacts/
+
+# Made by the MSFS SDK
+src/ToolbarPanel/Packages/
+src/ToolbarPanel/_PackageInt/
+
+# Databases, speech models, settings and logs of this PC
+/data/
+
+# Other files that differ per PC
+*.csproj.user
+*.bak
+test-*.log

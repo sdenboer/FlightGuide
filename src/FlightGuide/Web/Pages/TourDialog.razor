@@ -1,0 +1,119 @@
+@inject FilterPicker Filters
+@inject DataJobs Data
+@inject SettingsEditor Settings
+@inject IDialogService Dialogs
+
+<FluentDialogBody>
+    <ChildContent>
+        <FluentTextInput Width="100%" Label="Name" @bind-Value="name" Placeholder="My Alps tour" />
+        @if (problem is not null)
+        {
+            <FluentMessageBar Intent="MessageBarIntent.Error" AllowDismiss="false">@problem</FluentMessageBar>
+        }
+        @if (Tour is null)
+        {
+            <ChoiceField Label="Start from" Choices="@([new Choice(FilterCatalog.NothingTicked, "Empty"), .. listing.Tours.Select(tour => new Choice(tour.Id, tour.Label))])"
+                         Value="@startsFrom" ValueChanged="StartFrom" />
+        }
+        @if (usesAi)
+        {
+            <FluentTextInput Width="100%" Label="Focus" @bind-Value="focus" Placeholder="glaciers and mountain passes" />
+        }
+        @foreach (var group in groups)
+        {
+            <FluentStack @key="group.Key" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px" Style="margin-top: 16px">
+                <FluentText Weight="TextWeight.Semibold">@group.Key</FluentText>
+                <FluentButton Size="ButtonSize.Small" Appearance="ButtonAppearance.Subtle" OnClick="() => TickAll(group)">@(group.All(IsTicked) ? "None" : "All")</FluentButton>
+            </FluentStack>
+            <div style="display: grid; grid-template-columns: 1fr 1fr">
+                @foreach (var filter in group)
+                {
+                    <FluentCheckbox @key="filter.Id" Label="@filter.Label" Value="IsTicked(filter)" ValueChanged="on => Tick(filter, on)" />
+                }
+            </div>
+        }
+    </ChildContent>
+    <ActionTemplate>
+        @if (Tour is not null)
+        {
+            <FluentButton OnClick="DeleteAsync">Delete</FluentButton>
+            <FluentSpacer />
+        }
+        <FluentButton OnClick="() => Dialog.CancelAsync()">Cancel</FluentButton>
+        <FluentButton Appearance="ButtonAppearance.Primary" OnClick="SaveAsync">Save</FluentButton>
+    </ActionTemplate>
+</FluentDialogBody>
+
+@code {
+    private FilterListing listing = null!;
+    private IReadOnlyList<IGrouping<string, Filter>> groups = [];
+    private HashSet<string> ticked = [];
+    private string name = "";
+    private string focus = "";
+    private string startsFrom = FilterCatalog.NothingTicked;
+    private string? problem;
+    private bool usesAi;
+
+    [CascadingParameter] private IDialogInstance Dialog { get; set; } = null!;
+
+    /// <summary>The tour of yours to change, or null for a new one.</summary>
+    [Parameter] public ListedTour? Tour { get; set; }
+
+    protected override void OnInitialized()
+    {
+        usesAi = Settings.Current.UseAi;
+        listing = Filters.Listing();
+        var built = Data.Files().Map;
+        groups =
+        [
+            .. listing.Wiki.Select(filter => new Filter(filter.Id, filter.Label, "Wikipedia"))
+                .Concat(listing.Map.Select(filter => new Filter(filter.Id, filter.Label + (IsMissing(built, filter.Id) ? " (after a map update)" : ""), filter.Group)))
+                .GroupBy(filter => filter.Group),
+        ];
+        name = Tour?.Label ?? "";
+        focus = Tour?.Focus ?? "";
+        StartFrom(Tour?.Id ?? FilterCatalog.NothingTicked);
+    }
+
+    private static bool IsMissing(MapInfo built, string filterId) => built.Built is not null && !built.Filters.Contains(filterId);
+
+    private bool IsTicked(Filter filter) => ticked.Contains(filter.Id);
+
+    private void StartFrom(string tourId)
+    {
+        startsFrom = tourId;
+        ticked = [.. listing.Ticks[tourId]];
+    }
+
+    private void Tick(Filter filter, bool on) => _ = on ? ticked.Add(filter.Id) : ticked.Remove(filter.Id);
+
+    private void TickAll(IGrouping<string, Filter> group)
+    {
+        var on = !group.All(IsTicked);
+        foreach (var filter in group)
+        {
+            Tick(filter, on);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        problem = Filters.SaveTour(name, ticked.ToDictionary(id => id, _ => true), focus, Tour?.Label).Problem;
+        if (problem is null)
+        {
+            await Dialog.CloseAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        var answer = await Dialogs.ShowConfirmationAsync($"{Tour!.Label} is gone after this.", "Delete this tour?", "Delete", "Cancel");
+        if (!answer.Cancelled)
+        {
+            Filters.DeleteTour(Tour.Label);
+            await Dialog.CloseAsync();
+        }
+    }
+
+    private sealed record Filter(string Id, string Label, string Group);
+}

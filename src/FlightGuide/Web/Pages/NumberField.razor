@@ -1,0 +1,30 @@
+@using System.Globalization
+
+@* Not Fluent's own number field: that one needs a script from the internet. *@
+<FluentTextInput @key="timesRestored" Width="100%" Label="@Label" TextInputType="TextInputType.Number" min="@Text(Min)" max="@Text(Max)" step="@Text(Step)" Value="@Text(Value)" ValueChanged="ChangeAsync" />
+
+@code {
+    private int timesRestored;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public double Min { get; set; }
+    [Parameter] public double Max { get; set; } = 1000;
+    [Parameter] public double Step { get; set; } = 1;
+    [Parameter, EditorRequired] public double Value { get; set; }
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+
+    /// <summary>An emptied field gets its number back. The value has not changed then, so only a new field shows it again.</summary>
+    private async Task ChangeAsync(string? text)
+    {
+        if (!double.TryParse(text, CultureInfo.InvariantCulture, out var number))
+        {
+            timesRestored++;
+            return;
+        }
+
+        await ValueChanged.InvokeAsync(Math.Clamp(number, Min, Max));
+    }
+
+    /// <summary>The browser wants a point in a number, also on a Dutch Windows.</summary>
+    private static string Text(double number) => number.ToString(CultureInfo.InvariantCulture);
+}

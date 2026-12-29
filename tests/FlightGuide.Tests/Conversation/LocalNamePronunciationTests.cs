@@ -1,0 +1,87 @@
+using FlightGuide.Core.Domain.Places;
+using FlightGuide.Core.Ports.Out;
+using FlightGuide.Core.Services.Conversation;
+using FlightGuide.Core.Services.Logging;
+using FlightGuide.Speech;
+using FlightGuide.Tests.Fakes;
+
+namespace FlightGuide.Tests.Conversation;
+
+public class LocalNamePronunciationTests
+{
+    private sealed class FakePronouncer : IPronouncer
+    {
+        public List<(string Text, string Language)> Asked { get; } = [];
+
+        public string? Ipa(string text, string language)
+        {
+            Asked.Add((text, language));
+            return $"{language}:{text.ToLowerInvariant()}";
+        }
+    }
+
+    private static readonly LocalName[] Nearby =
+    [
+        new("Jutphaas-Wijkersloot", null),          // map: the area's language
+        new("Nieuwegein", "nl"),
+        new("Dom Tower", "en"),
+        new("Merwedekanaal", "nl"),
+        new("Rhein", "de"),
+        new("A12", null),
+        new("Utrecht", "en"),
+        new("Utrecht", null),
+    ];
+
+    [Fact]
+    public void A_plain_map_name_gets_the_ipa_of_the_area_language()
+    {
+        var pronouncer = new FakePronouncer();
+        var (sentence, added) = new LocalNamePronunciation(Nearby).AddMissing("Below us is Jutphaas-Wijkersloot.", pronouncer);
+
+        Assert.Equal("Below us is [Jutphaas-Wijkersloot](/nl:jutphaas-wijkersloot/).", sentence);
+        Assert.Single(added);
+    }
+
+    [Fact]
+    public void Each_name_in_its_own_language_and_english_names_stay_plain()
+    {
+        var (sentence, added) = new LocalNamePronunciation(Nearby)
+            .AddMissing("The Dom Tower, the Rhein and Utrecht's canals, past the A12.", new FakePronouncer());
+
+        Assert.Equal("The Dom Tower, the [Rhein](/de:rhein/) and [Utrecht](/nl:utrecht/)'s canals, past the A12.", sentence);
+        Assert.Equal(2, added.Count);
+    }
+
+    [Fact]
+    public void What_the_guide_marked_itself_is_kept()
+    {
+        var pronouncer = new FakePronouncer();
+        var (sentence, added) = new LocalNamePronunciation(Nearby)
+            .AddMissing("[Nieuwegein](/nˈiʋəɣɛin/) sits on the Merwedekanaal.", pronouncer);
+
+        Assert.Equal("[Nieuwegein](/nˈiʋəɣɛin/) sits on the [Merwedekanaal](/nl:merwedekanaal/).", sentence);
+        Assert.Single(added);
+        Assert.DoesNotContain(pronouncer.Asked, asked => asked.Text == "Nieuwegein");
+    }
+
+    [Fact]
+    public void Without_a_local_language_nearby_nothing_changes()
+    {
+        var (sentence, added) = new LocalNamePronunciation([new("Main Street", null), new("Big Castle", "en")])
+            .AddMissing("Main Street runs past Big Castle.", new FakePronouncer());
+
+        Assert.Equal("Main Street runs past Big Castle.", sentence);
+        Assert.Empty(added);
+    }
+
+    [Fact]
+    public void Espeak_says_sloot_the_dutch_way()
+    {
+        var folder = TestFiles.Repository("lib", "espeak-ng");
+
+        var ipa = new EspeakPronouncer(folder, new ActivityLog(new FakeClock(), new ListLogWriter())).Ipa("Jutphaas-Wijkersloot", "nl");
+
+        Assert.NotNull(ipa);
+        Assert.EndsWith("slˈoːt", ipa);                           // "slote", the long Dutch o
+    }
+}

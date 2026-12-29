@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- For the maintainer: it makes the data files that FlightGuide downloads. It is not in the zip. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Goes with the data files: the map has to say what licence it has. -->
+    <EmbeddedResource Include="..\..\packaging\data-licences.txt" LogicalName="data-licences.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\FlightGuide\FlightGuide.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FlightGuide.Tests" />
+    <!-- Wikidata's answers about the places (CC0), so a first build does not have to ask for them all. -->
+    <EmbeddedResource Include="Fame\wikidata-facts.sqlite.gz" LogicalName="FlightGuide.Builds.wikidata-facts.sqlite.gz" />
+  </ItemGroup>
+
+</Project>

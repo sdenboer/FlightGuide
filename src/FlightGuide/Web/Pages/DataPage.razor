@@ -1,0 +1,150 @@
+@page "/data"
+@inherits LivePage
+@inject DataJobs Data
+@inject IDialogService Dialogs
+@inject INotificationService Messages
+
+<PageHeading>Data</PageHeading>
+@if (files is not null)
+{
+    <FluentDataGrid Items="rows.AsQueryable()" ItemKey="row => row.Name" GridTemplateColumns="3fr 4fr 6fr 2fr 6fr" RowSize="DataGridRowSize.Medium">
+        <PropertyColumn Title="Source" Property="row => row.Name" />
+        <PropertyColumn Title="Contents" Property="row => row.Contents" />
+        <PropertyColumn Title="Version" Property="row => row.Version" />
+        <PropertyColumn Title="Size" Property="row => row.Size" />
+        <TemplateColumn>
+            @if (context.Action is not null)
+            {
+                <FluentButton Disabled="context.IsBusy" OnClick="() => StartAsync(context.Kind)">@context.Action</FluentButton>
+            }
+            @if (context.More.Count > 0)
+            {
+                <FluentButton Id="@($"more-{context.Name}")" Appearance="ButtonAppearance.Subtle" IconOnly="true" IconStart="@(new Icons.Size20.MoreVertical())" Title="More" />
+                <FluentMenu Trigger="@($"more-{context.Name}")">
+                    <FluentMenuList>
+                        @foreach (var more in context.More)
+                        {
+                            <FluentMenuItem Disabled="@(!more.IsPossible)" OnClick="more.Do">@more.Text</FluentMenuItem>
+                        }
+                    </FluentMenuList>
+                </FluentMenu>
+            }
+        </TemplateColumn>
+    </FluentDataGrid>
+
+    <FluentStack Orientation="Orientation.Vertical" VerticalGap="8px" Style="margin-top: 16px">
+        @if (publishedProblem is not null)
+        {
+            <FluentText Block="true">@publishedProblem</FluentText>
+        }
+        @foreach (var (kind, job) in jobs)
+        {
+            <FluentText Block="true" Color="@(job.Error is null ? Color.Default : Color.Error)">@kind: @(job.Error is null ? job.Message : "failed: " + job.Error)</FluentText>
+            @if (job.Running)
+            {
+                <FluentProgressBar Value="@((int?)job.Percent)" Width="100%" />
+            }
+        }
+    </FluentStack>
+}
+
+@code {
+    private DataFilesInfo? files;
+    private IReadOnlyDictionary<DataKind, DataJob> jobs = new Dictionary<DataKind, DataJob>();
+    private SavedArticles articles = new(0, 0);
+    private IReadOnlyList<PublishedFile> published = [];
+    private string? publishedProblem;
+    private IReadOnlyList<Row> rows = [];
+
+    protected override TimeSpan ReadEvery => TimeSpan.FromSeconds(2);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        _ = Task.Run(ReadPublished);                         // the page does not wait for the internet: the next read shows what came in
+    }
+
+    protected override Task ReadAsync() => Task.Run(() =>
+    {
+        files = Data.Files();
+        jobs = Data.Current();
+        articles = Data.SavedArticles();
+        rows = [WikipediaRow(files), MapRow(files), BordersRow(files)];
+    });
+
+    private void ReadPublished()
+    {
+        try
+        {
+            published = Data.Published();
+        }
+        catch (Exception problem)
+        {
+            publishedProblem = problem.Message;
+        }
+    }
+
+    private Row WikipediaRow(DataFilesInfo now) => RowOf(
+        DataKind.Wikipedia, now.Sizes.Wikipedia, now.Wikipedia.Built, WikipediaContents(),
+        [new($"Remove {articles.Count:N0} saved articles {InBrackets(articles.Bytes)}", articles.Count > 0, RemoveArticlesAsync)]);
+
+    private Row MapRow(DataFilesInfo now) =>
+        RowOf(DataKind.Map, now.Sizes.Map, now.Map.Built, now.Map.Filters.Count > 0 ? $"{now.Map.Filters.Count} filters" : "", []);
+
+    private Row BordersRow(DataFilesInfo now) =>
+        RowOf(DataKind.Borders, now.Sizes.Borders, now.Borders.Built, now.Borders.There ? $"{now.Borders.Regions:N0} regions" : "", []);
+
+    private Row RowOf(DataKind kind, long bytes, string? built, string contents, IReadOnlyList<More> more)
+    {
+        var isThere = bytes > 0;
+        var isBusy = jobs.TryGetValue(kind, out var job) && job.Running;
+        return new Row(kind, contents, isThere ? VersionText(built) : "Not downloaded yet", FileSize.Text(bytes), ActionFor(kind, isThere, built), isBusy, more);
+    }
+
+    /// <summary>What the button says. Null: there is nothing to download.</summary>
+    private string? ActionFor(DataKind kind, bool isThere, string? built)
+    {
+        var online = published.FirstOrDefault(file => file.Kind == kind);
+        var size = InBrackets(online?.DownloadBytes ?? 0);
+        if (!isThere)
+        {
+            return $"Download {size}".Trim();
+        }
+
+        return online?.IsNewerThan(built) == true ? $"Update {size}" : null;
+    }
+
+    private string WikipediaContents() => long.TryParse(files!.Wikipedia.Articles, out var count) ? $"{count:N0} articles" : "";
+
+    private static string VersionText(string? built) => built is null ? "" : DataVersion.Of(built);
+
+    private static string InBrackets(long bytes) => bytes > 0 ? $"({FileSize.Text(bytes)})" : "";
+
+    private async Task RemoveArticlesAsync()
+    {
+        var answer = await Dialogs.ShowConfirmationAsync("FlightGuide downloads them again when it needs them.", "Remove the saved articles?", "Remove", "Cancel");
+        if (!answer.Cancelled)
+        {
+            Data.RemoveSavedArticles();
+            await ReadAsync();
+        }
+    }
+
+    private async Task StartAsync(DataKind kind)
+    {
+        var hasStarted = Data.Start(kind);
+        await ReadAsync();
+        if (!hasStarted)
+        {
+            await Messages.ShowInfoToastAsync("Already running.");
+        }
+    }
+
+    private sealed record Row(DataKind Kind, string Contents, string Version, string Size, string? Action, bool IsBusy, IReadOnlyList<More> More)
+    {
+        public string Name => Kind.ToString();
+    }
+
+    /// <summary>A line in the menu behind the three dots.</summary>
+    private sealed record More(string Text, bool IsPossible, Func<Task> Do);
+}

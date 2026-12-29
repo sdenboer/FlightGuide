@@ -1,0 +1,110 @@
+@inherits SettingsPart
+@inject PushToTalk PushToTalk
+@inject QuietKey QuietKey
+@inject VoiceChat VoiceChat
+@inject INotificationService Messages
+
+<SettingsCard Title="@(Now.UseAi ? "Voice and microphone" : "Voice")">
+    @if (Now.TalksItself())
+    {
+        <ChoiceField Label="Voice" Choices="SpeechChoices.Voices" Value="@Now.Voice" ValueChanged="voice => Save(now => now with { Voice = voice })" />
+        <NumberField Label="Speed" Min="SettingsEditor.LeastVoiceSpeed" Max="SettingsEditor.MostVoiceSpeed" Step="0.05"
+                         Value="Now.VoiceSpeed" ValueChanged="speed => Save(now => now with { VoiceSpeed = speed })" />
+        <FluentRadioGroup TValue="HeadsetSound" Label="Headset sound" Value="Now.HeadsetSound" ValueChanged="sound => Save(now => now with { HeadsetSound = sound })">
+            <FluentRadio Value="HeadsetSound.Off" Label="Off" />
+            <FluentRadio Value="HeadsetSound.Light" Label="Light" />
+            <FluentRadio Value="HeadsetSound.Medium" Label="Medium" />
+            <FluentRadio Value="HeadsetSound.Strong" Label="Strong" />
+        </FluentRadioGroup>
+        <FluentButton OnClick="TestVoiceAsync">Test voice</FluentButton>
+        @if (VoiceChat.State().Voice.Problem is { } problem)
+        {
+            <FluentMessageBar Intent="MessageBarIntent.Warning" AllowDismiss="false">@problem</FluentMessageBar>
+        }
+    }
+
+    @if (Now.UseAi)
+    {
+        <ChoiceField Label="Microphone" Choices="MicrophoneChoices()" Value="@ChosenMicrophone()" ValueChanged="name => Save(now => now with { MicName = name })" />
+
+        <KeyField Label="Talk" Key="@Now.PttKey" KeyChanged="key => Save(now => now with { PttKey = key })" Listen="PushToTalk.ListenForKey" />
+        <FluentSwitch Label="Beep" Value="Now.PttBeeps" ValueChanged="on => Save(now => now with { PttBeeps = on })" />
+    }
+
+    @if (Now.TalksItself())
+    {
+        <KeyField Label="Mute" Key="@Now.QuietKey" KeyChanged="key => Save(now => now with { QuietKey = key })" Listen="QuietKey.ListenForKey" />
+    }
+
+    @if (Now.AnswersThroughApi())
+    {
+        <ChoiceField Label="Speech model" Choices="SpeechChoices.WhisperModels" Value="@Now.WhisperModel" ValueChanged="model => Save(now => now with { WhisperModel = model })" />
+        <ChoiceField Label="Speech model runs on" Choices="DeviceChoices()" Value="@Now.WhisperDevice" ValueChanged="device => Save(now => now with { WhisperDevice = device })" />
+
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="4px">
+            <FluentText Block="true">More phrases</FluentText>
+            <RemovableTexts Texts="Now.FollowUpPhrases" OnRemove="phrase => SavePhrases(Now.FollowUpPhrases.Where(other => other != phrase))" />
+        </FluentStack>
+        <FluentTextInput Width="100%" Label="Add a phrase" Placeholder="tell me more" Value="@("")" ValueChanged="AddPhrase" @key="Now.FollowUpPhrases" />
+    }
+</SettingsCard>
+
+@code {
+    private IReadOnlyList<string> microphones = [];
+    private IReadOnlyList<string> graphicsCards = [];
+    private string? defaultMicrophone;
+
+    protected override void OnInitialized()
+    {
+        microphones = PushToTalk.Microphones();
+        defaultMicrophone = PushToTalk.DefaultMicrophone();
+    }
+
+    /// <summary>Speech recognition only runs in API mode, so only then the PC is asked for its graphics cards.</summary>
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Now.AnswersThroughApi() && graphicsCards.Count == 0)
+        {
+            graphicsCards = await Task.Run(VoiceChat.GraphicsCards);
+        }
+    }
+
+    /// <summary>The setting may be just a part of the name.</summary>
+    private string ChosenMicrophone() => Now.MicName.Length == 0
+        ? ""
+        : microphones.FirstOrDefault(name => name.Contains(Now.MicName, StringComparison.OrdinalIgnoreCase)) ?? Now.MicName;
+
+    private IEnumerable<Choice> MicrophoneChoices()
+    {
+        var chosen = ChosenMicrophone();
+        return
+        [
+            new("", "Windows default" + (defaultMicrophone is null ? "" : $" (now: {defaultMicrophone})")),
+            .. microphones.Select(name => new Choice(name, name)),
+            .. chosen.Length == 0 || microphones.Contains(chosen) ? [] : new[] { new Choice(chosen, $"{chosen} (not connected: using Windows default)") },
+        ];
+    }
+
+    private IEnumerable<Choice> DeviceChoices()
+    {
+        var chosen = Now.WhisperDevice;
+        return
+        [
+            new(GuideSettings.Cpu, "CPU"),
+            .. graphicsCards.Select(card => new Choice(card, card)),
+            .. chosen == GuideSettings.Cpu || graphicsCards.Contains(chosen) ? [] : new[] { new Choice(chosen, $"{chosen} (not found: using the CPU)") },
+        ];
+    }
+
+    private async Task TestVoiceAsync()
+    {
+        if (VoiceChat.TestVoice() is { Ok: false } result)
+        {
+            await Messages.ShowErrorToastAsync("Test voice", result.Message ?? "The voice cannot talk now.");
+        }
+    }
+
+    private Task AddPhrase(string phrase) => SavePhrases([.. Now.FollowUpPhrases, phrase]);
+
+    private Task SavePhrases(IEnumerable<string> phrases) => Save(now => now with { FollowUpPhrases = [.. phrases] });
+}

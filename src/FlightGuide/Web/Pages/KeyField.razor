@@ -1,0 +1,32 @@
+@inject INotificationService Messages
+
+@* A key of the keyboard: "Change" takes the next key or combination you press. *@
+<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+    <FluentText Block="true">@Label: @(isListening ? "Press a key or combination" : Key.Length > 0 ? Key : "none")</FluentText>
+    <FluentSpacer />
+    <FluentButton Disabled="isListening" OnClick="ChangeAsync">Change</FluentButton>
+    <FluentButton Appearance="ButtonAppearance.Subtle" Disabled="isListening" OnClick="@(() => KeyChanged.InvokeAsync(""))">Clear</FluentButton>
+</FluentStack>
+
+@code {
+    private bool isListening;
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter] public EventCallback<string> KeyChanged { get; set; }
+
+    /// <summary>Waits for the key, for some seconds.</summary>
+    [Parameter, EditorRequired] public Func<KeyAnswer> Listen { get; set; } = null!;
+
+    private async Task ChangeAsync()
+    {
+        isListening = true;
+        var answer = await Task.Run(Listen);
+        isListening = false;
+        await KeyChanged.InvokeAsync(answer.Key);
+        if (answer.Refused is { } why)
+        {
+            await Messages.ShowErrorToastAsync(Label, why);
+        }
+    }
+}

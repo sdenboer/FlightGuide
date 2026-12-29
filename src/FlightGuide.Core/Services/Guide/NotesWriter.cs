@@ -1,0 +1,120 @@
+using FlightGuide.Core.Domain.Filters;
+using FlightGuide.Core.Domain.Flight;
+using FlightGuide.Core.Domain.Geography;
+using FlightGuide.Core.Domain.Places;
+using FlightGuide.Core.Domain.Settings;
+
+namespace FlightGuide.Core.Services.Guide;
+
+/// <summary>The guide's notes and the page's map of one moment, made from the same lists.</summary>
+/// <param name="Recommended">The articles of the Recommendations, for when the pilot asks for a tour.</param>
+internal sealed record WrittenNotes(FlightNotes Notes, FlightMap Map, IReadOnlyList<Place> Recommended);
+
+/// <summary>Writes the guide's notes and the page's map from the flight and what the lookups found.</summary>
+/// <param name="settings">With the ranges that are in use now.</param>
+internal sealed class NotesWriter(
+    FlightReading plane, CourseTracker course, Surroundings around, GuideSettings settings, ActiveFilters filters, FameFilter fame)
+{
+    private const int PositionDecimals = 4;
+
+    /// <summary>
+    /// The course is where you have been flying these last minutes. Right after a turn of more than this, it still points the old
+    /// way for a few minutes; then "ahead on your course" would be behind you or off your wing (Amsterdam's suburbs when you have
+    /// turned east), so there is no such list until the course has caught up with your track.
+    /// </summary>
+    private const double TurnedAwayFromCourseDegrees = 45;
+
+    private readonly double? courseDegrees =
+        course.Course is { } degrees && Math.Abs(EarthMath.AngleDifference(degrees, plane.TrackDegrees)) <= TurnedAwayFromCourseDegrees ? degrees : null;
+
+    /// <param name="lookupProblem">What is wrong with the lookups, or null.</param>
+    public WrittenNotes Write(double nowSeconds, string updated, string? lookupProblem)
+    {
+        // Your picks have their own list, so the other lists leave them out, as if they were hidden (but they are not).
+        var withoutPicks = settings with { HiddenPlaces = [.. settings.HiddenPlaces, .. settings.PickedPlaces.Select(pick => new HiddenPlace(pick.Name, pick.Lat, pick.Lon))] };
+        var hidden = withoutPicks.Hidden();
+        var lists = new NotesListBuilder(plane, courseDegrees, nowSeconds, withoutPicks, fame).Build(around.Tracked);
+        var picks = YourPicks.See(plane, settings, fame, around.ArticleOf);
+        var recommended = Recommendations.Pick(
+            plane, around.Famous, fame, lists.Shown, hidden, settings.AroundNowNm(plane),
+            onTheWay: lists.AheadNow.Count + lists.AheadCourse.Count + lists.Around.Count,
+            Recommendations.RadiusNm(settings), Recommendations.MostOnPage(settings));
+
+        var notes = WhereYouAre(nowSeconds, updated) with
+        {
+            LookupProblem = lookupProblem,
+            YourPicks = NullWhenEmpty(picks.InNotes),
+            AheadNow = lists.AheadNow,
+            AheadCourse = lists.AheadCourse,
+            Around = lists.Around,
+            Passed = lists.Passed,
+            Recommendations = NullWhenEmpty(recommended.InNotes),
+            NearbyTowns = NullWhenEmpty(NearbyTowns.Pick(plane, around.Towns, hidden, settings.NearbyTownsNm)),
+            Cities = NullWhenEmpty(BigCities.Pick(plane, around.Famous, fame, hidden, settings.BigCitiesNm)),
+        };
+        return new WrittenNotes(notes, DrawMap(lists, recommended, picks), recommended.Articles);
+    }
+
+    /// <summary>
+    /// The notes without the lists of places: the flight, and what is closest to it. Your tour may leave out towns or airports, so those
+    /// have lookups of their own; the places along your path add the villages and the towns farther away.
+    /// </summary>
+    private FlightNotes WhereYouAre(double nowSeconds, string updated)
+    {
+        var airport = NearestTownAndAirport.Of(plane, around.Airports.Concat(around.Places), settings.AirportTypes);
+        return new FlightNotes
+        {
+            Status = FlightNotes.OkStatus,
+            Updated = updated,
+            Lat = Math.Round(plane.Latitude, PositionDecimals),
+            Lon = Math.Round(plane.Longitude, PositionDecimals),
+            AltFt = NoteNumbers.ToTens(plane.AltitudeFeet),
+            AglFt = NoteNumbers.ToTens(plane.HeightAboveGroundFeet),
+            SpeedKt = (int)Math.Round(plane.SpeedKnots),
+            OnGround = plane.OnGround ? true : null,
+            Heading = (int)Math.Round(plane.HeadingDegrees),
+            Track = (int)Math.Round(plane.TrackDegrees),
+            CourseName = course.Name,
+            Tour = filters.TourFocus.Length > 0 ? filters.TourFocus : null,
+            Straightness = course.Straightness,
+            Skyline = Skyline.VisiblePeaks(plane, around.Peaks, settings),
+            Country = around.Where is null ? null : around.Where.Country ?? "over the sea",
+            Region = around.Where is null || around.Where.IsOverTheSea ? null : around.Where.RegionText,
+            CrossedInto = around.CrossedInto(nowSeconds, settings),
+            NearestTown = NearestTownAndAirport.Of(plane, around.Towns.Concat(around.Places), settings.TownTypes),
+            Airport = airport is not null && airport.DistNm <= settings.AirportNm ? airport : null,
+            Below = around.Below.Count > 0 ? around.Below : null,
+            More = "Not listed here? Use the look or find tool.",
+        };
+    }
+
+    private FlightMap DrawMap(PlaceListsResult lists, RecommendationsResult recommended, YourPicksResult picks)
+    {
+        var position = plane.Position.Rounded();
+        return new FlightMap
+        {
+            Lat = position.Latitude,
+            Lon = position.Longitude,
+            Heading = (int)Math.Round(plane.HeadingDegrees),
+            MagVar = plane.MagneticVariationDegrees is { } variation ? Math.Round(variation, 1) : null,
+            SpeedKt = (int)Math.Round(plane.SpeedKnots),
+            Track = (int)Math.Round(plane.TrackDegrees),
+            Course = courseDegrees is { } degrees ? (int)Math.Round(degrees) : null,
+            Ranges = new MapRanges(settings.AroundNm, settings.TrackAheadNm, settings.TrackWidthNm, settings.CourseAheadNm, settings.CourseWidthNm),
+            Places =
+            [
+                .. lists.OnMap,
+                .. recommended.OnPage.Select(sight => new MapMarker(
+                    sight.Name, sight.Type, MarkerLists.Recommendations, sight.Filter, Wikipedia: true, sight.Lat, sight.Lon, sight.Id, sight.About,
+                    WikipediaLink: sight.WikipediaLink)),
+                .. picks.OnPage.Select(pick => new MapMarker(
+                    pick.Name, pick.Type, MarkerLists.YourPicks, pick.Filter, pick.Wikipedia, pick.Lat, pick.Lon, pick.Id, pick.About,
+                    WikipediaLink: pick.WikipediaLink)),
+            ],
+            Recommendations = recommended.OnPage,
+            Picks = picks.OnPage,
+        };
+    }
+
+    private static IReadOnlyList<ListedPlace>? NullWhenEmpty(IReadOnlyList<ListedPlace> places) => places.Count > 0 ? places : null;
+}

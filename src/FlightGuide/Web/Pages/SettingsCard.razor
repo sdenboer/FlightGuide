@@ -1,0 +1,11 @@
+<FluentCard Width="100%" Style="margin-bottom: 16px">
+    <FluentText Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Style="margin-bottom: 12px">@Title</FluentText>
+    <FluentStack Class="settings" Orientation="Orientation.Vertical" VerticalGap="12px">
+        @ChildContent
+    </FluentStack>
+</FluentCard>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

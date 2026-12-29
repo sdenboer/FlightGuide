@@ -1,0 +1,89 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Browser
+@inject ITourGuide Guide
+
+<div style="position: relative">
+    @* Leaflet draws in this element; Blazor never changes what is inside it. *@
+    <div @ref="mapElement" style="height: calc(100vh - 139px); min-height: 300px"></div>
+    @* 1000: above the map, whose own parts go up to 999. *@
+    <div style="position: absolute; top: 10px; right: 10px; z-index: 1000">
+        <FluentToggleButton Pressed="isFollowing" OnClick="() => isFollowing = !isFollowing" Appearance="Look(isFollowing)" IconOnly="true" IconStart="@(new Icons.Size20.MyLocation())" Title="Center" />
+        <FluentToggleButton Pressed="showsRanges" OnClick="() => showsRanges = !showsRanges" Appearance="Look(showsRanges)" IconOnly="true" IconStart="@(new Icons.Size20.Radar())" Title="Ranges" />
+    </div>
+    @if (Map.Lat is null)
+    {
+        <div style="position: absolute; top: 50%; width: 100%; text-align: center; color: black; z-index: 1000">Waiting for sim</div>
+    }
+</div>
+
+@code {
+    /// <summary>A minimised window does not answer. The next second brings a newer map anyway.</summary>
+    private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(5);
+
+    private ElementReference mapElement;
+    private DotNetObjectReference<FlightMapView>? me;
+    private bool isFollowing = true;
+    private bool showsRanges;
+
+    [Parameter, EditorRequired] public FlightMap Map { get; set; } = null!;
+    [Parameter] public string? SelectedKey { get; set; }
+    [Parameter] public EventCallback<MapMarker> OnPicked { get; set; }
+
+    /// <summary>A new flight starts with the plane in the middle again.</summary>
+    protected override void OnParametersSet() => isFollowing |= Map.Lat is null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            me = DotNetObjectReference.Create(this);
+            await AskTheMapAsync("create", mapElement, me);
+        }
+
+        await AskTheMapAsync("update", Map, SelectedKey, isFollowing, showsRanges);
+    }
+
+    /// <summary>Moves the map to a place, so it stops following the plane.</summary>
+    public async Task ShowAsync(ShownPlace place)
+    {
+        isFollowing = false;
+        await AskTheMapAsync("moveTo", place.Marker.Lat, place.Marker.Lon);
+    }
+
+    /// <summary>Scrolls the list to the open place.</summary>
+    public Task ShowInTheListAsync() => AskTheMapAsync("showInTheList", PlaceRow.OpenRowId);
+
+    [JSInvokable]
+    public IReadOnlyList<MapMarker> Explore(double south, double west, double north, double east, int zoom) =>
+        Guide.Explore(new(south, north, west, east), zoom);
+
+    [JSInvokable]
+    public Task Picked(MapMarker marker) => OnPicked.InvokeAsync(marker);
+
+    [JSInvokable]
+    public void Dragged()
+    {
+        isFollowing = false;
+        StateHasChanged();
+    }
+
+    private static ButtonAppearance Look(bool isOn) => isOn ? ButtonAppearance.Primary : ButtonAppearance.Default;
+
+    private async Task AskTheMapAsync(string what, params object?[] with)
+    {
+        try
+        {
+            await Browser.InvokeVoidAsync($"FlightMap.{what}", LongestWait, with);
+        }
+        catch (Exception noAnswer) when (noAnswer is TaskCanceledException or JSDisconnectedException)
+        {
+            // The window is minimised or closed.
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await AskTheMapAsync("remove");
+        me?.Dispose();
+    }
+}

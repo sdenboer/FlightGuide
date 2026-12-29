@@ -1,0 +1,1687 @@
+{
+ "mapFilters": [
+  {
+   "id": "peaks",
+   "label": "Peaks and volcanoes",
+   "group": "Nature and landscape",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "peak"
+    },
+    {
+     "key": "natural",
+     "value": "volcano"
+    }
+   ]
+  },
+  {
+   "id": "ridges",
+   "label": "Ridges and valleys",
+   "group": "Nature and landscape",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "ridge"
+    },
+    {
+     "key": "natural",
+     "value": "valley"
+    }
+   ]
+  },
+  {
+   "id": "passes",
+   "label": "Mountain passes",
+   "group": "Nature and landscape",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "mountain_pass",
+     "value": "yes"
+    }
+   ]
+  },
+  {
+   "id": "cliffs",
+   "label": "Cliffs, gorges, natural arches",
+   "group": "Nature and landscape",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "cliff"
+    },
+    {
+     "key": "natural",
+     "value": "gorge"
+    },
+    {
+     "key": "natural",
+     "value": "arch"
+    }
+   ]
+  },
+  {
+   "id": "glaciers",
+   "label": "Glaciers",
+   "group": "Nature and landscape",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "glacier"
+    }
+   ]
+  },
+  {
+   "id": "coast",
+   "label": "Bays, capes, beaches",
+   "group": "Nature and landscape",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "bay"
+    },
+    {
+     "key": "natural",
+     "value": "cape"
+    },
+    {
+     "key": "natural",
+     "value": "beach"
+    }
+   ]
+  },
+  {
+   "id": "forests",
+   "label": "Named forests and woods",
+   "group": "Nature and landscape",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "landuse",
+     "value": "forest"
+    },
+    {
+     "key": "natural",
+     "value": "wood"
+    }
+   ]
+  },
+  {
+   "id": "heaths",
+   "label": "Heaths, moors, dunes",
+   "group": "Nature and landscape",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "heath"
+    },
+    {
+     "key": "natural",
+     "value": "moor"
+    },
+    {
+     "key": "natural",
+     "value": "dune"
+    }
+   ]
+  },
+  {
+   "id": "rocks",
+   "label": "Big rock formations",
+   "group": "Nature and landscape",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "rock"
+    }
+   ]
+  },
+  {
+   "id": "rivers",
+   "label": "Rivers",
+   "group": "Water",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "waterway",
+     "value": "river"
+    }
+   ]
+  },
+  {
+   "id": "lakes",
+   "label": "Lakes",
+   "group": "Water",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "water"
+    }
+   ]
+  },
+  {
+   "id": "waterfalls",
+   "label": "Waterfalls",
+   "group": "Water",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "waterway",
+     "value": "waterfall"
+    },
+    {
+     "key": "natural",
+     "value": "waterfall"
+    }
+   ]
+  },
+  {
+   "id": "dams",
+   "label": "Dams",
+   "group": "Water",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "waterway",
+     "value": "dam"
+    },
+    {
+     "key": "man_made",
+     "value": "dam"
+    }
+   ]
+  },
+  {
+   "id": "canals",
+   "label": "Canals",
+   "group": "Water",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "waterway",
+     "value": "canal"
+    }
+   ]
+  },
+  {
+   "id": "reservoirs",
+   "label": "Reservoirs",
+   "group": "Water",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "landuse",
+     "value": "reservoir"
+    },
+    {
+     "key": "water",
+     "value": "reservoir"
+    }
+   ]
+  },
+  {
+   "id": "towns",
+   "label": "Cities and towns",
+   "group": "Places",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "place",
+     "value": "city"
+    },
+    {
+     "key": "place",
+     "value": "town"
+    }
+   ]
+  },
+  {
+   "id": "villages",
+   "label": "Villages",
+   "group": "Places",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "place",
+     "value": "village"
+    }
+   ]
+  },
+  {
+   "id": "hamlets",
+   "label": "Hamlets",
+   "group": "Places",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "place",
+     "value": "hamlet"
+    }
+   ]
+  },
+  {
+   "id": "islands",
+   "label": "Islands",
+   "group": "Places",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "place",
+     "value": "island"
+    }
+   ]
+  },
+  {
+   "id": "districts",
+   "label": "City districts and neighbourhoods",
+   "group": "Places",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "place",
+     "value": "suburb"
+    },
+    {
+     "key": "place",
+     "value": "quarter"
+    },
+    {
+     "key": "place",
+     "value": "neighbourhood"
+    }
+   ]
+  },
+  {
+   "id": "roads",
+   "label": "Major roads",
+   "group": "Lines across the land",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "highway",
+     "value": "motorway"
+    },
+    {
+     "key": "highway",
+     "value": "trunk"
+    },
+    {
+     "key": "highway",
+     "value": "primary"
+    }
+   ]
+  },
+  {
+   "id": "railways",
+   "label": "Railways",
+   "group": "Lines across the land",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "railway",
+     "value": "rail"
+    },
+    {
+     "key": "railway",
+     "value": "preserved"
+    }
+   ]
+  },
+  {
+   "id": "cableways",
+   "label": "Cable cars and ski lifts",
+   "group": "Lines across the land",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "aerialway",
+     "value": "cable_car"
+    },
+    {
+     "key": "aerialway",
+     "value": "gondola"
+    },
+    {
+     "key": "aerialway",
+     "value": "chair_lift"
+    }
+   ]
+  },
+  {
+   "id": "parks",
+   "label": "National parks and nature reserves",
+   "group": "Nature areas",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "boundary",
+     "value": "national_park"
+    },
+    {
+     "key": "leisure",
+     "value": "nature_reserve"
+    }
+   ]
+  },
+  {
+   "id": "protected",
+   "label": "Protected landscapes",
+   "group": "Nature areas",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "boundary",
+     "value": "protected_area"
+    }
+   ]
+  },
+  {
+   "id": "castles",
+   "label": "Castles",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "castle"
+    }
+   ]
+  },
+  {
+   "id": "ruins",
+   "label": "Ruins and forts",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "ruins"
+    },
+    {
+     "key": "historic",
+     "value": "fort"
+    }
+   ]
+  },
+  {
+   "id": "monuments",
+   "label": "Monuments",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "monument"
+    }
+   ]
+  },
+  {
+   "id": "archaeology",
+   "label": "Archaeological sites",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "archaeological_site"
+    }
+   ]
+  },
+  {
+   "id": "battlefields",
+   "label": "Battlefields",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "battlefield"
+    }
+   ]
+  },
+  {
+   "id": "wrecks",
+   "label": "Shipwrecks and historic ships",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "wreck"
+    },
+    {
+     "key": "historic",
+     "value": "ship"
+    }
+   ]
+  },
+  {
+   "id": "crash_sites",
+   "label": "Crash sites",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "aircraft"
+    }
+   ]
+  },
+  {
+   "id": "manors",
+   "label": "Manors and estates",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "manor"
+    }
+   ]
+  },
+  {
+   "id": "city_gates",
+   "label": "City gates",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "city_gate"
+    }
+   ]
+  },
+  {
+   "id": "monasteries",
+   "label": "Monasteries",
+   "group": "History and heritage",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "monastery"
+    },
+    {
+     "key": "building",
+     "value": "monastery"
+    },
+    {
+     "key": "amenity",
+     "value": "monastery"
+    }
+   ]
+  },
+  {
+   "id": "industrial",
+   "label": "Industrial heritage",
+   "group": "History and heritage",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "industrial"
+    }
+   ]
+  },
+  {
+   "id": "shrines",
+   "label": "Wayside shrines and crosses",
+   "group": "History and heritage",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "wayside_shrine"
+    },
+    {
+     "key": "historic",
+     "value": "wayside_cross"
+    }
+   ]
+  },
+  {
+   "id": "military",
+   "label": "Military bases and areas",
+   "group": "History and heritage",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "landuse",
+     "value": "military"
+    },
+    {
+     "key": "military",
+     "value": "airfield"
+    },
+    {
+     "key": "military",
+     "value": "naval_base"
+    }
+   ]
+  },
+  {
+   "id": "bunkers",
+   "label": "Bunkers",
+   "group": "History and heritage",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "military",
+     "value": "bunker"
+    }
+   ]
+  },
+  {
+   "id": "mills",
+   "label": "Windmills and watermills",
+   "group": "Buildings and structures",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "windmill"
+    },
+    {
+     "key": "man_made",
+     "value": "watermill"
+    }
+   ]
+  },
+  {
+   "id": "lighthouses",
+   "label": "Lighthouses",
+   "group": "Buildings and structures",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "lighthouse"
+    }
+   ]
+  },
+  {
+   "id": "obs_towers",
+   "label": "Observation towers",
+   "group": "Buildings and structures",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "tower:type",
+     "value": "observation"
+    }
+   ]
+  },
+  {
+   "id": "observatories",
+   "label": "Observatories",
+   "group": "Buildings and structures",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "observatory"
+    }
+   ]
+  },
+  {
+   "id": "temples",
+   "label": "Temples, mosques, synagogues",
+   "group": "Buildings and structures",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "building",
+     "value": "temple"
+    },
+    {
+     "key": "building",
+     "value": "mosque"
+    },
+    {
+     "key": "building",
+     "value": "synagogue"
+    }
+   ]
+  },
+  {
+   "id": "wind_farms",
+   "label": "Wind turbines and wind farms",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "generator:source",
+     "value": "wind"
+    }
+   ]
+  },
+  {
+   "id": "masts",
+   "label": "Radio and TV masts",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "mast"
+    },
+    {
+     "key": "tower:type",
+     "value": "communication"
+    }
+   ]
+  },
+  {
+   "id": "sports_grounds",
+   "label": "Small stadiums and sports grounds",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "leisure",
+     "value": "stadium"
+    },
+    {
+     "key": "leisure",
+     "value": "track"
+    }
+   ]
+  },
+  {
+   "id": "power_stations",
+   "label": "Power stations and cooling towers",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "power",
+     "value": "plant"
+    },
+    {
+     "key": "tower:type",
+     "value": "cooling"
+    }
+   ]
+  },
+  {
+   "id": "ports",
+   "label": "Ports and harbours",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "landuse",
+     "value": "port"
+    },
+    {
+     "key": "leisure",
+     "value": "marina"
+    }
+   ]
+  },
+  {
+   "id": "telescopes",
+   "label": "Telescopes",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "telescope"
+    }
+   ]
+  },
+  {
+   "id": "research",
+   "label": "Research institutes",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "amenity",
+     "value": "research_institute"
+    }
+   ]
+  },
+  {
+   "id": "universities",
+   "label": "Universities",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "amenity",
+     "value": "university"
+    }
+   ]
+  },
+  {
+   "id": "town_halls",
+   "label": "Town halls",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "amenity",
+     "value": "townhall"
+    }
+   ]
+  },
+  {
+   "id": "government",
+   "label": "Government offices and embassies",
+   "group": "Buildings and structures",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "office",
+     "value": "government"
+    },
+    {
+     "key": "office",
+     "value": "diplomatic"
+    }
+   ]
+  },
+  {
+   "id": "golf",
+   "label": "Golf courses",
+   "group": "Sports",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "leisure",
+     "value": "golf_course"
+    }
+   ]
+  },
+  {
+   "id": "ski",
+   "label": "Ski resorts",
+   "group": "Sports",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "landuse",
+     "value": "winter_sports"
+    }
+   ]
+  },
+  {
+   "id": "circuits",
+   "label": "Racing circuits",
+   "group": "Sports",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "highway",
+     "value": "raceway"
+    }
+   ]
+  },
+  {
+   "id": "airports",
+   "label": "Airports and airstrips",
+   "group": "Aviation",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "aeroway",
+     "value": "aerodrome"
+    },
+    {
+     "key": "aeroway",
+     "value": "airstrip"
+    }
+   ]
+  },
+  {
+   "id": "gliding",
+   "label": "Gliding and microlight fields",
+   "group": "Aviation",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "sport",
+     "value": "gliding"
+    },
+    {
+     "key": "sport",
+     "value": "microlight"
+    }
+   ]
+  },
+  {
+   "id": "attractions",
+   "label": "Attractions",
+   "group": "Tourism",
+   "defaultOn": true,
+   "tags": [
+    {
+     "key": "tourism",
+     "value": "attraction"
+    }
+   ]
+  },
+  {
+   "id": "theme_parks",
+   "label": "Theme parks and zoos",
+   "group": "Tourism",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "tourism",
+     "value": "theme_park"
+    },
+    {
+     "key": "tourism",
+     "value": "zoo"
+    }
+   ]
+  },
+  {
+   "id": "museums",
+   "label": "Museums and galleries",
+   "group": "Tourism",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "tourism",
+     "value": "museum"
+    },
+    {
+     "key": "tourism",
+     "value": "gallery"
+    }
+   ]
+  },
+  {
+   "id": "theatres",
+   "label": "Theatres and arts centres",
+   "group": "Tourism",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "amenity",
+     "value": "theatre"
+    },
+    {
+     "key": "amenity",
+     "value": "arts_centre"
+    }
+   ]
+  },
+  {
+   "id": "springs",
+   "label": "Springs",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "spring"
+    }
+   ]
+  },
+  {
+   "id": "saddles",
+   "label": "Saddles",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "saddle"
+    }
+   ]
+  },
+  {
+   "id": "caves",
+   "label": "Cave entrances",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "cave_entrance"
+    }
+   ]
+  },
+  {
+   "id": "stones",
+   "label": "Named stones and small rocks",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "natural",
+     "value": "stone"
+    }
+   ]
+  },
+  {
+   "id": "ponds",
+   "label": "Ponds",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "water",
+     "value": "pond"
+    }
+   ]
+  },
+  {
+   "id": "locks",
+   "label": "Locks and weirs",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "lock",
+     "value": "yes"
+    },
+    {
+     "key": "waterway",
+     "value": "weir"
+    }
+   ]
+  },
+  {
+   "id": "mines",
+   "label": "Mines and mine shafts",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "mine"
+    },
+    {
+     "key": "man_made",
+     "value": "mineshaft"
+    }
+   ]
+  },
+  {
+   "id": "tombs",
+   "label": "Tombs and burial mounds",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "tomb"
+    }
+   ]
+  },
+  {
+   "id": "memorials",
+   "label": "Memorials and war graves",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "memorial"
+    }
+   ]
+  },
+  {
+   "id": "localities",
+   "label": "Localities",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "place",
+     "value": "locality"
+    }
+   ]
+  },
+  {
+   "id": "islets",
+   "label": "Islets",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "place",
+     "value": "islet"
+    }
+   ]
+  },
+  {
+   "id": "viewpoints",
+   "label": "Viewpoints",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "tourism",
+     "value": "viewpoint"
+    }
+   ]
+  },
+  {
+   "id": "farms",
+   "label": "Farms with a name",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "place",
+     "value": "farm"
+    }
+   ]
+  },
+  {
+   "id": "campsites",
+   "label": "Campsites",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "tourism",
+     "value": "camp_site"
+    }
+   ]
+  },
+  {
+   "id": "old_stations",
+   "label": "Old railway stations",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "historic",
+     "value": "railway_station"
+    }
+   ]
+  },
+  {
+   "id": "helipads",
+   "label": "Helipads",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "aeroway",
+     "value": "helipad"
+    }
+   ]
+  },
+  {
+   "id": "churches",
+   "label": "Churches and chapels (all)",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "building",
+     "value": "church"
+    },
+    {
+     "key": "building",
+     "value": "chapel"
+    },
+    {
+     "key": "building",
+     "value": "cathedral"
+    }
+   ]
+  },
+  {
+   "id": "bridges",
+   "label": "Bridges (all)",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "bridge"
+    }
+   ]
+  },
+  {
+   "id": "power_lines",
+   "label": "Power lines",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "power",
+     "value": "line"
+    }
+   ]
+  },
+  {
+   "id": "ferries",
+   "label": "Ferry routes",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "route",
+     "value": "ferry"
+    }
+   ]
+  },
+  {
+   "id": "factories",
+   "label": "Factories",
+   "group": "Others",
+   "defaultOn": false,
+   "tags": [
+    {
+     "key": "man_made",
+     "value": "works"
+    }
+   ]
+  }
+ ],
+ "wikipediaFilters": [
+  {
+   "id": "w_landmark",
+   "label": "Landmarks",
+   "defaultOn": true,
+   "broad": true,
+   "types": [
+    "landmark"
+   ]
+  },
+  {
+   "id": "w_event",
+   "label": "Events",
+   "defaultOn": true,
+   "types": [
+    "event"
+   ],
+   "broad": true
+  },
+  {
+   "id": "w_edu",
+   "label": "Schools and universities",
+   "defaultOn": false,
+   "types": [
+    "edu"
+   ]
+  },
+  {
+   "id": "w_station",
+   "label": "Railway stations",
+   "defaultOn": false,
+   "types": [
+    "railwaystation"
+   ]
+  },
+  {
+   "id": "w_airport",
+   "label": "Airports",
+   "defaultOn": true,
+   "types": [
+    "airport"
+   ]
+  },
+  {
+   "id": "w_city",
+   "label": "Cities, towns and regions",
+   "defaultOn": true,
+   "types": [
+    "city",
+    "country",
+    "state",
+    "adm1st",
+    "adm2nd",
+    "adm3rd"
+   ]
+  },
+  {
+   "id": "w_mountain",
+   "label": "Mountains, passes and glaciers",
+   "defaultOn": true,
+   "types": [
+    "mountain",
+    "pass",
+    "glacier"
+   ]
+  },
+  {
+   "id": "w_water",
+   "label": "Rivers, lakes and islands",
+   "defaultOn": true,
+   "types": [
+    "river",
+    "waterbody",
+    "isle"
+   ]
+  },
+  {
+   "id": "w_forest",
+   "label": "Forests and parks",
+   "defaultOn": true,
+   "types": [
+    "forest"
+   ]
+  },
+  {
+   "id": "w_building",
+   "label": "Buildings",
+   "defaultOn": true,
+   "broad": true,
+   "types": [
+    "building"
+   ]
+  },
+  {
+   "id": "w_landscape",
+   "label": "Landscapes",
+   "defaultOn": true,
+   "types": [
+    "landscape"
+   ]
+  },
+  {
+   "id": "w_ev_war",
+   "label": "Events: battles, wars and sieges",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q178561",
+    "Q198",
+    "Q645883",
+    "Q188055",
+    "Q6539177",
+    "Q4688003",
+    "Q876274"
+   ]
+  },
+  {
+   "id": "w_ev_politics",
+   "label": "Events: elections, treaties, protests, revolutions, speeches",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q40231",
+    "Q131569",
+    "Q273120",
+    "Q124734",
+    "Q10931",
+    "Q45382",
+    "Q124757",
+    "Q861911",
+    "Q1072326",
+    "Q175331",
+    "Q267995",
+    "Q5791104",
+    "Q1227249"
+   ]
+  },
+  {
+   "id": "w_ev_history",
+   "label": "Events: trials, massacres, genocides, church councils",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q8016240",
+    "Q3199915",
+    "Q41397",
+    "Q1265353",
+    "Q66307429",
+    "Q51645"
+   ]
+  },
+  {
+   "id": "w_ev_disaster",
+   "label": "Events: accidents, earthquakes, eruptions, floods, fires, disasters",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q3839081",
+    "Q8065",
+    "Q7944",
+    "Q7692360",
+    "Q8068",
+    "Q3196",
+    "Q179057",
+    "Q171558",
+    "Q1620824",
+    "Q220187",
+    "Q1309431"
+   ]
+  },
+  {
+   "id": "w_ev_air",
+   "label": "Events: aviation accidents",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q744913",
+    "Q3002150",
+    "Q26975538",
+    "Q3149875",
+    "Q1074121"
+   ]
+  },
+  {
+   "id": "w_ev_rail_sea",
+   "label": "Events: railway accidents and shipwrecks",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q1078765",
+    "Q852190"
+   ]
+  },
+  {
+   "id": "w_ev_sports",
+   "label": "Events: sports competitions",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q13406554",
+    "Q16510064"
+   ]
+  },
+  {
+   "id": "w_ev_culture",
+   "label": "Events: festivals, fairs, concerts and conventions",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q132241",
+    "Q288514",
+    "Q172754",
+    "Q7354800",
+    "Q110288240",
+    "Q27968043",
+    "Q1129398"
+   ]
+  },
+  {
+   "id": "w_ev_sky",
+   "label": "Events: solar eclipses and meteors",
+   "defaultOn": true,
+   "types": [],
+   "wikidataTypes": [
+    "Q3887",
+    "Q131136",
+    "Q60186"
+   ]
+  },
+  {
+   "id": "w_other",
+   "label": "Articles without a type, or another type",
+   "defaultOn": true,
+   "broad": true,
+   "types": []
+  }
+ ],
+ "tours": [
+  {
+   "id": "sightseeing",
+   "label": "Sightseeing",
+   "focus": "the best-known things to see",
+   "mapFilters": [
+    "towns",
+    "villages",
+    "castles",
+    "ruins",
+    "monuments",
+    "mills",
+    "lighthouses",
+    "obs_towers",
+    "attractions",
+    "theme_parks",
+    "peaks",
+    "lakes",
+    "rivers",
+    "waterfalls",
+    "coast",
+    "islands",
+    "glaciers",
+    "airports"
+   ],
+   "wikipediaFilters": [
+    "w_landmark",
+    "w_building",
+    "w_city",
+    "w_mountain",
+    "w_water",
+    "w_event",
+    "w_other"
+   ]
+  },
+  {
+   "id": "history",
+   "label": "History",
+   "focus": "how old it is, who built it, who ruled, what people believed and what happened there",
+   "tags": [
+    "history"
+   ],
+   "mapFilters": [
+    "castles",
+    "ruins",
+    "monuments",
+    "archaeology",
+    "battlefields",
+    "wrecks",
+    "crash_sites",
+    "manors",
+    "city_gates",
+    "monasteries",
+    "industrial",
+    "mills",
+    "old_stations",
+    "tombs",
+    "memorials",
+    "churches",
+    "temples",
+    "towns",
+    "villages",
+    "town_halls",
+    "government",
+    "shrines"
+   ],
+   "wikipediaFilters": [
+    "w_landmark",
+    "w_building",
+    "w_event",
+    "w_city",
+    "w_other",
+    "w_ev_war",
+    "w_ev_politics",
+    "w_ev_history",
+    "w_ev_disaster"
+   ]
+  },
+  {
+   "id": "military",
+   "label": "Military",
+   "focus": "wars, battles, forts and lines of defence",
+   "tags": [
+    "military"
+   ],
+   "mapFilters": [
+    "villages",
+    "castles",
+    "ruins",
+    "battlefields",
+    "memorials",
+    "monuments",
+    "wrecks",
+    "crash_sites",
+    "city_gates",
+    "military",
+    "bunkers"
+   ],
+   "wikipediaFilters": [
+    "w_event",
+    "w_landmark",
+    "w_building",
+    "w_other",
+    "w_ev_war"
+   ]
+  },
+  {
+   "id": "nature",
+   "label": "Nature",
+   "focus": "the landscape, how it formed, plants and animals",
+   "tags": [
+    "nature"
+   ],
+   "mapFilters": [
+    "villages",
+    "peaks",
+    "ridges",
+    "passes",
+    "cliffs",
+    "glaciers",
+    "coast",
+    "forests",
+    "heaths",
+    "rocks",
+    "rivers",
+    "lakes",
+    "waterfalls",
+    "parks",
+    "protected",
+    "caves",
+    "islands",
+    "viewpoints"
+   ],
+   "wikipediaFilters": [
+    "w_mountain",
+    "w_water",
+    "w_forest",
+    "w_landscape"
+   ]
+  },
+  {
+   "id": "engineering",
+   "label": "Engineering",
+   "focus": "how things are built and how people, ships and planes get around",
+   "tags": [
+    "engineering"
+   ],
+   "mapFilters": [
+    "villages",
+    "dams",
+    "locks",
+    "canals",
+    "bridges",
+    "reservoirs",
+    "ports",
+    "lighthouses",
+    "mills",
+    "power_stations",
+    "wind_farms",
+    "railways",
+    "old_stations",
+    "cableways",
+    "airports",
+    "ferries",
+    "roads",
+    "gliding",
+    "helipads",
+    "crash_sites",
+    "obs_towers",
+    "masts"
+   ],
+   "wikipediaFilters": [
+    "w_landmark",
+    "w_building",
+    "w_water",
+    "w_station",
+    "w_airport",
+    "w_ev_rail_sea",
+    "w_ev_air"
+   ]
+  },
+  {
+   "id": "culture",
+   "label": "Culture",
+   "focus": "museums, theatres, festivals, artists and the buildings and who designed them",
+   "tags": [
+    "culture",
+    "architecture"
+   ],
+   "mapFilters": [
+    "towns",
+    "villages",
+    "museums",
+    "theatres",
+    "attractions",
+    "theme_parks",
+    "churches",
+    "temples",
+    "castles",
+    "manors",
+    "city_gates",
+    "bridges",
+    "lighthouses",
+    "obs_towers",
+    "mills"
+   ],
+   "wikipediaFilters": [
+    "w_landmark",
+    "w_building",
+    "w_event",
+    "w_city",
+    "w_other",
+    "w_ev_culture"
+   ]
+  },
+  {
+   "id": "curiosities",
+   "label": "Curiosities",
+   "focus": "odd, hidden and surprising places and the stories behind them",
+   "tags": [
+    "curiosities"
+   ],
+   "mapFilters": [
+    "towns",
+    "villages",
+    "ruins",
+    "monuments",
+    "caves",
+    "wrecks",
+    "attractions"
+   ],
+   "wikipediaFilters": []
+  }
+ ],
+ "fameSteps": [
+  {
+   "id": "everything",
+   "label": "Everything",
+   "mapWithoutArticle": true
+  },
+  {
+   "id": "local",
+   "label": "Local",
+   "mapWithoutArticle": true
+  },
+  {
+   "id": "national",
+   "label": "National",
+   "mapWithoutArticle": false
+  },
+  {
+   "id": "famous",
+   "label": "Famous",
+   "mapWithoutArticle": false
+  }
+ ],
+ "defaultTour": "sightseeing",
+ "defaultFame": "national"
+}
