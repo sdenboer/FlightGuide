@@ -53,12 +53,12 @@ public sealed class DataJobs(IDataDownloads downloads, IDataFiles files, IArticl
     public void RemoveSavedArticles()
     {
         articles.RemoveSaved();
-        log.WriteAboutData("Wikipedia: the saved articles are removed");
+        log.Write("Wikipedia: the saved articles are removed");
     }
 
     private void Run(DataKind kind)
     {
-        log.WriteAboutData($"{kind}: download started");
+        log.Write($"{kind}: download started");
         try
         {
             DownloadStep? step = null;
@@ -71,12 +71,12 @@ public sealed class DataJobs(IDataDownloads downloads, IDataFiles files, IArticl
                     log.Detail($"{kind}: {progress}");
                 }
             });
-            log.WriteAboutData($"{kind}: download done");
+            log.Write($"{kind}: download done");
             Update(kind, job => job with { Running = false, Message = "done", Percent = null });
         }
         catch (Exception problem)
         {
-            log.WriteAboutData($"{kind}: download failed: {problem.Message}");
+            log.Write($"{kind}: download failed: {problem.Message}");
             log.Failure($"{kind} download", problem);
             Update(kind, job => job with { Running = false, Error = problem.Message });
         }

@@ -528,7 +528,7 @@ public class VoiceChatTests
         voiceChat.Step();
 
         Assert.Equal(["On your left: Dom Tower.", "Hello Sven 0."], voice.Said);
-        Assert.True(Assert.Single(voiceChat.State().Conversation).ByItself);
+        Assert.Equal(Speaker.Guide, Assert.Single(voiceChat.State().Conversation).Who);
         Assert.Equal("Dom Tower", Assert.Single(guide.Told).Places[0].Name);
         Assert.Equal(guide.Told[0], Assert.Single(guide.Talked));
     }

@@ -12,18 +12,13 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     private static readonly TimeSpan SameFailureAgainAfter = TimeSpan.FromMinutes(1);
 
     private readonly Lock gate = new();
-    private readonly Queue<PageLine> lines = new();
+    private readonly Queue<string> lines = new();
     private readonly Dictionary<string, LoggedFailure> failures = [];
 
-    public void Write(string text) => Write(text, isAboutData: false);
-
-    /// <summary>About the data files and their downloads: the page also shows these apart.</summary>
-    public void WriteAboutData(string text) => Write(text, isAboutData: true);
-
-    private void Write(string text, bool isAboutData)
+    public void Write(string text)
     {
         var line = LineOf(text);
-        KeepForThePage(new PageLine(line, isAboutData));
+        KeepForThePage(line);
         writer.Write(line);
     }
 
@@ -31,7 +26,7 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     public void WriteConversation(string text)
     {
         var line = LineOf(text);
-        KeepForThePage(new PageLine(line, IsAboutData: false));
+        KeepForThePage(line);
         writer.WriteConversation(line);
     }
 
@@ -60,16 +55,7 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     {
         lock (gate)
         {
-            return lines.Reverse().Take(count).Select(line => line.Text).ToList();
-        }
-    }
-
-    /// <summary>The latest lines about the data files, newest first.</summary>
-    public IReadOnlyList<string> RecentAboutData(int count)
-    {
-        lock (gate)
-        {
-            return lines.Reverse().Where(line => line.IsAboutData).Take(count).Select(line => line.Text).ToList();
+            return lines.Reverse().Take(count).ToList();
         }
     }
 
@@ -77,7 +63,7 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
 
     private string DetailLineOf(string text) => LineOf("  " + (text.Length > LongestDetail ? text[..LongestDetail] + "…" : text));
 
-    private void KeepForThePage(PageLine line)
+    private void KeepForThePage(string line)
     {
         lock (gate)
         {
@@ -112,8 +98,6 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
             return $"{what} failed in the same way, {times} time(s) since {last.LoggedAt:HH:mm:ss}";
         }
     }
-
-    private sealed record PageLine(string Text, bool IsAboutData);
 
     private sealed record LoggedFailure(string Problem, DateTimeOffset LoggedAt, int TimesSince);
 }

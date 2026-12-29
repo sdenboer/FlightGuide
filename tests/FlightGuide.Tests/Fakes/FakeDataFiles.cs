@@ -13,6 +13,6 @@ internal sealed class FakeDataFiles : IDataFiles
     public DataFilesInfo Read()
     {
         var built = AreThere ? Built : null;
-        return new(new MapInfo(built, []), new WikipediaInfo(built, null, []), new BordersInfo(AreThere, 0, built), new DataSizes(0, 0, 0));
+        return new(new MapInfo(built, [], 0), new WikipediaInfo(built, null, []), new BordersInfo(AreThere, 0, built), new DataSizes(0, 0, 0));
     }
 }

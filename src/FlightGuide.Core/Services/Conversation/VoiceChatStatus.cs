@@ -23,11 +23,11 @@ public sealed class VoiceChatStatus
         set { lock (gate) { problem = value; } }
     }
 
-    public void AddLine(Speaker who, string text, string time, bool byItself = false, bool isFromWikipedia = false)
+    public void AddLine(Speaker who, string text, string time, bool isFromWikipedia = false)
     {
         lock (gate)
         {
-            conversation.Enqueue(new ConversationLine(who, text, byItself, time, isFromWikipedia));
+            conversation.Enqueue(new ConversationLine(who, text, time, isFromWikipedia));
             if (conversation.Count > ConversationLinesKept)
             {
                 conversation.Dequeue();

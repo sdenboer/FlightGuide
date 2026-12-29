@@ -79,7 +79,7 @@ internal sealed class SpeakingUp(
         if (answer.Length > 0)
         {
             session.Problem = null;
-            session.AddLine(Speaker.Guide, NameMarkup.Plain(answer), clock.Now.ToString("HH:mm"), byItself: true, conversation.IsFromWikipedia);
+            session.AddLine(Speaker.Guide, NameMarkup.Plain(answer), clock.Now.ToString("HH:mm"), conversation.IsFromWikipedia);
             Talking(story);
             notHeardYet = story.Chapter is { } chapter ? (chapter, interruptionsBefore) : null;
         }

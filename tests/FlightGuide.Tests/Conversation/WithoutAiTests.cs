@@ -88,7 +88,7 @@ public class WithoutAiTests
 
         Assert.Equal($"On your left: Tower. {OnTheTower}", Said);
         var line = Assert.Single(voiceChat.State().Conversation);
-        Assert.Equal((Speaker.Guide, Said, true, true), (line.Who, line.Text, line.ByItself, line.IsFromWikipedia));
+        Assert.Equal((Speaker.Guide, Said, true), (line.Who, line.Text, line.IsFromWikipedia));
         Assert.Equal("Tower", Assert.Single(guide.Told).Places[0].Name);
         Assert.Same(guide.Told[0], Assert.Single(guide.Talked));
     }

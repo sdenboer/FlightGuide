@@ -52,16 +52,6 @@ public class ActivityLogTests
     }
 
     [Fact]
-    public void The_lines_about_the_data_can_be_read_apart()
-    {
-        log.Write("connected");
-        log.WriteAboutData("Map: download started");
-
-        Assert.EndsWith("Map: download started", Assert.Single(log.RecentAboutData(10)));
-        Assert.Equal(2, log.Recent(10).Count);
-    }
-
-    [Fact]
     public void Detail_and_conversation_are_not_on_the_page()
     {
         log.Write("connected");

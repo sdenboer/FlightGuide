@@ -39,10 +39,14 @@
         }
         @foreach (var (kind, job) in jobs)
         {
-            <FluentText Block="true" Color="@(job.Error is null ? Color.Default : Color.Error)">@kind: @(job.Error is null ? job.Message : "failed: " + job.Error)</FluentText>
             @if (job.Running)
             {
+                <FluentText Block="true">@kind: @job.Message</FluentText>
                 <FluentProgressBar Value="@((int?)job.Percent)" Width="100%" />
+            }
+            else if (job.Error is not null)
+            {
+                <FluentText Block="true" Color="Color.Error">@kind: failed: @job.Error</FluentText>
             }
         }
     </FluentStack>
@@ -89,7 +93,7 @@
         [new($"Remove {articles.Count:N0} saved articles {InBrackets(articles.Bytes)}", articles.Count > 0, RemoveArticlesAsync)]);
 
     private Row MapRow(DataFilesInfo now) =>
-        RowOf(DataKind.Map, now.Sizes.Map, now.Map.Built, now.Map.Filters.Count > 0 ? $"{now.Map.Filters.Count} filters" : "", []);
+        RowOf(DataKind.Map, now.Sizes.Map, now.Map.Built, now.Map.Places > 0 ? $"{now.Map.Places:N0} places" : "", []);
 
     private Row BordersRow(DataFilesInfo now) =>
         RowOf(DataKind.Borders, now.Sizes.Borders, now.Borders.Built, now.Borders.There ? $"{now.Borders.Regions:N0} regions" : "", []);

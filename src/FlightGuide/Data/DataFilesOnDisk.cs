@@ -16,7 +16,7 @@ internal sealed class DataFilesOnDisk(string mapPath, string wikipediaPath, stri
         var map = InfoOf(mapPath);
         var wikipedia = InfoOf(wikipediaPath);
         return new DataFilesInfo(
-            new MapInfo(map.GetValueOrDefault("built"), List(map, "dishes")),
+            new MapInfo(map.GetValueOrDefault("built"), List(map, "dishes"), CountPlaces(map)),
             new WikipediaInfo(wikipedia.GetValueOrDefault("built"), wikipedia.GetValueOrDefault("articles"), List(wikipedia, "languages")),
             new BordersInfo(SizeOf(bordersPath) > 0, CountBorders(), File.Exists(bordersBuiltPath) ? File.ReadAllText(bordersBuiltPath).Trim() : null),
             new DataSizes(SizeOf(mapPath), SizeOf(wikipediaPath), SizeOf(bordersPath)));
@@ -44,6 +44,10 @@ internal sealed class DataFilesOnDisk(string mapPath, string wikipediaPath, stri
 
     private static List<string> List(Dictionary<string, string> info, string key) =>
         info.TryGetValue(key, out var json) ? JsonSerializer.Deserialize<List<string>>(json) ?? [] : [];
+
+    /// <summary>The map keeps how many places each filter found.</summary>
+    private static long CountPlaces(Dictionary<string, string> info) =>
+        info.TryGetValue("counts", out var json) ? JsonSerializer.Deserialize<Dictionary<string, long>>(json)?.Values.Sum() ?? 0 : 0;
 
     /// <summary>The borders file is big: it is only read again when it changes.</summary>
     private int CountBorders()

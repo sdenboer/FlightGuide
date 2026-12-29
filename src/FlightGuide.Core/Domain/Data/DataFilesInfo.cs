@@ -15,7 +15,7 @@ public sealed record DataFilesInfo(
     DataSizes Sizes);
 
 /// <summary>The date the map was built, and the filters it was built with.</summary>
-public sealed record MapInfo(string? Built, IReadOnlyList<string> Filters);
+public sealed record MapInfo(string? Built, IReadOnlyList<string> Filters, long Places);
 
 public sealed record WikipediaInfo(string? Built, string? Articles, IReadOnlyList<string> Languages);
 

@@ -16,7 +16,7 @@ public enum Speaker
 }
 
 /// <param name="IsFromWikipedia">Read word for word: the page then says where it is from.</param>
-public sealed record ConversationLine(Speaker Who, string Text, bool ByItself, string Time, bool IsFromWikipedia = false);
+public sealed record ConversationLine(Speaker Who, string Text, string Time, bool IsFromWikipedia = false);
 
 /// <param name="Reading">What is being read aloud, or null.</param>
 /// <param name="Telling">What the guide is speaking up about, from its first word until a while after the last; or null.</param>
