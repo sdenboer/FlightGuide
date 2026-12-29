@@ -1,8 +1,6 @@
 @inherits SettingsPart
 @inject IJSRuntime Browser
 @inject NavigationManager Pages
-@inject AppRemoval Removal
-@inject IDialogService Dialogs
 
 <SettingsCard Title="App">
     <ChoiceField Label="Theme" Choices="themes" Value="@themeChoice" ValueChanged="ChangeThemeAsync" />
@@ -17,22 +15,13 @@
                        Value="Now.DebugConversation" ValueChanged="on => Save(now => now with { DebugConversation = on })" />
         }
     </FluentStack>
-    <GreyText><a href="@AppVersion.SourcePage" target="_blank" rel="noopener" title="Source code" style="color: inherit">FlightGuide @AppVersion.Number</a></GreyText>
-    @if (Removal.IsPossible)
-    {
-        <FluentButton OnClick="RemoveAsync">Remove FlightGuide</FluentButton>
-    }
-    @if (removalNote is not null)
-    {
-        <FluentText Block="true">@removalNote</FluentText>
-    }
+    <GreyText>FlightGuide @AppVersion.Number</GreyText>
 </SettingsCard>
 
 @code {
     private static readonly Choice[] themes = [new(ThemeChoice.SameAsWindows, "Same as Windows"), new(ThemeChoice.Light, "Light"), new(ThemeChoice.Dark, "Dark")];
 
     private string themeChoice = ThemeChoice.SameAsWindows;
-    private string? removalNote;
 
     protected override async Task OnInitializedAsync() => themeChoice = await ThemeChoice.ReadAsync(Browser);
 
@@ -41,16 +30,5 @@
     {
         await ThemeChoice.SaveAsync(Browser, choice);
         Pages.Refresh(forceReload: true);
-    }
-
-    private async Task RemoveAsync()
-    {
-        var answer = await Dialogs.ShowConfirmationAsync(
-            $"This deletes your settings, tours, API keys, map and other data, and the windows in the sim. It cannot be undone. FlightGuide then closes, and you can delete its folder: {AppContext.BaseDirectory}",
-            "Remove FlightGuide?", "Remove", "Cancel");
-        if (!answer.Cancelled)
-        {
-            removalNote = Removal.Start();
-        }
     }
 }

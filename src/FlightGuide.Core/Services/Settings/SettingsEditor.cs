@@ -10,9 +10,6 @@ public sealed class SettingsEditor(ISettingsStore store, ISecretStore secrets, M
 {
     public const string SerperKeyName = "SERPER_API_KEY";
 
-    /// <summary>The names of all API keys.</summary>
-    public static IReadOnlyList<string> KeyNames { get; } = [.. GuideAi.All.Select(ai => ai.KeyName), SerperKeyName];
-
     /// <summary>What the page sends back for a key it was not allowed to see.</summary>
     public const string HiddenKeyMark = "••••";
 

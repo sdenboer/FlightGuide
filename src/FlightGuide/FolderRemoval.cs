@@ -6,7 +6,7 @@ internal static class FolderRemoval
     private const int Tries = 100;
     private const int PauseMs = 100;
 
-    /// <summary>The browser in the window stops a little later than the window, so this tries again for some seconds. False: something is still there.</summary>
+    /// <summary>After an update the old version is still stopping when the new one starts, so this tries again for some seconds. False: something is still there.</summary>
     /// <param name="tries">Only a test has another number.</param>
     public static bool Delete(string folder, int tries = Tries)
     {

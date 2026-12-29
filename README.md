@@ -204,8 +204,8 @@ Update button when there is new map, Wikipedia or border data.
 
 Your settings, tours and data are in the `data` folder, beside `FlightGuide.exe`. API keys are in Windows Credential Manager.
 
-To remove it, choose Remove FlightGuide in Settings. That deletes your settings, data, API keys and the toolbar windows. Then delete the
-folder.
+To remove it, first remove the toolbar windows in Settings, then delete the folder. API keys stay in Windows Credential Manager until you
+delete them there.
 
 ## Build it
 

@@ -26,7 +26,8 @@ Settings and data
   They are in the folder data, beside FlightGuide.exe.
 
 Remove
-  Choose Remove FlightGuide in Settings, then delete the folder.
+  Remove the windows in the sim in Settings, then delete the folder.
+  API keys are in Windows Credential Manager.
 
 Source code: https://github.com/sdenboer/FlightGuide
 Licence: LICENSE.txt. What others made: licenses\README.txt

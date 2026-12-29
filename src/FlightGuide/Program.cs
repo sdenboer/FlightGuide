@@ -57,12 +57,7 @@ internal static class Program
         {
             var folders = AppFolders.Find();
             problems.ErrorFile = folders.Writable(folders.Data, "error.txt");
-            var askedFor = RunApp(folders, DemoRoutes.AskedFor(arguments), hasWindow);
-            if (askedFor.Removal && !FolderRemoval.Delete(folders.Data))
-            {
-                problems.Show($"Not everything could be removed. Delete this folder yourself:\n{folders.Data}");
-            }
-            else if (askedFor.NewProgram is { } newProgram)
+            if (RunApp(folders, DemoRoutes.AskedFor(arguments), hasWindow) is { } newProgram)
             {
                 ProgramFiles.Replace(folders.Root, newProgram, Path.Combine(UpdateFolder(folders), "old"));
                 Process.Start(Environment.ProcessPath!, arguments);
@@ -82,8 +77,8 @@ internal static class Program
         }
     }
 
-    /// <summary>Returns what the pilot asked for that can only be done when FlightGuide has stopped.</summary>
-    private static AfterStop RunApp(AppFolders folders, DemoRoute? demoRoute, bool hasWindow)
+    /// <summary>Returns the folder with the version to put in place now that FlightGuide has stopped, or null.</summary>
+    private static string? RunApp(AppFolders folders, DemoRoute? demoRoute, bool hasWindow)
     {
         StartChecks.IsUnzipped(EspeakFolder);
         StartChecks.CanWrite(folders);
@@ -97,7 +92,7 @@ internal static class Program
         }
 
         running.Finished.GetAwaiter().GetResult();
-        return new AfterStop(running.Removal.IsStarted, running.Releases.IsInstallAsked ? running.Releases.NewProgram : null);
+        return running.Releases.IsInstallAsked ? running.Releases.NewProgram : null;
     }
 
     /// <summary>Puts the parts together and starts them.</summary>
@@ -150,9 +145,6 @@ internal static class Program
             });
         }
 
-        var addons = new ToolbarAddons(CommunityFolders.OfThisPc(), log);
-        var removal = new AppRemoval(addons, secrets, SettingsEditor.KeyNames, control, log, folders.IsPortable);
-
         // The page
         var page = new PageServer(
             guide,
@@ -167,9 +159,8 @@ internal static class Program
             quietKey,
             voiceChat,
             new Subtitles(voice, clock),
-            addons,
+            new ToolbarAddons(CommunityFolders.OfThisPc(), log),
             appUpdate,
-            removal,
             facts,
             new DesktopTools(guide, lookAndFind, toolUse),
             folders.Writable(folders.Data, "tiles"),
@@ -186,7 +177,7 @@ internal static class Program
         var finished = RunLoopsAsync(
             new FlightLoop(new FlightWatcher(source, guide, log, clock), guide, log), new PushToTalkLoop(pushToTalk, quietKey, log), new StepLoop(voiceChat.Step),
             new StepLoop(facts.Step), control, page, log);
-        return new RunningApp(control, removal, releases, finished, simConnect);
+        return new RunningApp(control, releases, finished, simConnect);
     }
 
     /// <summary>The guide in API mode: the AI you chose for the answers, Whisper for the ears and Kokoro for the voice.</summary>
@@ -268,11 +259,7 @@ internal static class Program
         };
     }
 
-    /// <param name="Removal">The data folder must go.</param>
-    /// <param name="NewProgram">The folder with the version to put in place, or null.</param>
-    private sealed record AfterStop(bool Removal, string? NewProgram);
-
-    private sealed record RunningApp(AppStopper Control, AppRemoval Removal, GitHubReleases Releases, Task Finished, IDisposable Sim) : IDisposable
+    private sealed record RunningApp(AppStopper Control, GitHubReleases Releases, Task Finished, IDisposable Sim) : IDisposable
     {
         public void Dispose() => Sim.Dispose();
     }
