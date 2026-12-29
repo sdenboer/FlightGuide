@@ -33,4 +33,4 @@ jobs:
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME "artifacts\release\FlightGuide-$env:VERSION.zip" --draft --verify-tag --title "FlightGuide $env:VERSION" --generate-notes
+        run: gh release create $env:GITHUB_REF_NAME "artifacts\release\FlightGuide-$env:VERSION.zip" --draft --verify-tag --title "$env:VERSION" --generate-notes
