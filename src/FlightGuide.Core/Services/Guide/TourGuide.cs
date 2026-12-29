@@ -270,6 +270,29 @@ public sealed class TourGuide : ITourGuide
         }
     }
 
+    public ListedPlace? SeenNow(ListedPlace place)
+    {
+        lock (gate)
+        {
+            if (Plane is not { } plane)
+            {
+                return null;
+            }
+
+            var shapes = around.Places.Concat(around.Famous)
+                .Where(found => PlaceNames.AreSamePlace(found.Name, found.Wikidata, place.Name, place.Wikidata))
+                .Select(found => found.Points)
+                .ToList();
+            if (shapes.Count == 0)
+            {
+                return null;
+            }
+
+            var seen = plane.SeeNearest(shapes);                     // a map outline and an article: the nearest, as for a story
+            return new ListedPlace { Name = place.Name, DistNm = Math.Round(seen.DistanceNm, 1), Side = seen.Side };
+        }
+    }
+
     /// <summary>Your ticked places in this part of the map, without the ones you hid or picked (those have their own markers).</summary>
     public IReadOnlyList<MapMarker> Explore(MapBox box, int zoom)
     {

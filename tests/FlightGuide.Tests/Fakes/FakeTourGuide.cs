@@ -100,6 +100,11 @@ internal sealed class FakeTourGuide : ITourGuide
     /// <summary>Null without a flight.</summary>
     public ListedPlace? PlaceNow(MapMarker marker) => !Current.IsOk() ? null : new ListedPlace { Name = marker.Name, Wikipedia = true, DistNm = 2, Clock = 9, Side = "left" };
 
+    /// <summary>Where the places are that the guide tracks, by name.</summary>
+    public Dictionary<string, ListedPlace> Nearby { get; } = [];
+
+    public ListedPlace? SeenNow(ListedPlace place) => Nearby.GetValueOrDefault(place.Name);
+
     public FlightMap CurrentMap() => FlightMap.Empty;
 
     public IReadOnlyList<MapMarker> Explore(MapBox box, int zoom) => [];

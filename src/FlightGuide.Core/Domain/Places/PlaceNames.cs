@@ -10,4 +10,8 @@ public static class PlaceNames
     {
         return new string(WithoutNote(name).ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
     }
+
+    /// <summary>By Wikidata number; when one of the two has no number, by the simple name.</summary>
+    public static bool AreSamePlace(string name, string? wikidata, string otherName, string? otherWikidata) =>
+        wikidata is not null && otherWikidata is not null ? wikidata == otherWikidata : Simplify(name) == Simplify(otherName);
 }

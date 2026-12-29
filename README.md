@@ -94,7 +94,7 @@ This way the guide can also:
 
 - **Plan a tour:** ask "plan a tour". It suggests up to five stops, and if you say yes, they become your picks on the map.
 - **Look back:** ask "what did we see?" for the places it told you about on this flight.
-- **Search the web** for news or opening hours, if you fill in a key from Serper.
+- **Search the web** for facts, news or opening hours, if you fill in a key from Serper.
 
 The provider may charge you. Models are marked from $ to $$$$, and Max price hides the expensive ones. Your voice is turned into text on
 your own PC. The provider gets that text, and where you are.

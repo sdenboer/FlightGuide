@@ -52,7 +52,7 @@ internal static class Prompts
 
     /// <summary>Next to every other question that comes with texts: the same rule in the long instructions is forgotten too often.</summary>
     public const string OnlyFromTheTexts =
-        "(If you tell something about a place, all of it must be in [Facts] or the notes. "
+        "(If you tell something about a place, all of it must be in [Facts], the notes or a tool's answer. "
         + "Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.)\n\n";
 
     /// <summary>

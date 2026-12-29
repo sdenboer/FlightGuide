@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using FlightGuide.Core.Domain.Geography;
 using FlightGuide.Core.Domain.Places;
 using FlightGuide.Core.Ports.In;
@@ -71,14 +72,33 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
             namedByPilot = KeyOf(named);
         }
 
-        return TextsOf(FactPicker.ForQuestion(question, lastAnswer, bestFirst, knownPlaces));
+        var withSide = notes.EveryPlace().Where(place => place.Side is not null).ToList();
+        string Heading(ListedPlace place) =>                         // a side the notes have is not said twice: the two could differ
+            withSide.Any(listed => PlaceNames.AreSamePlace(listed.Name, listed.Wikidata, place.Name, place.Wikidata)) ? place.Name : NameAndWhereItIs(place);
+
+        return TextsOf(FactPicker.ForQuestion(question, lastAnswer, bestFirst, knownPlaces), heading: Heading);
     }
 
     /// <summary>For "tell me more": the same texts again, and nothing to wander off to. When the AI chose the topic, also the places it named.</summary>
     public string ForMore(Topic topic, string lastAnswer)
     {
         var named = topic.IsCertain ? [] : ToldPlaces.NamedIn(lastAnswer, known.Values.Select(entry => entry.Place)).Take(MostNamedPlaces);
-        return TextsOf(topic.Places.Concat(named).DistinctBy(KeyOf), MostPlacesPerQuestion + MostNamedPlaces);
+        return TextsOf(topic.Places.Concat(named).DistinctBy(KeyOf), MostPlacesPerQuestion + MostNamedPlaces, heading: NameAndWhereItIs);
+    }
+
+    /// <summary>
+    /// "Name (behind on the right, 2.3 nm)": a text can be about a place that is in no list of the notes, and then the AI makes up a side.
+    /// Only the name when the place is not found nearby, such as a region.
+    /// </summary>
+    private string NameAndWhereItIs(ListedPlace place)
+    {
+        if (guide.SeenNow(place) is not { } seen)
+        {
+            return place.Name;
+        }
+
+        var where = seen.Side == Sides.RightBelow ? seen.Side : string.Create(CultureInfo.InvariantCulture, $"{seen.Side}, {seen.DistNm:0.#} nm");
+        return $"{place.Name} ({where})";
     }
 
     /// <summary>
@@ -206,9 +226,12 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
         }
     }
 
-    private string TextsOf(IEnumerable<ListedPlace> wanted, int most = MostPlacesPerQuestion, Func<ArticleText, string>? text = null)
+    /// <param name="heading">What stands before each text; only the name when it is not given.</param>
+    private string TextsOf(
+        IEnumerable<ListedPlace> wanted, int most = MostPlacesPerQuestion, Func<ArticleText, string>? text = null, Func<ListedPlace, string>? heading = null)
     {
         text ??= article => article.ForTheGuide();
+        heading ??= place => place.Name;
         var chosen = wanted
             .Select(place => (Place: place, Text: known.GetValueOrDefault(KeyOf(place))?.Text is { } article ? text(article) : ""))
             .Where(entry => entry.Text.Length > 0)
@@ -221,7 +244,7 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
             log.Conversation($"Wikipedia texts for this question: {string.Join(", ", Sent.Select(place => place.Name))}");
         }
 
-        return string.Join("\n\n", chosen.Select(entry => $"{entry.Place.Name}: {entry.Text}"));
+        return string.Join("\n\n", chosen.Select(entry => $"{heading(entry.Place)}: {entry.Text}"));
     }
 
     // ----- in the background

@@ -55,6 +55,6 @@ public static class ToolTexts
         + "Only after plan_tour, and only when the pilot says yes to that plan.";
 
     public const string WebSearch =
-        "Search the web for news or details the pilot asks about (opening hours, "
-        + "what's on, recent events). Returns the top results as short snippets.";
+        "Search the web for anything the pilot asks that the notes and [Facts] don't answer: facts and figures, "
+        + "news, opening hours. Returns the top results as short snippets.";
 }

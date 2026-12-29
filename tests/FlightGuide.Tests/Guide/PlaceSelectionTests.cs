@@ -92,6 +92,44 @@ public class PlaceSelectionTests
         Assert.Equal(["Dom Tower"], test.Names(test.Guide.CurrentNotes().Around));
     }
 
+    [Fact]
+    public void A_tracked_place_is_seen_from_where_the_plane_is_now()
+    {
+        FlyNorthWith(WikipediaPlace("a", "Hogg Rock", "Wikipedia landmark", Point(3.0, 30)));
+        var place = new ListedPlace { Name = "Hogg Rock" };
+
+        var before = test.Guide.SeenNow(place)!;
+        test.Guide.Update(Sample(Point(5.0, 0), track: 0.0));
+        var after = test.Guide.SeenNow(place)!;
+
+        Assert.Equal(("ahead on the right", 3.0), (before.Side!, before.DistNm!.Value));
+        Assert.Equal(("behind on the right", 2.8), (after.Side!, after.DistNm!.Value));
+    }
+
+    [Fact]
+    public void The_number_counts_before_the_name_and_the_nearest_spot_of_the_place()
+    {
+        FlyNorthWith(
+            MapPlace("m", "Domkerk", "building church", Point(2.0, 90)) with { Wikidata = "Q1" },
+            WikipediaPlace("a", "St. Martin's Cathedral", "Wikipedia landmark", Point(4.0, 90)) with { Wikidata = "Q1" },
+            MapPlace("o", "Domkerk", "building church", Point(1.0, 270)) with { Wikidata = "Q2" });
+
+        var seen = test.Guide.SeenNow(new ListedPlace { Name = "Domkerk", Wikidata = "Q1" })!;
+
+        Assert.Equal(("right", 2.0), (seen.Side!, seen.DistNm!.Value));
+    }
+
+    [Fact]
+    public void A_place_that_is_not_tracked_or_without_a_flight_is_not_seen()
+    {
+        var place = new ListedPlace { Name = "Oregon" };
+        Assert.Null(test.Guide.SeenNow(place));
+
+        FlyNorthWith(WikipediaPlace("a", "Hogg Rock", "Wikipedia landmark", Point(3.0, 30)));
+
+        Assert.Null(test.Guide.SeenNow(place));
+    }
+
     /// <summary>Ten hamlets and one article around you.</summary>
     private static Place[] OneArticleAndTenHamlets()
     {

@@ -144,6 +144,57 @@ public class PlaceFactsTests
         Assert.Equal(asked, articles.Asked.Count);
     }
 
+    /// <summary>Utrecht's text is collected, then it drops out of the notes; the guide still tracks it behind the plane.</summary>
+    private PlaceFacts FactsAboutAPlaceOutsideTheNotes(string side = "behind on the right", double distance = 2.3)
+    {
+        Around("Utrecht");
+        var facts = Facts();
+        Collect(facts);
+        guide.Current = guide.Current with { Around = [] };
+        guide.Nearby["Utrecht"] = new ListedPlace { Name = "Utrecht", Side = side, DistNm = distance };
+        return facts;
+    }
+
+    [Theory]
+    [InlineData("behind on the right", 2.3, "Utrecht (behind on the right, 2.3 nm): About Utrecht.")]
+    [InlineData("left", 12, "Utrecht (left, 12 nm): About Utrecht.")]
+    [InlineData("right below", 0, "Utrecht (right below): About Utrecht.")]
+    public void A_question_gets_the_side_of_a_place_that_is_not_in_the_notes(string side, double distance, string expected)
+    {
+        var facts = FactsAboutAPlaceOutsideTheNotes(side, distance);
+
+        Assert.StartsWith(expected, facts.ForQuestion(guide.Current, "Tell me about Utrecht", ""));
+    }
+
+    [Fact]
+    public void A_place_with_a_side_in_the_notes_gets_none_behind_its_name()
+    {
+        var facts = FactsAboutAPlaceOutsideTheNotes();
+        guide.Current = guide.Current with { Around = [new ListedPlace { Name = "Utrecht", DistNm = 2, Side = "right" }] };
+
+        Assert.StartsWith("Utrecht: ", facts.ForQuestion(guide.Current, "Tell me about Utrecht", ""));
+    }
+
+    [Fact]
+    public void More_gets_the_side_and_speaking_up_does_not()
+    {
+        var facts = FactsAboutAPlaceOutsideTheNotes();
+        var place = new ListedPlace { Name = "Utrecht", DistNm = 1 };
+
+        Assert.StartsWith("Utrecht (behind on the right, 2.3 nm): ", facts.ForMore(new Topic([place], Messages: 2, IsCertain: true), "Utrecht."));
+        Assert.StartsWith("Utrecht: ", facts.ForStory(new Story([place], IsFiller: false)));
+        Assert.StartsWith("Utrecht: ", facts.ForSelected(place));
+    }
+
+    [Fact]
+    public void A_place_the_guide_does_not_find_nearby_gets_no_side()
+    {
+        var facts = FactsAboutAPlaceOutsideTheNotes();
+        guide.Nearby.Clear();
+
+        Assert.StartsWith("Utrecht: ", facts.ForQuestion(guide.Current, "Tell me about Utrecht", ""));
+    }
+
     [Fact]
     public void Before_there_is_any_text_a_question_gets_nothing_and_asks_nobody()
     {

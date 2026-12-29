@@ -34,6 +34,11 @@ public interface ITourGuide
     ListedPlace? PlaceNow(MapMarker marker);
 
     /// <summary>
+    /// The side and distance of this place from the plane now. Null without a flight, or when it is not among the places found nearby.
+    /// </summary>
+    ListedPlace? SeenNow(ListedPlace place);
+
+    /// <summary>
     /// The places of your ticked filters in this part of the map, to explore by scrolling: more of them the closer you zoom in.
     /// They are only for the map; they are in no notes until you pick one.
     /// </summary>
