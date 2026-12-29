@@ -3,18 +3,16 @@ using System.Reflection;
 namespace FlightGuide;
 
 /// <summary>
-/// Where things are. Everything FlightGuide writes is inside its data folder. Only the toolbar addons go
-/// elsewhere (<see cref="Community.CommunityFolders"/>).
+/// Where things are. Everything FlightGuide writes is inside its data folder. Only the toolbar addons go elsewhere
+/// (<see cref="Community.CommunityFolders"/>), and an update replaces the program itself (<see cref="Updates.ProgramFiles"/>).
 /// </summary>
 /// <param name="Root">The root of the repository, or in the portable version the folder of the exe.</param>
-/// <param name="IsPortable">The version in the zip, made with -p:Portable=true.</param>
+/// <param name="IsPortable">The version in the zip, made with -p:Portable=true: everything is beside the exe.</param>
 internal sealed record AppFolders(string Root, bool IsPortable = false)
 {
     private const string SolutionFile = "FlightGuide.slnx";
 
-    private const string DataFolder = "data";
-
-    public string Data { get; init; } = Path.Combine(Root, DataFolder);
+    public string Data => Path.Combine(Root, "data");
 
     public string Downloads => Path.Combine(Data, "downloads");
 
@@ -49,20 +47,17 @@ internal sealed record AppFolders(string Root, bool IsPortable = false)
         return path;
     }
 
-    public static AppFolders Find() =>
-        Of(AppContext.BaseDirectory, IsBuiltPortable(), Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+    public static AppFolders Find() => Of(AppContext.BaseDirectory, IsBuiltPortable());
 
     /// <summary>
-    /// The portable version uses the folder of the exe. Its data is in AppData, so that a new version finds it wherever it is unzipped. But a
-    /// data folder beside the exe comes first: version 1.1 and before made one, and a pilot can make one to keep the data on another drive.
-    /// Otherwise it is the root of the repository, the folder with the solution file, whatever it is called: the exe is somewhere below it.
+    /// The portable version uses the folder of the exe. Otherwise it is the root of the repository, the folder with the solution file,
+    /// whatever it is called: the exe is somewhere below it.
     /// </summary>
-    public static AppFolders Of(string exeFolder, bool isPortable, string appData)
+    public static AppFolders Of(string exeFolder, bool isPortable)
     {
         if (isPortable)
         {
-            var portable = new AppFolders(Path.TrimEndingDirectorySeparator(exeFolder), IsPortable: true);
-            return Directory.Exists(portable.Data) ? portable : portable with { Data = Path.Combine(appData, "FlightGuide") };
+            return new AppFolders(Path.TrimEndingDirectorySeparator(exeFolder), IsPortable: true);
         }
 
         for (var folder = new DirectoryInfo(exeFolder); folder is not null; folder = folder.Parent)

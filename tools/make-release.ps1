@@ -111,7 +111,6 @@ $check = "$made\check"
 New-Item -ItemType Directory $check | Out-Null
 & "$env:SystemRoot\System32\tar.exe" -x -f $zip -C $check
 if ($LASTEXITCODE -ne 0) { throw 'The zip could not be unpacked' }
-New-Item -ItemType Directory "$check\FlightGuide\data" | Out-Null       # or it would use the data of this PC, in AppData
 $starts = Test-Starts "$check\FlightGuide\FlightGuide.exe"
 Remove-Item $check -Recurse -Force
 if (-not $starts) {

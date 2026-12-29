@@ -1,30 +1,83 @@
+using FlightGuide.Core.Domain.Updates;
 using FlightGuide.Core.Ports.Out;
 using FlightGuide.Core.Services.Logging;
 
 namespace FlightGuide.Core.Services.App;
 
-/// <summary>Knows whether there is a newer FlightGuide. The pilot downloads it: a program that replaces itself is stopped by virus scanners.</summary>
-public sealed class AppUpdate(IAppReleases releases, ActivityLog log)
+/// <summary>Finds a newer FlightGuide, and replaces this one with it when the pilot asks for that.</summary>
+public sealed class AppUpdate(IAppReleases releases, AppStopper app, ActivityLog log)
 {
-    /// <summary>"1.2.0". Null: this is the newest one, or it is not known yet.</summary>
-    public string? NewVersion { get; private set; }
+    private readonly Lock gate = new();
+    private AppUpdateState state = new();
+
+    public AppUpdateState State
+    {
+        get
+        {
+            lock (gate)
+            {
+                return state;
+            }
+        }
+    }
 
     /// <summary>Looks online. Without internet there is just no update to show.</summary>
     public void Check()
     {
         try
         {
-            NewVersion = releases.NewerVersion();
+            if (releases.NewerVersion() is not { } version)
+            {
+                return;
+            }
+
+            log.Write($"FlightGuide {version} is available");
+            Change(now => now with { NewVersion = version });
         }
         catch (Exception problem)
         {
             log.Failure("Looking for a new version", problem);
-            return;
+        }
+    }
+
+    /// <summary>Downloads the new version in the background, and then stops FlightGuide so that it can be replaced. Does nothing while that is already going on.</summary>
+    public void Start()
+    {
+        lock (gate)
+        {
+            if (state.NewVersion is null || state.IsRunning)
+            {
+                return;
+            }
+
+            state = state with { IsRunning = true, Percent = 0, Error = null };
         }
 
-        if (NewVersion is not null)
+        Task.Run(Run);
+    }
+
+    private void Run()
+    {
+        try
         {
-            log.Write($"FlightGuide {NewVersion} is available");
+            log.Write($"FlightGuide {State.NewVersion}: download started");
+            releases.Download(percent => Change(now => now with { Percent = percent }));
+            releases.InstallAfterStop();
+            app.Stop();
+        }
+        catch (Exception problem)
+        {
+            log.Write($"The update failed: {problem.Message}");
+            log.Failure("The update", problem);
+            Change(now => now with { IsRunning = false, Error = problem.Message });
+        }
+    }
+
+    private void Change(Func<AppUpdateState, AppUpdateState> change)
+    {
+        lock (gate)
+        {
+            state = change(state);
         }
     }
 }

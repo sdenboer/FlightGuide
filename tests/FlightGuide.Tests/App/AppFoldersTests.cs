@@ -3,8 +3,6 @@ namespace FlightGuide.Tests.App;
 
 public class AppFoldersTests
 {
-    private const string AppData = @"C:\Users\someone\AppData\Local";
-
     private readonly AppFolders folders = new(Path.Combine(Path.GetTempPath(), "game", "FlightGuide"));
 
     [Fact]
@@ -34,29 +32,12 @@ public class AppFoldersTests
     }
 
     [Fact]
-    public void The_portable_version_keeps_its_data_in_AppData_wherever_it_is_unzipped()
+    public void The_portable_version_uses_the_folder_of_the_exe_whatever_it_is_called()
     {
-        var portable = AppFolders.Of(@"C:\games\FlightGuide\café\", isPortable: true, AppData);
+        var portable = AppFolders.Of(@"C:\games\FlightGuide\café\", isPortable: true);
 
-        Assert.Equal(Path.Combine(AppData, "FlightGuide"), portable.Data);
-        Assert.Equal(Path.Combine(AppData, "FlightGuide", "settings.json"), portable.Writable(portable.Data, "settings.json"));
+        Assert.Equal(@"C:\games\FlightGuide\café\data", portable.Data);
         Assert.Equal(@"C:\games\FlightGuide\café\tools\FlightGuide.ClaudeTools.exe", portable.ClaudeToolsExe);
-    }
-
-    [Fact]
-    public void A_data_folder_beside_the_exe_of_the_portable_version_comes_first()
-    {
-        var exeFolder = Directory.CreateTempSubdirectory("flightguide-portable");
-        try
-        {
-            var data = exeFolder.CreateSubdirectory("data");
-
-            Assert.Equal(data.FullName, AppFolders.Of(exeFolder.FullName, isPortable: true, AppData).Data);
-        }
-        finally
-        {
-            exeFolder.Delete(recursive: true);
-        }
     }
 
     [Fact]
@@ -69,11 +50,11 @@ public class AppFoldersTests
             var published = repository.CreateSubdirectory("artifacts").CreateSubdirectory("publish");
             File.WriteAllText(Path.Combine(repository.FullName, "FlightGuide.slnx"), "");
 
-            var found = AppFolders.Of(published.FullName, isPortable: false, AppData);
+            var found = AppFolders.Of(published.FullName, isPortable: false);
 
             Assert.Equal(Path.Combine(repository.FullName, "data"), found.Data);
             Assert.Equal(Path.Combine(published.FullName, "tools", "FlightGuide.ClaudeTools.exe"), found.ClaudeToolsExe);
-            Assert.Throws<DirectoryNotFoundException>(() => AppFolders.Of(parent.FullName, isPortable: false, AppData));
+            Assert.Throws<DirectoryNotFoundException>(() => AppFolders.Of(parent.FullName, isPortable: false));
         }
         finally
         {

@@ -196,14 +196,13 @@ Still stuck? The Log page says more.
 
 ## Update and remove
 
-FlightGuide shows Update in its menu when there is a new version. Close FlightGuide, and Claude Desktop if you use it, and unzip the new
-version over the old folder. Your settings and data stay.
+FlightGuide shows Update in its menu when there is a new version. Press it, and FlightGuide downloads the new version, closes and starts
+again. Your settings and data stay. Restart Claude Desktop afterwards, if you use it.
 
 After an update, look at Toolbar addons in Settings: if there is a newer FG Map or FG Subs, it says Update there. The Data page has an
 Update button when there is new map, Wikipedia or border data.
 
-Your settings, tours and data are in `%LOCALAPPDATA%\FlightGuide`, on the C: drive. To keep them with the app, for example on another
-drive, make a folder named `data` beside `FlightGuide.exe` before you start it the first time. API keys are in Windows Credential Manager.
+Your settings, tours and data are in the `data` folder, beside `FlightGuide.exe`. API keys are in Windows Credential Manager.
 
 To remove it, choose Remove FlightGuide in Settings. That deletes your settings, data, API keys and the toolbar windows. Then delete the
 folder.

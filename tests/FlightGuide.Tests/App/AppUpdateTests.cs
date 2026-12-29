@@ -1,34 +1,106 @@
-using System.Net;
+using FlightGuide.Core.Domain.Updates;
 using FlightGuide.Core.Services.App;
 using FlightGuide.Core.Services.Logging;
 using FlightGuide.Tests.Fakes;
-using FlightGuide.Updates;
 
 namespace FlightGuide.Tests.App;
 
 public class AppUpdateTests
 {
-    [Theory]
-    [InlineData("v1.2.0", "1.2.0")]
-    [InlineData("v1.10.0", "1.10.0")]
-    [InlineData("v1.1.0", null)]
-    [InlineData("v1.0.9", null)]
-    public void Only_a_newer_release_is_an_update(string tag, string? expected)
+    private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(10);
+
+    private readonly FakeAppReleases releases = new() { Newer = () => "1.1.0" };
+    private readonly AppStopper app;
+    private readonly AppUpdate update;
+
+    public AppUpdateTests()
     {
-        Assert.Equal(expected, UpdateAfter(HttpStatusCode.OK, $$"""{"tag_name":"{{tag}}"}""").NewVersion);
+        var log = new ActivityLog(new FakeClock(), new ListLogWriter());
+        app = new AppStopper(log);
+        update = new AppUpdate(releases, app, log);
     }
 
     [Fact]
-    public void When_GitHub_does_not_answer_there_is_no_update_and_no_error()
+    public void A_newer_version_is_shown_and_not_installed_by_itself()
     {
-        Assert.Null(UpdateAfter(HttpStatusCode.Forbidden, "").NewVersion);
+        update.Check();
+
+        Assert.Equal(new AppUpdateState("1.1.0"), update.State);
+        Assert.False(app.StopRequested.IsCancellationRequested);
     }
 
-    private static AppUpdate UpdateAfter(HttpStatusCode status, string answer)
+    [Fact]
+    public void Without_a_newer_version_there_is_nothing_to_start()
     {
-        var handler = new FakeHttpHandler((_, _) => new HttpResponseMessage(status) { Content = new StringContent(answer) });
-        var update = new AppUpdate(new GitHubReleases(new HttpClient(handler), "1.1.0"), new ActivityLog(new FakeClock(), new ListLogWriter()));
+        releases.Newer = () => null;
         update.Check();
-        return update;
+
+        update.Start();
+
+        Assert.Equal(new AppUpdateState(), update.State);
+    }
+
+    [Fact]
+    public void Without_internet_there_is_no_update_and_no_error()
+    {
+        releases.Newer = () => throw new HttpRequestException("No internet.");
+
+        update.Check();
+
+        Assert.Equal(new AppUpdateState(), update.State);
+    }
+
+    [Fact]
+    public void The_app_stops_when_the_new_version_is_downloaded()
+    {
+        update.Check();
+
+        update.Start();
+
+        Assert.True(app.StopRequested.WaitHandle.WaitOne(LongestWait));
+        Assert.True(releases.IsInstallAsked);
+    }
+
+    [Fact]
+    public void While_it_downloads_it_says_how_far_it_is_and_does_not_start_again()
+    {
+        using var hasReported = new ManualResetEventSlim();
+        using var gate = new ManualResetEventSlim();
+        var downloads = 0;
+        releases.Work = report =>
+        {
+            downloads++;
+            report(37);
+            hasReported.Set();
+            gate.Wait();
+        };
+        update.Check();
+
+        update.Start();
+        Assert.True(hasReported.Wait(LongestWait));
+        update.Start();
+
+        Assert.Equal(new AppUpdateState("1.1.0", IsRunning: true, Percent: 37), update.State);
+        gate.Set();
+        Assert.True(app.StopRequested.WaitHandle.WaitOne(LongestWait));
+        Assert.Equal(1, downloads);
+    }
+
+    [Fact]
+    public void After_a_failed_download_the_app_goes_on_and_it_can_be_tried_again()
+    {
+        releases.Work = _ => throw new InvalidOperationException("The disk is full.");
+        update.Check();
+
+        update.Start();
+
+        Assert.True(SpinWait.SpinUntil(() => update.State.Error is not null, LongestWait));
+        Assert.Equal(new AppUpdateState("1.1.0", Error: "The disk is full."), update.State);
+        Assert.False(app.StopRequested.IsCancellationRequested);
+        Assert.False(releases.IsInstallAsked);
+
+        releases.Work = _ => { };
+        update.Start();
+        Assert.True(app.StopRequested.WaitHandle.WaitOne(LongestWait));
     }
 }

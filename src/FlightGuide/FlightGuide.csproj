@@ -42,7 +42,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(Portable)' == 'true'">
-    <!-- The version for the zip: the data folder is in AppData (AppFolders). -->
+    <!-- The version for the zip: the data folder is beside the exe (AppFolders). -->
     <AssemblyMetadata Include="Portable" Value="true" />
   </ItemGroup>
 

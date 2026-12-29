@@ -18,14 +18,12 @@ Without AI it reads Wikipedia aloud. For AI, use Claude Desktop or your own
 key for Claude, OpenAI or Gemini: see Settings.
 
 New version
-  FlightGuide shows Update in its menu when there is one. Close FlightGuide,
-  and Claude Desktop if you use it. Unzip the new version over the old folder.
-  Your settings and data stay.
+  FlightGuide shows Update in its menu when there is one. Press it, and
+  FlightGuide closes and starts again. Your settings and data stay.
+  Restart Claude Desktop afterwards, if you use it.
 
 Settings and data
-  They are in %LOCALAPPDATA%\FlightGuide, on the C: drive. To keep them with
-  the app, for example on another drive: make a folder named data beside
-  FlightGuide.exe before you start it the first time.
+  They are in the folder data, beside FlightGuide.exe.
 
 Remove
   Choose Remove FlightGuide in Settings, then delete the folder.

@@ -24,7 +24,7 @@ internal static class StartChecks
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
             throw new CannotStartException(
-                $"FlightGuide cannot save anything in its data folder:\n{folders.Data}", problem);
+                $"FlightGuide cannot save anything in its own folder:\n{folders.Root}\n\nMove the folder to a place such as C:\\FlightGuide.", problem);
         }
     }
 

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using FlightGuide.Articles;
 using FlightGuide.Claude;
 using FlightGuide.Clock;
@@ -56,10 +57,15 @@ internal static class Program
         {
             var folders = AppFolders.Find();
             problems.ErrorFile = folders.Writable(folders.Data, "error.txt");
-            var mustRemoveData = RunApp(folders, DemoRoutes.AskedFor(arguments), hasWindow);
-            if (mustRemoveData && !FolderRemoval.Delete(folders.Data))
+            var askedFor = RunApp(folders, DemoRoutes.AskedFor(arguments), hasWindow);
+            if (askedFor.Removal && !FolderRemoval.Delete(folders.Data))
             {
                 problems.Show($"Not everything could be removed. Delete this folder yourself:\n{folders.Data}");
+            }
+            else if (askedFor.NewProgram is { } newProgram)
+            {
+                ProgramFiles.Replace(folders.Root, newProgram, Path.Combine(UpdateFolder(folders), "old"));
+                Process.Start(Environment.ProcessPath!, arguments);
             }
 
             return 0;
@@ -76,8 +82,8 @@ internal static class Program
         }
     }
 
-    /// <summary>Returns whether the pilot removed FlightGuide, so the data folder has to go too.</summary>
-    private static bool RunApp(AppFolders folders, DemoRoute? demoRoute, bool hasWindow)
+    /// <summary>Returns what the pilot asked for that can only be done when FlightGuide has stopped.</summary>
+    private static AfterStop RunApp(AppFolders folders, DemoRoute? demoRoute, bool hasWindow)
     {
         StartChecks.IsUnzipped(EspeakFolder);
         StartChecks.CanWrite(folders);
@@ -91,7 +97,7 @@ internal static class Program
         }
 
         running.Finished.GetAwaiter().GetResult();
-        return running.Removal.IsStarted;
+        return new AfterStop(running.Removal.IsStarted, running.Releases.IsInstallAsked ? running.Releases.NewProgram : null);
     }
 
     /// <summary>Puts the parts together and starts them.</summary>
@@ -133,10 +139,15 @@ internal static class Program
         AppDomain.CurrentDomain.ProcessExit += (_, _) => pushToTalk.Stop();
         var setup = new ClaudeDesktopSetup(instructions, folders.ClaudeToolsExe, () => settings.Current.PilotName);
 
-        var appUpdate = new AppUpdate(new GitHubReleases(WebClient, AppVersion.Number), log);
+        var releases = new GitHubReleases(WebClient, AppVersion.Number, UpdateFolder(folders));
+        var appUpdate = new AppUpdate(releases, control, log);
         if (folders.IsPortable)
         {
-            _ = Task.Run(appUpdate.Check);
+            _ = Task.Run(() =>
+            {
+                FolderRemoval.Delete(UpdateFolder(folders));               // the files of the version before this one
+                appUpdate.Check();
+            });
         }
 
         var addons = new ToolbarAddons(CommunityFolders.OfThisPc(), log);
@@ -175,7 +186,7 @@ internal static class Program
         var finished = RunLoopsAsync(
             new FlightLoop(new FlightWatcher(source, guide, log, clock), guide, log), new PushToTalkLoop(pushToTalk, quietKey, log), new StepLoop(voiceChat.Step),
             new StepLoop(facts.Step), control, page, log);
-        return new RunningApp(control, removal, finished, simConnect);
+        return new RunningApp(control, removal, releases, finished, simConnect);
     }
 
     /// <summary>The guide in API mode: the AI you chose for the answers, Whisper for the ears and Kokoro for the voice.</summary>
@@ -198,6 +209,8 @@ internal static class Program
         var articleReader = new ArticleReader(conversation, guide, voice, pronouncer);
         return new VoiceChat(settings, secrets, guide, conversation, articleReader, ears, voice, new WindowsRecorder(log), session, log, clock);
     }
+
+    private static string UpdateFolder(AppFolders folders) => folders.Writable(folders.Data, "update");
 
     private static string ModelsFolder(AppFolders folders) => folders.Writable(folders.Data, "models");
 
@@ -255,7 +268,11 @@ internal static class Program
         };
     }
 
-    private sealed record RunningApp(AppStopper Control, AppRemoval Removal, Task Finished, IDisposable Sim) : IDisposable
+    /// <param name="Removal">The data folder must go.</param>
+    /// <param name="NewProgram">The folder with the version to put in place, or null.</param>
+    private sealed record AfterStop(bool Removal, string? NewProgram);
+
+    private sealed record RunningApp(AppStopper Control, AppRemoval Removal, GitHubReleases Releases, Task Finished, IDisposable Sim) : IDisposable
     {
         public void Dispose() => Sim.Dispose();
     }
