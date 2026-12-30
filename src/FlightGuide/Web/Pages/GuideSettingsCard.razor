@@ -21,7 +21,8 @@
         <FluentTextInput Width="100%" Label="Web search key (Serper)" TextInputType="TextInputType.Password" Placeholder="Optional"
                       Value="@Page.SerperApiKeyEnd" ValueChanged="key => SaveKey(SettingsEditor.SerperKeyName, key)" />
         <FluentTextInput Width="100%" Label="Your name" Placeholder="Optional"
-                      Value="@Now.PilotName" ValueChanged="name => Save(now => now with { PilotName = name })" />    }
+                      Value="@Now.PilotName" ValueChanged="name => Save(now => now with { PilotName = name })" />
+    }
 
     @if (Now.TalksItself())
     {
