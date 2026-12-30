@@ -103,8 +103,7 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
         }
 
         var written = sentence.Trim();
-        var sayable = SpokenYears.Join(written);
-        sentences.Add(sounds?.Fit(sayable) ?? sayable, written);
+        sentences.Add(sounds?.Fit(written) ?? written, written);
     }
 
     /// <summary>The sentence, without the silence Kokoro puts around it but with a pause after it that is always the same.</summary>
