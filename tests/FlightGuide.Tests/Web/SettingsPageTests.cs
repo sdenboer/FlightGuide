@@ -135,7 +135,7 @@ public class SettingsPageTests
     }
 
     [Fact]
-    public void The_guide_is_not_sassy_until_you_check_it_and_it_stays_that_way()
+    public void The_guide_is_not_sassy_until_you_turn_it_on_and_it_stays_that_way()
     {
         Assert.False(store.Current.Sassy);
 

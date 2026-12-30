@@ -7,7 +7,8 @@
 <SettingsCard Title="@(Now.UseAi ? "Voice and microphone" : "Voice")">
     @if (Now.TalksItself())
     {
-        <ChoiceField Label="Voice" Choices="SpeechChoices.Voices" Value="@Now.Voice" ValueChanged="voice => Save(now => now with { Voice = voice })" />
+        <ChoiceField Label="Voice" Choices="VoiceChoices()" Value="@Now.Voice" ValueChanged="PickVoice"
+                     @key="(Now.Voice, Now.IsSassy(), Now.CanBeSassy())" />
         <NumberField Label="Speed" Min="SettingsEditor.LeastVoiceSpeed" Max="SettingsEditor.MostVoiceSpeed" Step="0.05"
                          Value="Now.VoiceSpeed" ValueChanged="speed => Save(now => now with { VoiceSpeed = speed })" />
         <FluentRadioGroup TValue="HeadsetSound" Label="Headset sound" Value="Now.HeadsetSound" ValueChanged="sound => Save(now => now with { HeadsetSound = sound })">
@@ -50,6 +51,8 @@
 </SettingsCard>
 
 @code {
+    private const string KarenChoice = "karen";
+
     private IReadOnlyList<string> microphones = [];
     private IReadOnlyList<string> graphicsCards = [];
     private string? defaultMicrophone;
@@ -73,6 +76,23 @@
     private string ChosenMicrophone() => Now.MicName.Length == 0
         ? ""
         : microphones.FirstOrDefault(name => name.Contains(Now.MicName, StringComparison.OrdinalIgnoreCase)) ?? Now.MicName;
+
+    /// <summary>Karen is not a voice: picking her turns the sassy guide on or off.</summary>
+    private IEnumerable<Choice> VoiceChoices()
+    {
+        var voices = SpeechChoices.Voices.Select(voice => new Choice(voice.Key,
+            Now.IsSassy() && voice.Key == Now.Voice ? $"{voice.Value} 💅" : voice.Value));
+        if (!Now.CanBeSassy() || !SpeechChoices.Voices.ContainsKey(Now.Voice))
+        {
+            return voices;
+        }
+
+        return [.. voices, new Choice(KarenChoice, "Karen (American, neutral)")];
+    }
+
+    private Task PickVoice(string choice) => choice == KarenChoice
+        ? Save(now => now with { Sassy = !now.Sassy })
+        : Save(now => now with { Voice = choice });
 
     private IEnumerable<Choice> MicrophoneChoices()
     {
