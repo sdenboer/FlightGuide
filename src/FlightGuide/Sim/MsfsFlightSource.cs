@@ -15,8 +15,12 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
     private const uint RequestId = 1;
     private const uint UserAircraft = 0;
     private const double MinSpeedForTrackKnots = 3;
-    private const double NoPositionDegrees = 0.5;
-    private static readonly double[] MenuLongitudes = [0, 90];
+
+    /// <summary>
+    /// The values of CAMERA STATE that you fly in: the cockpit, the chase view and the other views of your flight. Anything else is a menu,
+    /// the world map or the like. After you leave a flight MSFS can keep sending the plane's last position, so the position cannot tell.
+    /// </summary>
+    private static readonly int[] FlightCameraStates = [2, 3, 4, 5, 6];
 
     /// <summary>MSFS does not always say that it closed. Data comes every second, so this long without any means it is gone.</summary>
     private static readonly TimeSpan SilentTooLong = TimeSpan.FromSeconds(10);
@@ -33,6 +37,7 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
         ("GROUND VELOCITY", "Knots"),
         ("SIM ON GROUND", "Bool"),
         ("MAGVAR", "Degrees"),
+        ("CAMERA STATE", "Enum"),
     ];
 
     private nint connection;
@@ -58,9 +63,10 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
             throw new SimNotAvailableException("no data yet");
         }
 
-        if (IsNoPosition(latest[0], latest[1]))
+        var cameraState = (int)latest[9];
+        if (!IsFlightCamera(cameraState))
         {
-            throw new SimNotAvailableException("no flight loaded");
+            throw new SimNotAvailableException($"not in a flight, camera state {cameraState}");
         }
 
         return ToSample(latest);
@@ -68,9 +74,7 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
 
     public void Dispose() => Disconnect();
 
-    /// <summary>In its menus MSFS puts the plane on the equator at 0 or 90 degrees east, both in the ocean: that is no position.</summary>
-    internal static bool IsNoPosition(double latitude, double longitude) =>
-        Math.Abs(latitude) < NoPositionDegrees && MenuLongitudes.Any(menu => Math.Abs(longitude - menu) < NoPositionDegrees);
+    internal static bool IsFlightCamera(int cameraState) => FlightCameraStates.Contains(cameraState);
 
     private void Connect()
     {
