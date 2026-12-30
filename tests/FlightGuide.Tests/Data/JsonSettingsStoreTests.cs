@@ -51,18 +51,19 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
     // ----- what is where
     [Fact]
-    public void Every_setting_is_in_one_file_except_the_ranges_that_follow_from_the_others()
+    public void Every_setting_is_in_one_file_except_the_recalculated_ranges_and_the_sassy_guide()
     {
         string[] recalculated =
         [
             nameof(GuideSettings.TrackAheadNm), nameof(GuideSettings.TrackWidthNm), nameof(GuideSettings.CourseWidthNm),
             nameof(GuideSettings.PassedWidthNm), nameof(GuideSettings.ForgetNm), nameof(GuideSettings.CustomRanges),
         ];
+        string[] untilTheAppStops = [nameof(GuideSettings.Sassy)];
         var inTheFiles = new[] { SettingsFile.Page, SettingsFile.MyPlaces, SettingsFile.Tuning }.SelectMany(file => file.SettingNames);
 
         var all = typeof(GuideSettings).GetProperties().Select(property => property.Name);
 
-        Assert.Equal(all.Order(), inTheFiles.Concat(recalculated).Order());
+        Assert.Equal(all.Order(), inTheFiles.Concat(recalculated).Concat(untilTheAppStops).Order());
     }
 
     [Fact]
@@ -163,13 +164,18 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void The_sassy_guide_is_saved_and_read_back()
+    public void The_sassy_guide_stays_on_only_until_the_app_stops()
     {
+        Edit("settings.json", """{ "guide": { "sassy": true } }""");
         var store = Store();
+        Assert.False(store.Current.Sassy);
 
         store.Save(store.Current with { Sassy = true });
+        Assert.True(store.Current.Sassy);
 
-        Assert.True(Store().Current.Sassy);
+        store.Save(store.Current with { VoiceSpeed = 1.2 });
+        Assert.True(store.Current.Sassy);
+        Assert.False(Store().Current.Sassy);
     }
 
     [Fact]

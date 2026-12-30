@@ -129,6 +129,7 @@ public sealed partial record GuideSettings
     public string PilotName { get; init; } = "";
 
     /// <summary>With Claude: a guide with a sharp tongue, who thinks a few seconds longer before answering.</summary>
+    /// <remarks>Not in a file: off again after a restart.</remarks>
     public bool Sassy { get; init; }
 
     /// <summary>
