@@ -163,6 +163,16 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void The_sassy_guide_is_saved_and_read_back()
+    {
+        var store = Store();
+
+        store.Save(store.Current with { Sassy = true });
+
+        Assert.True(Store().Current.Sassy);
+    }
+
+    [Fact]
     public void The_detail_log_tells_what_changed_but_not_what_is_private()
     {
         var details = new List<string>();

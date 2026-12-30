@@ -121,7 +121,9 @@ public sealed partial class ChatTurn(
         var guideBook = speakingUp ? guide.CurrentGuideBook().WithoutPlaces() : guide.CurrentGuideBook();         // else it tells about a place nearby
         var guideBookJson = JsonOf(guideBook);
         var speech = StartAnswer(mayStaySilent: speakingUp, story is null ? null : () => OpeningOf(story), story?.Places);
-        var prompt = story is null ? QuestionPrompt(guideBook, guideBookJson, said) : Prompts.ForSpeakingUp(guideBookJson, storyTexts, story);
+        var prompt = story is null
+            ? QuestionPrompt(guideBook, guideBookJson, said)
+            : Prompts.ForSpeakingUp(guideBookJson, storyTexts, story, settings.Current.IsSassy());
         justSelected = null;
         Ask([.. history.Select(Message), new PilotMessage(prompt)], guideBook, speech, speakingUp ? [] : toolbox.Definitions(), MaxToolRounds, mayStaySilent: speakingUp);
         WasTooLate = speech.IsTooLate;
@@ -148,7 +150,7 @@ public sealed partial class ChatTurn(
         var guideBookJson = JsonOf(guideBook.WithoutPlaces());
         var speech = StartAnswer(mayStaySilent: false);
         var texts = facts?.ForMore(topic, NameMarkup.Plain(lastAnswer)) ?? "";
-        var prompt = Prompts.ForQuestion(guideBookJson, texts, Prompts.GoOn, said);
+        var prompt = Prompts.ForQuestion(guideBookJson, texts, Prompts.GoOn, said, isSassy: settings.Current.IsSassy());
         justSelected = null;
         Ask([.. history.TakeLast(topic.Messages).Select(Message), new PilotMessage(prompt)], guideBook, speech, toolbox.Definitions(), MaxToolRounds, mayStaySilent: false);
         if (speech.Text.Length > 0)
@@ -184,7 +186,9 @@ public sealed partial class ChatTurn(
         else
         {
             var guideBook = guide.CurrentGuideBook().WithoutPlaces();
-            var prompt = Prompts.ForSelectedPlace(JsonOf(guideBook), text, place, instructionFiles.ForSelectedPlace());
+            var isSassy = settings.Current.IsSassy();
+            var request = InstructionText.ForTone(instructionFiles.ForSelectedPlace(), isSassy);
+            var prompt = Prompts.ForSelectedPlace(JsonOf(guideBook), text, place, request, isSassy);
             Ask([new PilotMessage(prompt)], guideBook, speech, toolbox.Definitions(), maxToolRounds: 0, mayStaySilent: false);
         }
 
@@ -247,9 +251,10 @@ public sealed partial class ChatTurn(
         var lastTold = justSelected?.Name ?? NameMarkup.Plain(LastAnswer() ?? "");
         var texts = facts?.ForQuestion(guideBook, said, lastTold) ?? "";
         var aboutSelected = justSelected is null ? "" : Prompts.JustSelected(justSelected);
-        var onlyFromTheTexts = texts.Length > 0 ? Prompts.OnlyFromTheTexts : "";
+        var isSassy = settings.Current.IsSassy();
+        var onlyFromTheTexts = texts.Length == 0 ? "" : isSassy ? SassyPrompts.OnlyFromTheTexts : Prompts.OnlyFromTheTexts;
         var aboutThePlaces = aboutSelected + Prompts.PlacesOnAskedSide(guideBook, said) + onlyFromTheTexts;
-        return Prompts.ForQuestion(guideBookJson, texts, aboutThePlaces, said, toolbox.CanSearchWeb);
+        return Prompts.ForQuestion(guideBookJson, texts, aboutThePlaces, said, toolbox.CanSearchWeb, isSassy);
     }
 
     /// <param name="tools">None for a region story: with tools a small model says "let me look", and that is then the whole story.</param>
@@ -268,14 +273,14 @@ public sealed partial class ChatTurn(
         var now = settings.Current;
         var ai = now.Ai() ?? throw new InvalidOperationException("The guide is not in API mode.");
         var apiKey = secrets.Load(ai.KeyName);
-        var instructions = InstructionText.ForApi(instructionFiles.Template(), now.PilotName);
+        var instructions = InstructionText.ForApi(instructionFiles.Template(), now.PilotName, now.IsSassy());
         var toolsUsed = new List<string>();
         for (var calls = 1; ; calls++)
         {
             speech.StartRound();
             var text = new StringBuilder();
             var mayUseTools = calls <= maxToolRounds;                       // the last round: answer with what you have
-            var request = new ChatRequest(now.ModelOf(ai), now.LongestAnswerTokens, instructions, messages, tools, mayUseTools);
+            var request = new ChatRequest(now.ModelOf(ai), now.LongestAnswerTokens, instructions, messages, tools, mayUseTools, MayThinkFirst: now.IsSassy());
             var reply = AskAndLog(chatModels[ai], apiKey, request, calls, bit =>
             {
                 FirstTextAt ??= clock.Now;

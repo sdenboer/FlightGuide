@@ -57,6 +57,83 @@ public class ChatTurnTests
         Assert.Equal("What's that?", (string)claude.Sent[1]["messages"]![0]!["content"]!);       // the texts are not remembered
     }
 
+    [Fact]
+    public void Without_sassy_the_guide_is_asked_as_before_and_does_not_think_first()
+    {
+        var claude = new FakeClaude(Streams.Text("A tower."));
+
+        ConversationWith(claude).Turn("What's that?");
+
+        var sent = claude.Sent[0];
+        Assert.Equal("disabled", (string?)sent["thinking"]!["type"]);
+        Assert.Null(sent["output_config"]);
+        Assert.Equal(settings.Current.LongestAnswerTokens, (int)sent["max_tokens"]!);
+        Assert.Contains("(Answer what I asked.", (string)sent["messages"]!.FromEnd(1)["content"]!);
+    }
+
+    [Fact]
+    public void The_sassy_guide_gets_its_own_instructions_and_lines_and_may_think_first()
+    {
+        settings.Current = settings.Current with { Sassy = true };
+        var claude = new FakeClaude(Streams.Text("A tower, sadly."));
+
+        ConversationWith(claude, facts: FactsAboutTheDomTower()).Turn("What's that?");
+
+        Assert.True(settings.Current.CanBeSassy());
+        var sent = claude.Sent[0];
+        Assert.Equal(("adaptive", "medium"), ((string?)sent["thinking"]!["type"], (string?)sent["output_config"]!["effort"]));
+        Assert.True((int)sent["max_tokens"]! > settings.Current.LongestAnswerTokens);
+        Assert.Contains("Sharp.", (string)sent["system"]![0]!["text"]!);
+        var prompt = (string)sent["messages"]!.FromEnd(1)["content"]!;
+        Assert.Contains(SassyPrompts.OnlyFromTheTexts + "[Pilot]\nWhat's that?\n", prompt);
+        Assert.EndsWith(SassyPrompts.AfterQuestion(""), prompt);
+        Assert.DoesNotContain("(Answer what I asked.", prompt);
+    }
+
+    [Theory]
+    [InlineData("openai")]
+    [InlineData("gemini")]
+    public void Only_claude_can_be_sassy_so_the_others_are_asked_as_always(string mode)
+    {
+        settings.Current = settings.Current with { GuideMode = mode, Sassy = true };
+        var ai = new RecordingChat();
+        var toolbox = new ApiTools(placeTools, new FakeSearch(""), secrets, guide, new SettingsEditor(settings, secrets, FakeModelCatalog.NoChoices));
+        var chat = new ChatTurn(
+            new Dictionary<GuideAi, IChatModel> { [settings.Current.Ai()!] = ai }, secrets, toolbox, guide, voice, settings, new FakeInstructions(),
+            new ActivityLog(clock, logLines), clock);
+
+        chat.Turn("What's that?");
+
+        Assert.False(settings.Current.CanBeSassy());
+        var request = Assert.Single(ai.Asked);
+        Assert.False(request.MayThinkFirst);
+        Assert.DoesNotContain("Sharp.", request.Instructions);
+        Assert.Contains("(Answer what I asked.", ((PilotMessage)request.Messages[^1]).Text);
+    }
+
+    private sealed class RecordingChat : IChatModel
+    {
+        public List<ChatRequest> Asked { get; } = [];
+
+        public ChatReply Ask(string apiKey, ChatRequest request, Action<string> onText)
+        {
+            Asked.Add(request);
+            onText("A tower.");
+            return new ChatReply([], "completed", 0, new object());
+        }
+    }
+
+    [Fact]
+    public void The_sassy_guide_speaks_up_in_its_own_way()
+    {
+        settings.Current = settings.Current with { Sassy = true };
+        var claude = new FakeClaude(Streams.Text("A tower, sadly."));
+
+        ConversationWith(claude, facts: FactsAboutTheDomTower()).PointOut(FakeTourGuide.StoryAbout("Dom Tower"));
+
+        Assert.EndsWith(SassyPrompts.Sight + SassyPrompts.LastNamesReminder, (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
+    }
+
     [Theory]
     [InlineData("What's that on my left?", "\n\n[That side]\nleft: [{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]\n\n[Pilot]\n")]
     [InlineData("What's behind us?", "\n\n[That side]\nbehind: no place in the guide book. Use look with that clock position.")]

@@ -16,7 +16,8 @@ internal sealed class SettingsFile(string name, IReadOnlyDictionary<string, stri
     {
         ["guide"] =
         [
-            nameof(GuideSettings.UseAi), nameof(GuideSettings.GuideMode), nameof(GuideSettings.PilotName), nameof(GuideSettings.ClaudeModel),
+            nameof(GuideSettings.UseAi), nameof(GuideSettings.GuideMode), nameof(GuideSettings.PilotName), nameof(GuideSettings.Sassy),
+            nameof(GuideSettings.ClaudeModel),
             nameof(GuideSettings.OpenAiModel), nameof(GuideSettings.GeminiModel), nameof(GuideSettings.MaxModelPrice),
             nameof(GuideSettings.SpeaksUp), nameof(GuideSettings.SpeaksUpSeconds), nameof(GuideSettings.StoryDistance),
             nameof(GuideSettings.Stories), nameof(GuideSettings.StoryAfterSeconds), nameof(GuideSettings.FollowUpPhrases),

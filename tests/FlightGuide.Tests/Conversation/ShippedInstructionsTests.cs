@@ -60,19 +60,41 @@ public class ShippedInstructionsTests
     public void The_instructions_and_tool_texts_never_say_notes()
     {
         var toolTexts = typeof(ToolTexts).GetFields().Select(field => (string)field.GetRawConstantValue()!);
-        foreach (var text in toolTexts.Append(Template).Append(new InstructionsInTheExe().ForSelectedPlace()))
+        var sassy = new[] { SassyPrompts.AfterQuestion(""), SassyPrompts.Sight, SassyPrompts.LastNamesReminder, SassyPrompts.OnlyFromTheTexts,
+            SassyPrompts.TwoSights("A", "B"), SassyPrompts.Region("A."), SassyPrompts.Event("A."), SassyPrompts.PlaceWithAPast("(A.)") };
+        foreach (var text in toolTexts.Append(Template).Append(new InstructionsInTheExe().ForSelectedPlace()).Concat(sassy))
         {
             Assert.DoesNotContain("notes", text, StringComparison.OrdinalIgnoreCase);
         }
     }
 
     [Fact]
-    public void No_marker_is_left_in_either_mode()
+    public void The_sassy_guide_has_its_own_character_last_no_examples_and_no_name()
     {
-        foreach (var text in new[] { InstructionText.ForApi(Template), InstructionText.ForClaudeDesktop(Template) })
+        var text = InstructionText.ForApi(Template, "Dana", isSassy: true);
+
+        Assert.StartsWith("Who you are, and this matters most", text.TrimEnd('\n').Split('\n')[^1]);
+        Assert.DoesNotContain("Examples of the tone I want", text);
+        Assert.DoesNotContain("Dana", text);
+        Assert.Contains("Writing local names for the voice", text);
+        Assert.DoesNotContain("sharp-tongued", InstructionText.ForApi(Template, "Dana"));
+        Assert.DoesNotContain("sharp-tongued", InstructionText.ForClaudeDesktop(Template, "Dana"));
+    }
+
+    [Fact]
+    public void No_marker_is_left_in_either_mode_or_tone()
+    {
+        var selected = new InstructionsInTheExe().ForSelectedPlace();
+        foreach (var text in new[]
+        {
+            InstructionText.ForApi(Template), InstructionText.ForApi(Template, isSassy: true), InstructionText.ForClaudeDesktop(Template),
+            InstructionText.ForTone(selected, isSassy: false), InstructionText.ForTone(selected, isSassy: true),
+        })
         {
             Assert.DoesNotContain("[api]", text);
             Assert.DoesNotContain("[desktop]", text);
+            Assert.DoesNotContain("[normal]", text);
+            Assert.DoesNotContain("[sassy]", text);
         }
     }
 }

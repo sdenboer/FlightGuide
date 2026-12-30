@@ -12,7 +12,7 @@ internal sealed class FakeClaude(params IEnumerable<string>[] answers) : HttpMes
 {
     private const string Models = """
         {
-          "claude-haiku-5-5": { "disabled": { "supported": true }, "between_tools": { "supported": true } },
+          "claude-haiku-5-5": { "disabled": { "supported": true }, "between_tools": { "supported": true }, "adaptive": { "supported": true } },
           "claude-sonnet-5-5": { "disabled": { "supported": false }, "between_tools": { "supported": true } },
           "claude-of-long-ago": { "disabled": { "supported": false }, "between_tools": { "supported": false } }
         }

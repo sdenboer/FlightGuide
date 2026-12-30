@@ -144,15 +144,17 @@ internal static class Prompts
         "(I hear every word you write, from the first one. So start right in the story or the answer itself, in your own voice as my guide.)";
 
     /// <param name="aboutThePlaces">What the AI must know about the places before the question; may be empty.</param>
-    public static string ForQuestion(string guideBookJson, string texts, string aboutThePlaces, string said, bool canSearchWeb = false)
+    public static string ForQuestion(
+        string guideBookJson, string texts, string aboutThePlaces, string said, bool canSearchWeb = false, bool isSassy = false)
     {
         var search = canSearchWeb ? $"{SearchBeforeGuessing} " : "";
-        return $"{Background(guideBookJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{StayOnTopicReminder} {search}{NamesReminder} {StartRightAway}";
+        var reminders = isSassy ? SassyPrompts.AfterQuestion(search) : $"{StayOnTopicReminder} {search}{NamesReminder} {StartRightAway}";
+        return $"{Background(guideBookJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{reminders}";
     }
 
-    public static string ForSpeakingUp(string guideBookJson, string texts, Story story) =>
+    public static string ForSpeakingUp(string guideBookJson, string texts, Story story, bool isSassy = false) =>
         $"{Background(guideBookJson, texts)}{PointOutMarker}\n{JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options)}\n\n"
-            + $"{ReminderFor(story)}{NamesReminder}";
+            + (isSassy ? $"{SassyReminderFor(story)}{SassyPrompts.LastNamesReminder}" : $"{ReminderFor(story)}{NamesReminder}");
 
     private static ListedPlace WithoutWhereItIs(ListedPlace place) => place with { DistNm = null, Clock = null, Side = null };
 
@@ -165,12 +167,22 @@ internal static class Prompts
         _ => SightReminder,
     };
 
+    private static string SassyReminderFor(Story story) => (story.Chapter?.Topic, story.Opening) switch
+    {
+        (PastArticle.Event or PastArticle.Battle, { } opening) => SassyPrompts.Event(opening),
+        (PastArticle.PlaceWithAPast, { } opening) => SassyPrompts.PlaceWithAPast(PlaceWithAPastReminder(opening)),
+        ({ }, { } opening) => SassyPrompts.Region(opening),
+        _ when story.Places is [var first, var second] => SassyPrompts.TwoSights(first.Name, second.Name),
+        _ => SassyPrompts.Sight,
+    };
+
     /// <summary>The request comes last: that is what a small model holds on to best.</summary>
-    /// <param name="request">The text of selected_place.txt.</param>
-    public static string ForSelectedPlace(string guideBookJson, string text, ListedPlace place, string request)
+    /// <param name="request">The text of selected_place.txt, or its sassy one.</param>
+    public static string ForSelectedPlace(string guideBookJson, string text, ListedPlace place, string request, bool isSassy = false)
     {
         var sentences = text.Length < ShortTextCharacters ? FewSentences : MoreSentences;
-        return $"{Background(guideBookJson, text)}{SelectedMarker}\n{JsonSerializer.Serialize(place, PageJson.Options)}\n\n{NamesReminder}\n\n"
+        var names = isSassy ? SassyPrompts.LastNamesReminder : NamesReminder;
+        return $"{Background(guideBookJson, text)}{SelectedMarker}\n{JsonSerializer.Serialize(place, PageJson.Options)}\n\n{names}\n\n"
             + $"[Pilot]\n{request.Replace(Sentences, sentences, StringComparison.Ordinal)}";
     }
 

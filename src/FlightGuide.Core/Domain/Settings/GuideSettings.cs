@@ -128,6 +128,17 @@ public sealed partial record GuideSettings
     /// <summary>The pilot's first name, so the guide can use it. Empty: the guide does not use a name.</summary>
     public string PilotName { get; init; } = "";
 
+    /// <summary>With Claude: a guide with a sharp tongue, who thinks a few seconds longer before answering.</summary>
+    public bool Sassy { get; init; }
+
+    /// <summary>
+    /// With which guide the choice for a sassy one shows and counts: only Claude. Gemini makes up facts for the sake of a remark, and
+    /// OpenAI is not tried.
+    /// </summary>
+    public bool CanBeSassy() => Ai() == GuideAi.Claude;
+
+    public bool IsSassy() => Sassy && CanBeSassy();
+
     /// <summary>When one of these is all you say, the guide goes on about what it just told. Empty: every question is a new one.</summary>
     public IReadOnlyList<string> FollowUpPhrases { get; init; } = ["tell me more"];
 

@@ -135,6 +135,19 @@ public class SettingsPageTests
     }
 
     [Fact]
+    public void The_guide_is_not_sassy_until_you_check_it_and_it_stays_that_way()
+    {
+        Assert.False(store.Current.Sassy);
+
+        page.Save(now => now with { GuideMode = "api", Sassy = true });
+
+        Assert.True(store.Current.Sassy);
+        Assert.True(store.Current.IsSassy());
+        Assert.False((store.Current with { UseAi = false }).IsSassy());
+        Assert.False((store.Current with { GuideMode = "desktop" }).IsSassy());
+    }
+
+    [Fact]
     public void Stories_are_off_until_you_switch_them_on()
     {
         Assert.False(store.Current.Stories);

@@ -14,16 +14,19 @@ internal sealed class ClaudeChat(HttpClient client) : IChatModel
     /// <summary>The ways to have no thinking up front, the best one first.</summary>
     private static readonly string[] WithoutThinking = ["disabled", "between_tools"];
 
-    private readonly Dictionary<string, string?> thinkingOf = [];
+    private const string ThinkingFirst = "adaptive";
+    private const string ThinkingEffort = "medium";
+
+    /// <summary>Thinking counts toward max_tokens: this much comes on top of the longest answer.</summary>
+    private const int ThinkingTokens = 6000;
+
+    private readonly Dictionary<string, JsonNode?> thinkingTypesOf = [];
 
     public ChatReply Ask(string apiKey, ChatRequest request, Action<string> onText)
     {
         var headers = new Dictionary<string, string> { ["x-api-key"] = apiKey, ["anthropic-version"] = ApiVersion };
         var question = QuestionOf(request);
-        if (ThinkingOf(request.Model, headers) is { } thinking)
-        {
-            question["thinking"] = new JsonObject { ["type"] = thinking };
-        }
+        SetThinking(question, request, ThinkingTypesOf(request.Model, headers));
 
         var reply = ClaudeStream.Read(EventStream.Ask(client, Api, MessagesUrl, headers, question), onText);
         return new ChatReply(reply.ToolCalls(), reply.StopReason ?? "", reply.TokensOut, reply);
@@ -55,20 +58,36 @@ internal sealed class ClaudeChat(HttpClient client) : IChatModel
 
     /// <summary>
     /// Newer models think before answering unless told not to. For a guide talking out loud that only adds a pause, and the thinking
-    /// counts toward max_tokens (it cut answers off after a few words). Which way a model accepts differs, so Claude is asked, once per model.
+    /// counts toward max_tokens (it cut answers off after a few words). Only a guide that may think first does, when its model can.
     /// </summary>
-    private string? ThinkingOf(string model, Dictionary<string, string> headers)
+    private static void SetThinking(JsonObject question, ChatRequest request, JsonNode? types)
     {
-        if (!thinkingOf.TryGetValue(model, out var thinking))
+        if (request.MayThinkFirst && IsSupported(types, ThinkingFirst))
+        {
+            question["thinking"] = new JsonObject { ["type"] = ThinkingFirst };
+            question["output_config"] = new JsonObject { ["effort"] = ThinkingEffort };
+            question["max_tokens"] = request.MostAnswerTokens + ThinkingTokens;
+        }
+        else if (WithoutThinking.FirstOrDefault(type => IsSupported(types, type)) is { } thinking)
+        {
+            question["thinking"] = new JsonObject { ["type"] = thinking };
+        }
+    }
+
+    private static bool IsSupported(JsonNode? types, string type) => (bool?)types?[type]?["supported"] == true;
+
+    /// <summary>Which ways of thinking a model accepts differs, so Claude is asked, once per model.</summary>
+    private JsonNode? ThinkingTypesOf(string model, Dictionary<string, string> headers)
+    {
+        if (!thinkingTypesOf.TryGetValue(model, out var types))
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, ModelsUrl + Uri.EscapeDataString(model));
             using var response = EventStream.Send(client, Api, request, headers);
-            var types = JsonNode.Parse(response.Content.ReadAsStream())!["capabilities"]?["thinking"]?["types"];
-            thinking = WithoutThinking.FirstOrDefault(type => (bool?)types?[type]?["supported"] == true);
-            thinkingOf[model] = thinking;
+            types = JsonNode.Parse(response.Content.ReadAsStream())!["capabilities"]?["thinking"]?["types"];
+            thinkingTypesOf[model] = types;
         }
 
-        return thinking;
+        return types;
     }
 
     private static JsonNode ToolOf(ChatTool tool) =>

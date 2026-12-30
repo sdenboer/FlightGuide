@@ -13,4 +13,14 @@ public class InstructionTextTests
         Assert.Equal("I'm the pilot.\n", InstructionText.ForApi(template));
         Assert.Equal("I'm the pilot.\n", InstructionText.ForClaudeDesktop(template, ""));
     }
+
+    [Fact]
+    public void Lines_of_one_tone_are_only_there_in_that_tone_and_claude_desktop_is_never_sassy()
+    {
+        var template = "Both.\n[normal] Kind.\n[sassy] Sharp.\n[api] [normal] Kind, API.\n[api] [sassy] Sharp, API.\n[desktop] Desktop.\n";
+
+        Assert.Equal("Both.\nKind.\nKind, API.\n", InstructionText.ForApi(template));
+        Assert.Equal("Both.\nSharp.\nSharp, API.\n", InstructionText.ForApi(template, isSassy: true));
+        Assert.Equal("Both.\nKind.\nDesktop.\n", InstructionText.ForClaudeDesktop(template));
+    }
 }

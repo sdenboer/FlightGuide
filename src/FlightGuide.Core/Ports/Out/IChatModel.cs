@@ -15,8 +15,9 @@ public interface IChatModel
 
 /// <param name="MostAnswerTokens">The answer itself is never longer than this.</param>
 /// <param name="MayUseTools">False: answer with what you have.</param>
+/// <param name="MayThinkFirst">True: the AI may take a few seconds to think before it answers. Its thinking is never said.</param>
 public sealed record ChatRequest(
-    string Model, int MostAnswerTokens, string Instructions, IReadOnlyList<ChatMessage> Messages, IReadOnlyList<ChatTool> Tools, bool MayUseTools);
+    string Model, int MostAnswerTokens, string Instructions, IReadOnlyList<ChatMessage> Messages, IReadOnlyList<ChatTool> Tools, bool MayUseTools, bool MayThinkFirst = false);
 
 public abstract record ChatMessage;
 
