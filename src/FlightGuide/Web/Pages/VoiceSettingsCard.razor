@@ -7,7 +7,7 @@
 <SettingsCard Title="@(Now.UseAi ? "Voice and microphone" : "Voice")">
     @if (Now.TalksItself())
     {
-        <ChoiceField Label="Voice" Choices="VoiceChoices()" Value="@(Now.IsSassy() ? KarenChoice : Now.Voice)" ValueChanged="PickVoice" />
+        <ChoiceField Label="Voice" Choices="VoiceChoices()" Value="@Now.Voice" ValueChanged="PickVoice" @key="Now.IsSassy()" />
         <NumberField Label="Speed" Min="SettingsEditor.LeastVoiceSpeed" Max="SettingsEditor.MostVoiceSpeed" Step="0.05"
                          Value="Now.VoiceSpeed" ValueChanged="speed => Save(now => now with { VoiceSpeed = speed })" />
         <FluentRadioGroup TValue="HeadsetSound" Label="Headset sound" Value="Now.HeadsetSound" ValueChanged="sound => Save(now => now with { HeadsetSound = sound })">
@@ -77,22 +77,18 @@
         : microphones.FirstOrDefault(name => name.Contains(Now.MicName, StringComparison.OrdinalIgnoreCase)) ?? Now.MicName;
 
     /// <summary>
-    /// Karen is not a voice. While she is on she is the chosen item, under the name of the voice that speaks, and any voice you pick
-    /// turns her off.
+    /// Karen is not a voice: picking her turns the sassy guide on or off. The list is then built again, so that it shows the voice and
+    /// not her.
     /// </summary>
     private IEnumerable<Choice> VoiceChoices()
     {
-        if (!Now.CanBeSassy())
-        {
-            return SpeechChoices.Voices;
-        }
-
-        var karen = Now.IsSassy() ? $"{SpeechChoices.Voices.GetValueOrDefault(Now.Voice, Now.Voice)} 💅" : "Karen (American, neutral)";
-        return [.. SpeechChoices.Voices, new Choice(KarenChoice, karen)];
+        var voices = SpeechChoices.Voices.Select(voice => new Choice(voice.Key,
+            Now.IsSassy() && voice.Key == Now.Voice ? $"{voice.Value} 💅" : voice.Value));
+        return Now.CanBeSassy() ? [.. voices, new Choice(KarenChoice, "Karen (American, neutral)")] : voices;
     }
 
     private Task PickVoice(string choice) => choice == KarenChoice
-        ? Save(now => now with { Sassy = true })
+        ? Save(now => now with { Sassy = !now.Sassy })
         : Save(now => now with { Voice = choice, Sassy = false });
 
     private IEnumerable<Choice> MicrophoneChoices()
