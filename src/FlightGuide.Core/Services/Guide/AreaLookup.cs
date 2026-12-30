@@ -26,6 +26,9 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
     private const double PeakConeExtraDegrees = 20;
     private const int MostDistantPeaks = 40;
 
+    /// <summary>How far around a place the guide tells about its map names are looked up for the voice.</summary>
+    private const double NamesAroundPlaceNm = 5;
+
     /// <summary>What is below you is a road, a railway or water, or an area: that one may be further away.</summary>
     private const string AreaBelow = "area";
 
@@ -116,9 +119,6 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
 
         return closest.ToDictionary(entry => entry.Key, entry => entry.Value.Place);
     }
-
-    /// <summary>How far around a place the guide tells about its map names are looked up for the voice.</summary>
-    private const double NamesAroundPlaceNm = 5;
 
     public IReadOnlyList<string> FindMapNames(LatLon spot) =>
         [.. places.MapPlacesIn(EarthMath.BoxAround([spot], NamesAroundPlaceNm), null).Select(place => place.Name).Distinct()];

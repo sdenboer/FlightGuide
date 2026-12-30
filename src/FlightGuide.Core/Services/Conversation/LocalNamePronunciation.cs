@@ -47,7 +47,7 @@ public sealed partial class LocalNamePronunciation
     }
 
     /// <summary>A name the guide marked itself is said in English after all when the voice knows every word of it.</summary>
-    public static string WithoutEnglishMarkup(string sentence, IPronouncer pronouncer) => MarkedName().Replace(sentence, match =>
+    public static string WithoutEnglishMarkup(string sentence, IPronouncer pronouncer) => NameMarkup.Marked().Replace(sentence, match =>
     {
         var name = match.Groups["name"].Value;
         return Words().Matches(name).All(word => pronouncer.IsEnglishWord(word.Value)) ? name : match.Value;
@@ -67,9 +67,6 @@ public sealed partial class LocalNamePronunciation
 
     [GeneratedRegex(@"(\[[^\[\]]+\]\(/[^/()]*/\))")]
     private static partial Regex Markup();
-
-    [GeneratedRegex(@"\[(?<name>[^\[\]]+)\]\(/[^/()]*/\)")]
-    private static partial Regex MarkedName();
 
     /// <summary>A word of a name; hyphens and apostrophes stay inside it.</summary>
     [GeneratedRegex(@"[\p{L}\p{M}]+(?:['\u2019\-][\p{L}\p{M}]+)*")]

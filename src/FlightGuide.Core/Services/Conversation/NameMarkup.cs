@@ -30,7 +30,7 @@ public static partial class NameMarkup
     private static string Ipa(string marked) => marked[(marked.IndexOf("](", StringComparison.Ordinal) + 2)..^1];
 
     [GeneratedRegex(@"\[(?<name>[^\[\]]+)\]\(/[^/()]*/\)")]
-    private static partial Regex Marked();
+    internal static partial Regex Marked();
 
     /// <summary>A year or another number with its own pronunciation.</summary>
     [GeneratedRegex(@"\[(?<number>[0-9][0-9.,]*)\]\(/[^/()]*/\)")]
