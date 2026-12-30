@@ -120,7 +120,7 @@ public sealed partial class ChatTurn(
 
         var notes = speakingUp ? guide.CurrentNotes().WithoutPlaces() : guide.CurrentNotes();         // else it tells about a place nearby
         var notesJson = JsonOf(notes);
-        var speech = StartAnswer(mayStaySilent: speakingUp, story is null ? null : () => OpeningOf(story));
+        var speech = StartAnswer(mayStaySilent: speakingUp, story is null ? null : () => OpeningOf(story), story?.Places);
         var prompt = story is null ? QuestionPrompt(notes, notesJson, said) : Prompts.ForSpeakingUp(notesJson, storyTexts, story);
         justSelected = null;
         Ask([.. history.Select(Message), new PilotMessage(prompt)], notes, speech, speakingUp ? [] : toolbox.Definitions(), MaxToolRounds, mayStaySilent: speakingUp);
@@ -173,7 +173,7 @@ public sealed partial class ChatTurn(
             return ReadAbout(place);
         }
 
-        var speech = StartAnswer(mayStaySilent: false);
+        var speech = StartAnswer(mayStaySilent: false, toldAbout: [place]);
         var text = facts?.ForSelected(place) ?? "";
         if (text.Length == 0)
         {
@@ -219,11 +219,14 @@ public sealed partial class ChatTurn(
         return json;
     }
 
-    private SpokenAnswer StartAnswer(bool mayStaySilent, Func<string?>? opening = null)
+    private SpokenAnswer StartAnswer(bool mayStaySilent, Func<string?>? opening = null, IReadOnlyList<ListedPlace>? toldAbout = null)
     {
         FirstTextAt = null;
         IsFromWikipedia = false;
-        var localNames = pronouncer is null ? null : new LocalNamePronunciation(guide.LocalNames());
+        // Looked up at the first sentence: by then the places of the Wikipedia texts for this answer are known.
+        var localNames = pronouncer is null
+            ? null
+            : new Lazy<LocalNamePronunciation>(() => new LocalNamePronunciation(guide.LocalNames([.. toldAbout ?? [], .. facts?.Sent ?? []])));
         return new SpokenAnswer(voice, localNames, pronouncer, mayStaySilent, opening, () => WasInterrupted);
     }
 

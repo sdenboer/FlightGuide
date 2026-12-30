@@ -269,7 +269,7 @@ public sealed class TourGuide : ITourGuide
     {
         lock (gate)
         {
-            return Plane is { } plane ? SelectedPlace.See(plane, marker, around, settingsStore.Current, Fame()) : null;
+            return Plane is { } plane ? SelectedPlace.See(plane, marker, around, settingsStore.Current, Fame()) with { Marker = marker } : null;
         }
     }
 
@@ -310,28 +310,57 @@ public sealed class TourGuide : ITourGuide
     }
 
     /// <summary>
-    /// Every name found nearby with the language of the country or province below (languages.json). English-Wikipedia titles stay English, and an
-    /// article in another language than that one gets none: the voice reads that name as it is.
+    /// Every name the guide may say, with the language of the country or province below (languages.json): the places around and below,
+    /// the well-known ones, the towns, the province, and the places it is telling about with the map names near them. An article in a
+    /// third language gets none: the voice reads that name as it is.
     /// </summary>
-    public IReadOnlyList<LocalName> LocalNames()
+    public IReadOnlyList<LocalName> LocalNames(IReadOnlyList<ListedPlace>? toldAbout = null)
     {
         List<Place> found;
-        List<string> below;
+        List<string> names;
         string? language;
         lock (gate)
         {
-            found = [.. around.Places];
-            below = [.. around.Below.Values.Select(place => place.Name)];  // the road, river or area right below: the guide names them too
+            found = [.. around.Places, .. around.Famous, .. around.Towns];
+            names = [.. around.Below.Values.Select(place => place.Name)];     // the road, river or area right below
+            names.AddRange(new[] { around.Where?.Region }.OfType<string>());
             language = localLanguages.Of(around.Where);
         }
 
+        if (language is null)
+        {
+            return [];
+        }
+
+        foreach (var told in toldAbout ?? [])
+        {
+            names.Add(told.Name);
+            if (told.Marker is { } marker)
+            {
+                names.AddRange(MapNamesNear(new LatLon(marker.Lat, marker.Lon)));
+            }
+        }
+
         string? LanguageOf(Place place) =>
-            place.Source != PlaceSource.Wikipedia || place.Language == language ? language
-            : place.Language == LocalName.English ? LocalName.English : null;
+            place.Source != PlaceSource.Wikipedia || place.Language == language || place.Language == LocalName.English ? language : null;
         return [.. found
             .Select(place => new LocalName(place.Name, LanguageOf(place)))
-            .Concat(below.Select(name => new LocalName(name, language)))
+            .Concat(names.Select(name => new LocalName(name, language)))
             .Distinct()];
+    }
+
+    /// <summary>The names are only for the pronunciation, so an answer does not fail without them.</summary>
+    private IReadOnlyList<string> MapNamesNear(LatLon spot)
+    {
+        try
+        {
+            return search.FindMapNames(spot);
+        }
+        catch (Exception problem)
+        {
+            log?.Failure("Looking up names for the voice", problem);
+            return [];
+        }
     }
 
     // ----- speaking up

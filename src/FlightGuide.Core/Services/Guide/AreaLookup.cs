@@ -117,6 +117,12 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
         return closest.ToDictionary(entry => entry.Key, entry => entry.Value.Place);
     }
 
+    /// <summary>How far around a place the guide tells about its map names are looked up for the voice.</summary>
+    private const double NamesAroundPlaceNm = 5;
+
+    public IReadOnlyList<string> FindMapNames(LatLon spot) =>
+        [.. places.MapPlacesIn(EarthMath.BoxAround([spot], NamesAroundPlaceNm), null).Select(place => place.Name).Distinct()];
+
     public Locality FindWhere(FlightReading plane) => regions.WhereIs(plane.Latitude, plane.Longitude);
 
     /// <summary>Over the sea no landscapes: their outlines are rough, and go past the coast.</summary>

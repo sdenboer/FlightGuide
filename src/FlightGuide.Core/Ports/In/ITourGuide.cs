@@ -24,8 +24,9 @@ public interface ITourGuide
 
     FlightNotes CurrentNotes();
 
-    /// <summary>The names of the places found nearby, with their language, so the voice can say them the local way.</summary>
-    IReadOnlyList<LocalName> LocalNames();
+    /// <summary>The names the guide may say, with their language, so the voice can say them the local way.</summary>
+    /// <param name="toldAbout">The places of the story or answer: map names near them count too.</param>
+    IReadOnlyList<LocalName> LocalNames(IReadOnlyList<ListedPlace>? toldAbout = null);
 
     /// <summary>The places of the latest notes with their spots, for the page's map. Empty before the first notes.</summary>
     FlightMap CurrentMap();

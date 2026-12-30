@@ -95,7 +95,7 @@ internal sealed class FakeTourGuide : ITourGuide
     {
     }
 
-    public IReadOnlyList<LocalName> LocalNames() => [];
+    public IReadOnlyList<LocalName> LocalNames(IReadOnlyList<ListedPlace>? toldAbout = null) => [];
 
     /// <summary>Null without a flight.</summary>
     public ListedPlace? PlaceNow(MapMarker marker) => !Current.IsOk() ? null : new ListedPlace { Name = marker.Name, Wikipedia = true, DistNm = 2, Clock = 9, Side = "left" };

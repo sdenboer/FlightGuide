@@ -4,13 +4,14 @@ using System.Text.RegularExpressions;
 using System.Text;
 using FlightGuide.Core.Ports.Out;
 using FlightGuide.Core.Services.Logging;
+using MisakiSharp;
 
 namespace FlightGuide.Speech;
 
 /// <summary>
 /// The IPA of a local name from espeak-ng (https://github.com/espeak-ng/espeak-ng, GPL-3), in the name's own language.
 /// espeak-ng.dll and espeak-ng-data are in the folder espeak-ng beside the exe (lib\espeak-ng in the repository). Without them the guide still talks; names the guide wrote without
-/// IPA are then said the English way.
+/// IPA are then said the English way. Which words the voice knows in English is asked of its own dictionary (MisakiSharp).
 /// </summary>
 internal sealed partial class EspeakPronouncer(string folder, ActivityLog log) : IPronouncer
 {
@@ -18,13 +19,23 @@ internal sealed partial class EspeakPronouncer(string folder, ActivityLog log) :
     private const int CharsUtf8 = 1;
     private const int PhonemesIpa = 0x02;
     private const string Library = "espeak-ng";
+    private const string UnknownWord = "\u2753";                        // what the dictionary writes when it would have to guess
 
     private readonly Lock gate = new();
     private readonly ConcurrentDictionary<(string, string), string?> known = new();
+    private readonly Lazy<EnglishG2P> english = new(() => new EnglishG2P(espeakFallback: _ => UnknownWord));
     private bool? started;
     private string voice = "";
 
     public string? Ipa(string text, string language) => known.GetOrAdd((text, language), key => Phonemes(key.Item1, key.Item2));
+
+    public bool IsEnglishWord(string word)
+    {
+        lock (gate)
+        {
+            return !english.Value.Phonemize(word).Item1.Contains(UnknownWord, StringComparison.Ordinal);
+        }
+    }
 
     private string? Phonemes(string text, string language)
     {

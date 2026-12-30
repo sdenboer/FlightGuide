@@ -46,6 +46,28 @@ public class LocalNameLanguageTests
     }
 
     [Fact]
+    public void An_english_article_in_the_netherlands_is_dutch()
+    {
+        var article = WikipediaPlace("f", "Flevoland", "Wikipedia landmark", Point(2, 90), score: 60000) with { Language = "en" };
+
+        Assert.Equal("nl", LanguageOf("Netherlands", "Flevoland", article));
+    }
+
+    [Fact]
+    public void A_village_near_the_place_told_about_counts_though_it_is_far_from_the_plane()
+    {
+        test.Regions.Answer = new Locality("Netherlands", null, null);
+        test.Places.Add(MapPlace("v", "Camperduin", "place hamlet", Point(31, 270)));
+        test.Fly(Sample(Start, track: 0.0));
+        test.Guide.RunLookup(LookupKind.Borders);
+        var spot = Point(30, 270);
+        var wreck = new ListedPlace { Name = "Wreck", Marker = new MapMarker("Wreck", "event", MarkerLists.Explore, null, true, spot.Latitude, spot.Longitude) };
+
+        Assert.DoesNotContain(test.Guide.LocalNames(), local => local.Name == "Camperduin");
+        Assert.Contains(new LocalName("Camperduin", "nl"), test.Guide.LocalNames([wreck]));
+    }
+
+    [Fact]
     public void A_german_article_in_italy_gets_no_language()
     {
         Assert.Null(LanguageOf("Italy", "Radium Lake", GermanArticle()));

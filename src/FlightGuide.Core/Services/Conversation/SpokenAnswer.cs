@@ -7,7 +7,7 @@ namespace FlightGuide.Core.Services.Conversation;
 /// <param name="opening">What FlightGuide says itself first, together with the first sentence: without an answer it is not said either.</param>
 /// <param name="isInterrupted">Whether the pilot cut this answer off: then nothing more is said.</param>
 internal sealed class SpokenAnswer(
-    ITextToSpeech voice, LocalNamePronunciation? localNames, IPronouncer? pronouncer, bool mayStaySilent, Func<string?>? opening, Func<bool> isInterrupted)
+    ITextToSpeech voice, Lazy<LocalNamePronunciation>? localNames, IPronouncer? pronouncer, bool mayStaySilent, Func<string?>? opening, Func<bool> isInterrupted)
 {
     private const string SkipAnswer = "SKIP";
 
@@ -93,10 +93,15 @@ internal sealed class SpokenAnswer(
 
     private void SayAloud(string sentence)
     {
+        if (pronouncer is not null)
+        {
+            sentence = LocalNamePronunciation.WithoutEnglishMarkup(sentence, pronouncer);
+        }
+
         namesWithIpa.AddRange(NameMarkup.Pairs(sentence).Select(pair => $"{pair} (guide)"));
         if (localNames is not null && pronouncer is not null)
         {
-            (sentence, var added) = localNames.AddMissing(sentence, pronouncer);
+            (sentence, var added) = localNames.Value.AddMissing(sentence, pronouncer);
             namesWithIpa.AddRange(added);
         }
 
