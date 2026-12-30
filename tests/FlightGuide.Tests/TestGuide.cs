@@ -15,6 +15,8 @@ internal sealed class TestGuide
     /// <summary>The numbers of the fame score, as they are in the app.</summary>
     public static readonly FameRules Rules = FameFile.Load();
 
+    public static readonly LocalLanguages Languages = LanguagesFile.Load();
+
     public FakeClock Clock { get; } = new();
 
     public FakeSettings Settings { get; } = new();
@@ -32,7 +34,7 @@ internal sealed class TestGuide
     public TestGuide() => StartTheApp();
 
     /// <summary>Again: the guide only knows what is saved.</summary>
-    public void StartTheApp() => Guide = new TourGuide(Clock, Settings, Settings, Places, Regions, Rules, Heard);
+    public void StartTheApp() => Guide = new TourGuide(Clock, Settings, Settings, Places, Regions, Rules, Languages, Heard);
 
     /// <summary>A spot this far from the start, on this bearing.</summary>
     public static LatLon Point(double distanceNm, double bearingDegrees) => EarthMath.Project(Start, bearingDegrees, distanceNm);

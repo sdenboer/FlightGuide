@@ -17,6 +17,9 @@ internal sealed class NotesWriter(
 {
     private const int PositionDecimals = 4;
 
+    /// <summary>The kind of what is below you that you can float on.</summary>
+    private const string WaterBelow = "water";
+
     /// <summary>
     /// The course is where you have been flying these last minutes. Right after a turn of more than this, it still points the old
     /// way for a few minutes; then "ahead on your course" would be behind you or off your wing (Amsterdam's suburbs when you have
@@ -48,7 +51,8 @@ internal sealed class NotesWriter(
             AheadCourse = lists.AheadCourse,
             Around = lists.Around,
             Passed = lists.Passed,
-            Recommendations = NullWhenEmpty(recommended.InNotes),
+            // What is right below you is in "below": the guide gets no second side and distance for it. The page keeps it.
+            Recommendations = NullWhenEmpty([.. recommended.InNotes.Where(place => !around.IsBelow(place.Name, place.Wikidata))]),
             NearbyTowns = NullWhenEmpty(NearbyTowns.Pick(plane, around.Towns, hidden, settings.NearbyTownsNm)),
             Cities = NullWhenEmpty(BigCities.Pick(plane, around.Famous, fame, hidden, settings.BigCitiesNm)),
         };
@@ -72,6 +76,7 @@ internal sealed class NotesWriter(
             AglFt = NoteNumbers.ToTens(plane.HeightAboveGroundFeet),
             SpeedKt = (int)Math.Round(plane.SpeedKnots),
             OnGround = plane.OnGround ? true : null,
+            OnWater = IsOnWater() ? true : null,
             Heading = (int)Math.Round(plane.HeadingDegrees),
             Track = (int)Math.Round(plane.TrackDegrees),
             CourseName = course.Name,
@@ -83,9 +88,41 @@ internal sealed class NotesWriter(
             CrossedInto = around.CrossedInto(nowSeconds, settings),
             NearestTown = NearestTownAndAirport.Of(plane, around.Towns.Concat(around.Places), settings.TownTypes),
             Airport = airport is not null && airport.DistNm <= settings.AirportNm ? airport : null,
-            Below = around.Below.Count > 0 ? around.Below : null,
+            Below = around.Below.Count > 0 ? around.Below.ToDictionary(entry => entry.Key, entry => entry.Value.Name) : null,
+            PlacesBelow = NullWhenEmpty(PlacesBelow()),
             More = "Not listed here? Use the look or find tool.",
         };
+    }
+
+    /// <summary>Really inside the outline, not only near it: a runway beside a river does not count.</summary>
+    private bool IsOnWater() =>
+        plane.OnGround && around.Below.TryGetValue(WaterBelow, out var water) && EarthMath.Inside(plane.Position, water.Points);
+
+    /// <summary>The places below you with an article, so the guide gets its text.</summary>
+    private List<ListedPlace> PlacesBelow()
+    {
+        var found = around.Places.Concat(around.Famous).Where(place => place.Source == PlaceSource.Wikipedia).ToList();
+        var below = new List<ListedPlace>();
+        foreach (var place in around.Below.Values)
+        {
+            var article = found.FirstOrDefault(candidate => place.Wikidata is not null && candidate.Wikidata == place.Wikidata);
+            if (article is null && !place.HasWikipediaArticle)
+            {
+                continue;
+            }
+
+            below.Add(fame.Describe(article, new ListedPlace
+            {
+                Name = place.Name,
+                Type = place.Type,
+                Wikipedia = true,
+                Wikidata = place.Wikidata,
+                DistNm = 0,
+                Side = Sides.RightBelow,
+            }));
+        }
+
+        return below;
     }
 
     private FlightMap DrawMap(PlaceListsResult lists, RecommendationsResult recommended, YourPicksResult picks)

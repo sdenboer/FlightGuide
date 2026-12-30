@@ -96,7 +96,7 @@ public abstract class GoldenFlightTests(string goldenFile, string fixtureFolder 
         var clock = new FakeClock();
         // Speaking up looks farther around for its stories; these flights are about the notes.
         var settings = new FakeSettings { Current = new GuideSettings { SpeaksUp = false, HiddenPlaces = [.. TestFiles.HiddenPlaces(folder).Select(name => new HiddenPlace(name))] } };
-        var guide = new TourGuide(clock, settings, filters, store, regions, FameFile.Load(), new FakeHeardStories());
+        var guide = new TourGuide(clock, settings, filters, store, regions, FameFile.Load(), LanguagesFile.Load(), new FakeHeardStories());
         return (guide, clock, new ToolRunner(new LookAndFind(store, settings)));
     }
 

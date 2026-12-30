@@ -18,16 +18,13 @@ public sealed record DistantPeak(string Name, LatLon Location, double ElevationF
 /// </summary>
 public sealed record MapFindings(
     IReadOnlyList<Place> Places, IReadOnlyList<Place> StoryOutlines, IReadOnlyList<DistantPeak> Peaks, IReadOnlyList<Place> Towns,
-    IReadOnlyList<Place> Airports, IReadOnlyDictionary<string, string> Below);
+    IReadOnlyList<Place> Airports, IReadOnlyDictionary<string, Place> Below);
 
 /// <summary>The questions the background lookups ask the databases, around a plane.</summary>
 internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISelectedFilters filterChoices)
 {
     private const double PeakConeExtraDegrees = 20;
     private const int MostDistantPeaks = 40;
-
-    /// <summary>How far around the plane the Wikipedia articles are counted to tell the area's language.</summary>
-    private const double AreaLanguageNm = 5;
 
     /// <summary>What is below you is a road, a railway or water, or an area: that one may be further away.</summary>
     private const string AreaBelow = "area";
@@ -97,9 +94,9 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
         places.MapPlacesAround(EarthMath.BoxAround([plane.Position], settings.AirportNm), AirportsFilter);
 
     /// <summary>What is right under the plane, from the map with every filter: the road, the water and the area.</summary>
-    private Dictionary<string, string> FindBelow(FlightReading plane, GuideSettings settings)
+    private Dictionary<string, Place> FindBelow(FlightReading plane, GuideSettings settings)
     {
-        var closest = new Dictionary<string, (double DistanceNm, string Name)>();
+        var closest = new Dictionary<string, (double DistanceNm, Place Place)>();
         foreach (var place in places.MapPlacesIn(EarthMath.BoxAround([plane.Position], settings.BelowAreaNm), null))
         {
             var kind = KindBelow(place.Type, settings);
@@ -113,26 +110,11 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
             var closestSoFarNm = closest.TryGetValue(kind, out var known) ? known.DistanceNm : reachNm + 1;
             if (distanceNm <= reachNm && distanceNm < closestSoFarNm)
             {
-                closest[kind] = (distanceNm, place.Name);
+                closest[kind] = (distanceNm, place);
             }
         }
 
-        return closest.ToDictionary(entry => entry.Key, entry => entry.Value.Name);
-    }
-
-    /// <summary>The most common language of the Wikipedia articles around here, apart from English; null when there is none.</summary>
-    public string? FindLanguage(LatLon here)
-    {
-        try
-        {
-            return places.WikipediaPlacesIn(EarthMath.BoxAround([here], AreaLanguageNm), ticked: null)
-                .Select(article => article.Language).OfType<string>().Where(language => language != LocalName.English)
-                .GroupBy(language => language).OrderByDescending(group => group.Count()).Select(group => group.Key).FirstOrDefault();
-        }
-        catch (DataNotBuiltException)
-        {
-            return null;                                               // no Wikipedia data yet: the guide's own IPA only
-        }
+        return closest.ToDictionary(entry => entry.Key, entry => entry.Value.Place);
     }
 
     public Locality FindWhere(FlightReading plane) => regions.WhereIs(plane.Latitude, plane.Longitude);

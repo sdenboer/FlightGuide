@@ -39,7 +39,7 @@ public class ChatTurnTests
         var places = new FakePlaceStore();
         places.Add(domTower);
         guide.Current = guide.Current with { Around = [new ListedPlace { Name = "Dom Tower", Wikipedia = true, DistNm = 1, Clock = 12 }] };
-        var facts = new PlaceFacts(guide, places, new FakeArticleTexts(), settings, new ActivityLog(clock, new ListLogWriter()), clock);
+        var facts = new PlaceFacts(guide, places, new FakeArticleTexts(), settings, new ActivityLog(clock, logLines), clock);
         facts.Step();
         return facts;
     }
@@ -104,6 +104,15 @@ public class ChatTurnTests
         chat.Turn("Tell me more");
 
         Assert.DoesNotContain(Prompts.SearchBeforeGuessing, (string)claude.Sent[1]["messages"]!.FromEnd(1)["content"]!);
+    }
+
+    [Fact]
+    public void The_log_has_the_headings_as_sent_and_the_tools_offered()
+    {
+        ConversationWith(new FakeClaude(Streams.Text("A tower.")), facts: FactsAboutTheDomTower()).Turn("What's that?");
+
+        Assert.Contains(logLines.Details, line => line.Contains("tools offered: look, find, whats_next, flight_recap, plan_tour, accept_plan"));
+        Assert.Contains(logLines.Conversation, line => line.Contains("Wikipedia texts for this question: Dom Tower"));
     }
 
     [Fact]
@@ -226,7 +235,7 @@ public class ChatTurnTests
     {
         var claude = new FakeClaude(Streams.Text("This is Utah."));
         var noWikipedia = new FakeArticleTexts { Failure = new ArticlesNotAvailableException("no internet") };
-        var facts = new PlaceFacts(guide, new FakePlaceStore(), noWikipedia, settings, new ActivityLog(clock, new ListLogWriter()), clock);
+        var facts = new PlaceFacts(guide, new FakePlaceStore(), noWikipedia, settings, new ActivityLog(clock, logLines), clock);
 
         Assert.Equal("", ConversationWith(claude, facts: facts).PointOut(StoryAboutUtah));
         Assert.Empty(claude.Sent);

@@ -62,10 +62,14 @@ internal sealed class Surroundings
     public IReadOnlyList<Place> Airports { get; private set; } = [];
 
     /// <summary>What is right under the plane, by kind (road, water, area).</summary>
-    public IReadOnlyDictionary<string, string> Below { get; private set; } = new Dictionary<string, string>();
+    public IReadOnlyDictionary<string, Place> Below { get; private set; } = new Dictionary<string, Place>();
 
     /// <summary>The country and province; null until the first lookup.</summary>
     public Locality? Where { get; private set; }
+
+    /// <summary>Is this place what is right under the plane? An article about it is one spot, which can be miles away.</summary>
+    public bool IsBelow(string name, string? wikidata) =>
+        Below.Values.Any(below => PlaceNames.AreSamePlace(below.Name, below.Wikidata, name, wikidata));
 
     public void Forget()
     {
@@ -79,7 +83,7 @@ internal sealed class Surroundings
         Famous = [];
         Towns = [];
         Airports = [];
-        Below = new Dictionary<string, string>();
+        Below = new Dictionary<string, Place>();
         Where = null;
         crossed = null;
         famousAsked = null;

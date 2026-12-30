@@ -118,7 +118,7 @@ internal static class Program
         var choices = new SelectedFilters(catalog, choiceStore);
         var heardStories = demoRoute is null ? "heard-stories.json" : "heard-stories-demo.json";         // you do not hear the stories of a demo flight
         var guide = new TourGuide(
-            clock, settings, choices, places, new JsonRegionStore(folders.Borders), FameFile.Load(),
+            clock, settings, choices, places, new JsonRegionStore(folders.Borders), FameFile.Load(), LanguagesFile.Load(),
             new JsonHeardStoriesStore(folders.Writable(folders.Data, heardStories), log.Write), log);
         var lookAndFind = new LookAndFind(places, settings);
         var modelCatalog = new ModelsDevCatalog(WebClient, folders.Writable(folders.Data, "ai_models.json"), log.Write);

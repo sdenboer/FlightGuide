@@ -25,6 +25,7 @@ public sealed class TourGuide : ITourGuide
     private readonly ISettingsStore settingsStore;
     private readonly ISelectedFilters filterChoices;
     private readonly FameRules fameRules;
+    private readonly LocalLanguages localLanguages;
     private readonly AreaLookup search;
     private readonly ExploreArea explore;
     private readonly ActivityLog? log;
@@ -48,12 +49,14 @@ public sealed class TourGuide : ITourGuide
 
     public TourGuide(
         IClock clock, ISettingsStore settingsStore, ISelectedFilters filterChoices, IPlaceStore placeStore, IRegionStore regionStore, FameRules fameRules,
+        LocalLanguages localLanguages,
         IHeardStoriesStore heardStoriesStore, ActivityLog? log = null)
     {
         this.clock = clock;
         this.settingsStore = settingsStore;
         this.filterChoices = filterChoices;
         this.fameRules = fameRules;
+        this.localLanguages = localLanguages;
         this.log = log;
         search = new AreaLookup(placeStore, regionStore, filterChoices);
         explore = new ExploreArea(placeStore, filterChoices, fameRules);
@@ -279,6 +282,11 @@ public sealed class TourGuide : ITourGuide
                 return null;
             }
 
+            if (around.IsBelow(place.Name, place.Wikidata))
+            {
+                return new ListedPlace { Name = place.Name, DistNm = 0, Side = Sides.RightBelow };
+            }
+
             var shapes = around.Places.Concat(around.Famous)
                 .Where(found => PlaceNames.AreSamePlace(found.Name, found.Wikidata, place.Name, place.Wikidata))
                 .Select(found => found.Points)
@@ -302,42 +310,28 @@ public sealed class TourGuide : ITourGuide
     }
 
     /// <summary>
-    /// Every name found nearby with the area's language: the most common non-English language of all Wikipedia articles
-    /// around the plane (in the Netherlands nl, in Germany de). English-Wikipedia titles stay English.
+    /// Every name found nearby with the language of the country or province below (languages.json). English-Wikipedia titles stay English, and an
+    /// article in another language than that one gets none: the voice reads that name as it is.
     /// </summary>
     public IReadOnlyList<LocalName> LocalNames()
     {
         List<Place> found;
         List<string> below;
-        LatLon? here;
+        string? language;
         lock (gate)
         {
             found = [.. around.Places];
-            below = [.. around.Below.Values];                          // the road, river or area right below: the guide names them too
-            here = latest?.Position;
+            below = [.. around.Below.Values.Select(place => place.Name)];  // the road, river or area right below: the guide names them too
+            language = localLanguages.Of(around.Where);
         }
 
-        var areaLanguage = here is { } position ? LanguageAround(position) : null;
         string? LanguageOf(Place place) =>
-            place.Source == PlaceSource.Wikipedia && place.Language == LocalName.English ? LocalName.English : areaLanguage ?? place.Language;
+            place.Source != PlaceSource.Wikipedia || place.Language == language ? language
+            : place.Language == LocalName.English ? LocalName.English : null;
         return [.. found
             .Select(place => new LocalName(place.Name, LanguageOf(place)))
-            .Concat(below.Select(name => new LocalName(name, areaLanguage)))
+            .Concat(below.Select(name => new LocalName(name, language)))
             .Distinct()];
-    }
-
-    /// <summary>The names are only for the pronunciation, so an answer does not fail without this.</summary>
-    private string? LanguageAround(LatLon here)
-    {
-        try
-        {
-            return search.FindLanguage(here);
-        }
-        catch (Exception problem)
-        {
-            log?.Failure("Language lookup", problem);
-            return null;
-        }
     }
 
     // ----- speaking up

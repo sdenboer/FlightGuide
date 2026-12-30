@@ -135,6 +135,7 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
     /// </summary>
     public string ForSelected(ListedPlace place)
     {
+        log.Conversation(string.Create(CultureInfo.InvariantCulture, $"selected place: {place.Name}, {place.Side}, {place.DistNm:0.#} nm"));
         FetchSelected(place);
         return TextsOf([place]);
     }
@@ -238,13 +239,14 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
             .Take(most)
             .ToList();
         Sent = [.. chosen.Select(entry => entry.Place)];
+        var headed = chosen.Select(entry => (Heading: heading(entry.Place), entry.Text)).ToList();
         log.Detail($"Wikipedia: {chosen.Count} text(s) for this question");
         if (chosen.Count > 0)
         {
-            log.Conversation($"Wikipedia texts for this question: {string.Join(", ", Sent.Select(place => place.Name))}");
+            log.Conversation($"Wikipedia texts for this question: {string.Join(", ", headed.Select(entry => entry.Heading))}");
         }
 
-        return string.Join("\n\n", chosen.Select(entry => $"{heading(entry.Place)}: {entry.Text}"));
+        return string.Join("\n\n", headed.Select(entry => $"{entry.Heading}: {entry.Text}"));
     }
 
     // ----- in the background

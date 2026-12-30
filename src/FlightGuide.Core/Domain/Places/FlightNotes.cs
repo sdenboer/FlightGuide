@@ -29,6 +29,9 @@ public sealed record FlightNotes
     /// <summary>Only there (true) while on the ground.</summary>
     public bool? OnGround { get; init; }
 
+    /// <summary>Only there (true) while on the ground inside the outline of the water below: a floatplane.</summary>
+    public bool? OnWater { get; init; }
+
     public int? Heading { get; init; }
 
     public int? Track { get; init; }
@@ -81,6 +84,10 @@ public sealed record FlightNotes
     /// <summary>What is right under you: road, railway, water and area, by name. Only what is there.</summary>
     public IReadOnlyDictionary<string, string>? Below { get; init; }
 
+    /// <summary>What is right under you that has a Wikipedia article, for the guide's texts. Not in the JSON: it is in <see cref="Below"/>.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<ListedPlace>? PlacesBelow { get; init; }
+
     public string? LookupProblem { get; init; }
 
     public string? More { get; init; }
@@ -105,6 +112,7 @@ public sealed record FlightNotes
         NearestTown = null,
         Airport = null,
         Below = null,
+        PlacesBelow = null,
         More = null,
     };
 

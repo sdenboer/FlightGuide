@@ -59,6 +59,7 @@
     <EmbeddedResource Include="Data\filter-catalog.json" LogicalName="FlightGuide.Data.filter-catalog.json" />
     <!-- All numbers and lists of the fame score. -->
     <EmbeddedResource Include="Data\fame.json" LogicalName="FlightGuide.Data.fame.json" />
+    <EmbeddedResource Include="Data\languages.json" LogicalName="FlightGuide.Data.languages.json" />
     <!-- PanPhon's table of speech sounds, for the names of places. -->
     <EmbeddedResource Include="Speech\panphon-ipa-all.csv" LogicalName="FlightGuide.Speech.panphon-ipa-all.csv" />
     <!-- The guide's instructions. -->

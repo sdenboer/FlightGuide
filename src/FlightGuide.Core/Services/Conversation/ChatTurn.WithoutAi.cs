@@ -13,7 +13,7 @@ public sealed partial class ChatTurn
     /// <summary>Empty when you have passed the place. Without an English text only the opening: the voice speaks nothing else.</summary>
     private string ReadAbout(Story story)
     {
-        var opening = guide.OpeningNow(story);
+        var opening = OpeningOf(story);
         WasTooLate = opening is null;
         return opening is null ? "" : SayWordForWord(opening, FromWikipedia(story));
     }

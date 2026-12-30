@@ -120,7 +120,7 @@ public sealed partial class ChatTurn(
 
         var notes = speakingUp ? guide.CurrentNotes().WithoutPlaces() : guide.CurrentNotes();         // else it tells about a place nearby
         var notesJson = JsonOf(notes);
-        var speech = StartAnswer(mayStaySilent: speakingUp, story is null ? null : () => guide.OpeningNow(story));
+        var speech = StartAnswer(mayStaySilent: speakingUp, story is null ? null : () => OpeningOf(story));
         var prompt = story is null ? QuestionPrompt(notes, notesJson, said) : Prompts.ForSpeakingUp(notesJson, storyTexts, story);
         justSelected = null;
         Ask([.. history.Select(Message), new PilotMessage(prompt)], notes, speech, speakingUp ? [] : toolbox.Definitions(), MaxToolRounds, mayStaySilent: speakingUp);
@@ -200,6 +200,11 @@ public sealed partial class ChatTurn(
 
     private static string WhereItIs(ListedPlace place)
     {
+        if (place.Side == Sides.RightBelow)
+        {
+            return $"{place.Name} is right below you. I don't have any information about it.";
+        }
+
         var where = place.Side is Sides.Left or Sides.Right ? $"on the {place.Side}" : place.Side;
         return string.Create(CultureInfo.InvariantCulture, $"{place.Name} is {where}, about {place.DistNm:0.#} miles away. I don't have any information about it.");
     }
@@ -220,6 +225,18 @@ public sealed partial class ChatTurn(
         IsFromWikipedia = false;
         var localNames = pronouncer is null ? null : new LocalNamePronunciation(guide.LocalNames());
         return new SpokenAnswer(voice, localNames, pronouncer, mayStaySilent, opening, () => WasInterrupted);
+    }
+
+    /// <summary>What FlightGuide says itself when it speaks up; it is in no answer of the AI, so it goes in the log here.</summary>
+    private string? OpeningOf(Story story)
+    {
+        var opening = guide.OpeningNow(story);
+        if (opening is not null)
+        {
+            log.Conversation($"FlightGuide's opening: {opening}");
+        }
+
+        return opening;
     }
 
     private string QuestionPrompt(FlightNotes notes, string notesJson, string said)
@@ -279,7 +296,8 @@ public sealed partial class ChatTurn(
     {
         var askedAt = clock.Now;
         DateTimeOffset? firstTextAt = null;
-        log.Detail($"round {round}: asking {request.Model}, {request.Instructions.Length} characters of instructions, {request.Messages.Sum(LengthOf)} of messages");
+        log.Detail($"round {round}: asking {request.Model}, {request.Instructions.Length} characters of instructions, {request.Messages.Sum(LengthOf)} of messages, "
+            + $"tools offered: {(request.Tools.Count == 0 ? "none" : string.Join(", ", request.Tools.Select(tool => tool.Name)))}");
         try
         {
             var reply = model.Ask(apiKey, request, bit =>

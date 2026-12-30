@@ -14,7 +14,7 @@ public class FlightWatcherTests
 
     public FlightWatcherTests()
     {
-        guide = new TourGuide(test.Clock, test.Settings, test.Settings, test.Places, test.Regions, TestGuide.Rules, test.Heard);
+        guide = new TourGuide(test.Clock, test.Settings, test.Settings, test.Places, test.Regions, TestGuide.Rules, TestGuide.Languages, test.Heard);
         watcher = new FlightWatcher(source, guide, new ActivityLog(test.Clock, logLines), test.Clock);
     }
 

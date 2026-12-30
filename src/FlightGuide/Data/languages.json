@@ -1,0 +1,31 @@
+{
+  "_comment": "The language of the local names, by country and by province or canton (which wins), as in regions.json, with espeak-ng's code. Only where one language in Latin script clearly dominates the place names: elsewhere the voice reads names as they are.",
+  "countries": {
+    "Aland": "sv", "Albania": "sq", "Andorra": "ca", "Argentina": "es", "Austria": "de", "Azerbaijan": "az", "Bolivia": "es",
+    "Bosnia and Herzegovina": "bs", "Brazil": "pt-br", "Brunei": "ms", "Cape Verde": "pt", "Chile": "es", "Colombia": "es",
+    "Costa Rica": "es", "Croatia": "hr", "Cuba": "es", "Czech Republic": "cs", "Denmark": "da", "Dominican Republic": "es",
+    "Ecuador": "es", "El Salvador": "es", "Estonia": "et", "Finland": "fi", "France": "fr", "Germany": "de", "Greenland": "kl",
+    "Guatemala": "es", "Honduras": "es", "Hungary": "hu", "Iceland": "is", "Indonesia": "id", "Italy": "it", "Kosovo": "sq",
+    "Latvia": "lv", "Liechtenstein": "de", "Lithuania": "lt", "Malaysia": "ms", "Malta": "mt", "Mexico": "es", "Moldova": "ro",
+    "Monaco": "fr", "Montenegro": "hr", "Netherlands": "nl", "Nicaragua": "es", "Northern Cyprus": "tr", "Norway": "nb",
+    "Panama": "es", "Paraguay": "es", "Peru": "es", "Poland": "pl", "Portugal": "pt", "Puerto Rico": "es", "Romania": "ro",
+    "Saint Barthelemy": "fr", "Saint Pierre and Miquelon": "fr", "San Marino": "it", "Sao Tome and Principe": "pt",
+    "Slovakia": "sk", "Slovenia": "sl", "Spain": "es", "Sweden": "sv", "Turkey": "tr", "Turkmenistan": "tk", "Uruguay": "es",
+    "Uzbekistan": "uz", "Vatican": "it", "Venezuela": "es", "Vietnam": "vi"
+  },
+  "regions": {
+    "Belgium": {
+      "Antwerp": "nl", "East Flanders": "nl", "Flemish Brabant": "nl", "Limburg": "nl", "West Flanders": "nl", "Hainaut": "fr",
+      "Liège": "fr", "Luxembourg": "fr", "Namur": "fr", "Walloon Brabant": "fr"
+    },
+    "Canada": {
+      "Quebec": "fr"
+    },
+    "Switzerland": {
+      "Aargau": "de", "Appenzell Ausserrhoden": "de", "Appenzell Innerrhoden": "de", "Basel-Landschaft": "de",
+      "Basel-Stadt": "de", "Glarus": "de", "Lucerne": "de", "Nidwalden": "de", "Obwalden": "de", "Schaffhausen": "de",
+      "Schwyz": "de", "Solothurn": "de", "St. Gallen": "de", "Thurgau": "de", "Uri": "de", "Zug": "de", "Zürich": "de",
+      "Geneva": "fr", "Jura": "fr", "Neuchâtel": "fr", "Vaud": "fr", "Ticino": "it"
+    }
+  }
+}

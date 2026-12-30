@@ -43,7 +43,7 @@ internal static class Prompts
 
     /// <summary>Only with web search, next to a question: a small model otherwise stays vague instead of searching.</summary>
     public const string SearchBeforeGuessing =
-        "(If [Facts] and the notes don't answer my question, use web_search before you answer. Don't guess, stay vague or say you can't tell.)";
+        "(If [Facts] and the notes don't answer my question, use web_search at once. Don't guess, stay vague or offer to look it up.)";
 
     /// <summary>
     /// Next to "tell me more": a small model otherwise goes on to the next place, or makes up the rest when the text runs out. It has to say

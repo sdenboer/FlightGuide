@@ -6,9 +6,8 @@ namespace FlightGuide.Core.Services.Conversation;
 
 /// <summary>
 /// The guide is asked to write local names with their IPA ("[Utrecht](/ˈytrɛxt/)"), but does not always. Every name of a place nearby
-/// that the guide wrote plain gets its IPA from the pronouncer, in the place's own language: a Wikipedia article's language, or for a
-/// map name the area's language, the most common non-English Wikipedia language nearby. English names and names in other
-/// scripts stay as they are, and so does what the guide marked itself.
+/// that the guide wrote plain gets its IPA from the pronouncer, in the language the tour guide gives the name: that of the country or province below.
+/// Names without one, English names and names in other scripts stay as they are, and so does what the guide marked itself.
 /// </summary>
 public sealed partial class LocalNamePronunciation
 {
@@ -19,10 +18,8 @@ public sealed partial class LocalNamePronunciation
     public LocalNamePronunciation(IEnumerable<LocalName> nearby)
     {
         var all = nearby.Where(name => name.Name.Length > 1).ToList();
-        var area = all.Select(name => name.Language).OfType<string>().Where(language => language != LocalName.English)
-            .GroupBy(language => language).OrderByDescending(group => group.Count()).Select(group => group.Key).FirstOrDefault();
         languageOf = all
-            .Select(name => (name.Name, Language: name.Language ?? area))
+            .Select(name => (name.Name, name.Language))
             .Where(name => name.Language is not null && name.Language != LocalName.English && LatinOnly().IsMatch(name.Name) && !name.Name.Any(char.IsDigit))
             .GroupBy(name => name.Name)
             .ToDictionary(group => group.Key, group => group.First().Language!);

@@ -100,7 +100,7 @@ public class StoryPickerTests
     {
         var logLines = new ListLogWriter();
         var guide = new TourGuide(
-            test.Clock, test.Settings, test.Settings, test.Places, test.Regions, Rules, test.Heard, new ActivityLog(test.Clock, logLines));
+            test.Clock, test.Settings, test.Settings, test.Places, test.Regions, Rules, TestGuide.Languages, test.Heard, new ActivityLog(test.Clock, logLines));
         foreach (var onGround in new[] { true, true, false, false })
         {
             guide.Update(Sample(Start, 0) with { OnGround = onGround });
@@ -123,7 +123,7 @@ public class StoryPickerTests
         var picker = new StoryPicker(told, new AreaStories(told, new HeardStories(test.Heard)));
         var around = new Surroundings();
         around.Remember(articles);
-        around.Remember(new MapFindings([], outlines, [], [], [], new Dictionary<string, string>()));
+        around.Remember(new MapFindings([], outlines, [], [], [], new Dictionary<string, Place>()));
         Look();                                                // the first time also loads the code
 
         var before = GC.GetAllocatedBytesForCurrentThread();

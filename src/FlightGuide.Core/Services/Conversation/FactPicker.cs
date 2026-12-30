@@ -17,7 +17,7 @@ internal static class FactPicker
     /// <summary>The places in the notes that have a Wikipedia article: near and best known first, and what fits the tour counts as one step more famous.</summary>
     public static IReadOnlyList<ListedPlace> BestFirst(FlightNotes notes) =>
     [
-        .. InOrder(new[] { notes.YourPicks, notes.Around, notes.AheadNow, notes.AheadCourse, notes.Passed, notes.NearbyTowns, notes.Recommendations }
+        .. InOrder(new[] { notes.PlacesBelow, notes.YourPicks, notes.Around, notes.AheadNow, notes.AheadCourse, notes.Passed, notes.NearbyTowns, notes.Recommendations }
             .SelectMany(list => list ?? [])
             .Where(place => place.Wikipedia == true)
             .Concat(notes.Cities ?? [])                              // always from an article

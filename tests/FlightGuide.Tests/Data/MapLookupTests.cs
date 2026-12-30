@@ -86,7 +86,7 @@ public sealed class MapLookupTests : IDisposable
     public void Places_already_found_go_when_their_filter_is_switched_off()
     {
         var test = new TestGuide();
-        var guide = new TourGuide(test.Clock, settings, settings, data.Store, test.Regions, TestGuide.Rules, test.Heard);
+        var guide = new TourGuide(test.Clock, settings, settings, data.Store, test.Regions, TestGuide.Rules, TestGuide.Languages, test.Heard);
         guide.Update(InFlight);
         guide.RunLookup(LookupKind.Map);
         Assert.Contains("Big River", Mentioned(guide));
@@ -131,7 +131,7 @@ public sealed class MapLookupTests : IDisposable
         settings.Filters = FilterTicks.Default(("parks", false));
         settings.Current = settings.Current with { SpeaksUp = speaksUp };
         var test = new TestGuide();
-        var guide = new TourGuide(test.Clock, settings, settings, data.Store, test.Regions, TestGuide.Rules, test.Heard);
+        var guide = new TourGuide(test.Clock, settings, settings, data.Store, test.Regions, TestGuide.Rules, TestGuide.Languages, test.Heard);
         guide.Update(InFlight);
         guide.RunLookup(LookupKind.Wikipedia);
         guide.RunLookup(LookupKind.Map);
@@ -150,7 +150,7 @@ public sealed class MapLookupTests : IDisposable
 
         var below = Search().FindOnMap(InFlight, 0, settings.Current, NoArticles).Below;
 
-        Assert.Equal(new Dictionary<string, string> { ["road"] = "A12", ["water"] = "Kromme Rijn", ["area"] = "Lunetten" }, below);
+        Assert.Equal(new Dictionary<string, string> { ["road"] = "A12", ["water"] = "Kromme Rijn", ["area"] = "Lunetten" }, below.ToDictionary(entry => entry.Key, entry => entry.Value.Name));
     }
 
     [Fact]

@@ -22,18 +22,18 @@ public class LocalNamePronunciationTests
 
     private static readonly LocalName[] Nearby =
     [
-        new("Jutphaas-Wijkersloot", null),          // map: the area's language
+        new("Jutphaas-Wijkersloot", "nl"),
         new("Nieuwegein", "nl"),
         new("Dom Tower", "en"),
         new("Merwedekanaal", "nl"),
         new("Rhein", "de"),
         new("A12", null),
         new("Utrecht", "en"),
-        new("Utrecht", null),
+        new("Utrecht", "nl"),
     ];
 
     [Fact]
-    public void A_plain_map_name_gets_the_ipa_of_the_area_language()
+    public void A_plain_local_name_gets_the_ipa_of_its_language()
     {
         var pronouncer = new FakePronouncer();
         var (sentence, added) = new LocalNamePronunciation(Nearby).AddMissing("Below us is Jutphaas-Wijkersloot.", pronouncer);
@@ -83,5 +83,15 @@ public class LocalNamePronunciationTests
 
         Assert.NotNull(ipa);
         Assert.EndsWith("slˈoːt", ipa);                           // "slote", the long Dutch o
+    }
+
+    [Fact]
+    public void Espeak_has_every_language_of_the_file()
+    {
+        var pronouncer = new EspeakPronouncer(TestFiles.Repository("lib", "espeak-ng"), new ActivityLog(new FakeClock(), new ListLogWriter()));
+
+        var languages = TestGuide.Languages.Countries.Values.Concat(TestGuide.Languages.Regions.Values.SelectMany(regions => regions.Values));
+
+        Assert.All(languages.Distinct(), language => Assert.False(string.IsNullOrEmpty(pronouncer.Ipa("Roma", language)), language));
     }
 }
