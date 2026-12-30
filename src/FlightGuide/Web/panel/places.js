@@ -1,4 +1,4 @@
-// Distances and directions, and the places of the notes. The page runs in the sim's browser, Chrome 49 from 2016: see README.md.
+// Distances and directions, and the places of the guide book. The page runs in the sim's browser, Chrome 49 from 2016: see README.md.
 const EARTH_NM = 3440.065, RADIANS = Math.PI / 180;
 const SLOWEST_FOR_MINUTES_KT = 30;          // slower than this you are not on your way yet
 
@@ -24,7 +24,7 @@ function minutesText(nm, plane) {
 /// "2.4 nm", or "25 nm" from ten miles on.
 function milesText(nm) { return (nm < 10 ? nm.toFixed(1) : Math.round(nm)) + ' nm'; }
 /// "12 nm · 318° · 7 min": the magnetic heading to fly, or the true one, marked T, when the sim gives no variation. FlightGuide says it for the
-/// places of the notes (WayThere.cs); this is for a place that is only in your flight plan.
+/// places of the guide book (WayThere.cs); this is for a place that is only in your flight plan.
 function wayText(place, plane) {
 	const nm = distanceNm(plane, place);
 	const isMagnetic = typeof plane.mag_var === 'number', variation = isMagnetic ? plane.mag_var : 0;
@@ -34,7 +34,7 @@ function wayText(place, plane) {
 }
 /// The places of every list, in order, from what /api/status says.
 function placesOf(status) {
-	const onMap = new Set(status.map.places.map(keyOf));      // the notes can be a moment newer than the map: then a place has no spot yet
+	const onMap = new Set(status.map.places.map(keyOf));      // the guide book can be a moment newer than the map: then a place has no spot yet
 	const shown = [].concat(...status.groups.map(group => group.places));
 	return shown.filter(place => onMap.has(place.key)).map(place => ({
 		key: place.key, list: place.marker.list, name: place.marker.name, lat: place.marker.lat, lon: place.marker.lon,

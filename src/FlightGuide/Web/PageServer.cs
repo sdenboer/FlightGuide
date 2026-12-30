@@ -118,10 +118,9 @@ internal sealed class PageServer(
         page.MapPost("/api/page-error", Posted(body => { log.Failure("The page", body.Text("problem") ?? ""); return new { Logged = true }; }));
     }
 
-    /// <summary>For tests and test flights: what the guide knows now, and a way to stop an app without a window.</summary>
+    /// <summary>For tests and test flights: a way to stop an app without a window.</summary>
     private void MapTests(WebApplication page)
     {
-        page.MapGet("/api/notes", () => Json(PageJson.Of(guide.CurrentGuideBook())));
         page.MapPost("/api/quit", Posted(_ => { app.Stop(); return new { Stopping = true }; }));
     }
 

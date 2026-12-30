@@ -5,7 +5,7 @@ const PlacesMap = (() => {
 	const FIRST_ZOOM = 11, FURTHEST_ZOOM = 3, CLOSEST_ZOOM = 17, DOTS_BELOW_ZOOM = 10;
 	const METRES_PER_NM = 1852;
 	const PLANE_ABOVE_ALL = 5000, PIN_ABOVE_OTHERS = 1000, NUMBER_ABOVE_OTHERS = 500;
-	const NOTES_BESIDE_THE_MAP = .8;          // narrower than this part of the map they are on its right, else at the bottom
+	const GUIDE_BOOK_BESIDE_THE_MAP = .8;          // narrower than this part of the map it is on its right, else at the bottom
 	const MARGIN = {left: 90, top: 125, right: 70, bottom: 30};      // around an open place: the buttons, and half a marker
 	const RING = 46, RING_ABOVE_PIN = 29;     // a pin has its icon above its spot
 	const AWAY = {width: 92, height: 34, margin: 10, buttons: 60};       // the label for a place outside the map; the buttons are along two sides
@@ -33,17 +33,17 @@ const PlacesMap = (() => {
 	let told = null;                          // what the guide is telling about: {spot, nm}
 	let isPlaced = false, isFollowing = true, areRangesShown = false;
 
-	/// In a narrow window the notes are at the bottom of the map instead.
-	function areNotesBeside() {
-		return byId('side').getBoundingClientRect().width < byId('map').getBoundingClientRect().width * NOTES_BESIDE_THE_MAP;
+	/// In a narrow window the guide book is at the bottom of the map instead.
+	function isGuideBookBeside() {
+		return byId('side').getBoundingClientRect().width < byId('map').getBoundingClientRect().width * GUIDE_BOOK_BESIDE_THE_MAP;
 	}
-	/// The part of the map that the notes lie over: none while they are hidden.
+	/// The part of the map that the guide book lies over: none while it is hidden.
 	function covered() {
-		if (!PlaceList.areNotesShown()) return {right: 0, bottom: 0};
-		const area = byId('map').getBoundingClientRect(), notes = byId('side').getBoundingClientRect();
-		return areNotesBeside() ? {right: area.right - notes.left, bottom: 0} : {right: 0, bottom: area.bottom - notes.top};
+		if (!PlaceList.isGuideBookShown()) return {right: 0, bottom: 0};
+		const area = byId('map').getBoundingClientRect(), guideBook = byId('side').getBoundingClientRect();
+		return isGuideBookBeside() ? {right: area.right - guideBook.left, bottom: 0} : {right: 0, bottom: area.bottom - guideBook.top};
 	}
-	/// The plane goes in the middle of the part that the notes leave free.
+	/// The plane goes in the middle of the part that the guide book leaves free.
 	function centre(zoom) {
 		const here = Panel.status.map, hidden = covered();
 		const middle = map.project([here.lat, here.lon], zoom).add([hidden.right / 2, hidden.bottom / 2]);
@@ -177,7 +177,7 @@ const PlacesMap = (() => {
 		if (!isOutside && !isUnderCard) return;
 		const beside = AWAY.buttons + 2 * AWAY.margin;
 		const left = beside + AWAY.width / 2, top = beside + AWAY.height / 2;
-		const right = area.width - Math.max(hidden.right, areNotesBeside() ? 0 : beside) - AWAY.margin - AWAY.width / 2;
+		const right = area.width - Math.max(hidden.right, isGuideBookBeside() ? 0 : beside) - AWAY.margin - AWAY.width / 2;
 		const bottom = cardTop - AWAY.margin - AWAY.height / 2;
 		const middle = {x: (left + right) / 2, y: (top + bottom) / 2}, aside = spot.x - middle.x, down = spot.y - middle.y;
 		const part = Math.min((right - left) / 2 / Math.abs(aside), (bottom - top) / 2 / Math.abs(down));
@@ -190,7 +190,7 @@ const PlacesMap = (() => {
 		label.firstChild.style.transform = 'rotate(' + Math.atan2(spot.y - y, spot.x - x) + 'rad)';
 	}
 
-	/// Moves the map just enough to show the place beside the notes. Then it no longer follows the plane.
+	/// Moves the map just enough to show the place beside the guide book. Then it no longer follows the plane.
 	function bringIntoView(place) {
 		const before = map.getCenter(), hidden = covered();
 		map.panInside([place.lat, place.lon], {
@@ -225,7 +225,7 @@ const PlacesMap = (() => {
 	return {
 		drawPlane: drawPlane, drawRanges: drawRanges, drawPlan: drawPlan, drawMarkers: drawMarkers, drawTold: drawTold, iconOf: iconOf,
 		bringIntoView: bringIntoView, light: light, measure: measure,
-		/// The window got another size, or the notes came or went: another part of the map is free.
+		/// The window got another size, or the guide book came or went: another part of the map is free.
 		freePartChanged: () => {
 			measure();
 			if (isPlaced && isFollowing) centre(map.getZoom());

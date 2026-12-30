@@ -86,7 +86,7 @@ public class BlazorPagesTests
     {
         ListedPlace[] listed = [new() { Name = "Castle", FitsTour = true }, new() { Name = "Church" }];
         var guideBook = GuideBookWith(listed) with { AheadCourse = listed, Around = listed, Passed = listed };
-        FarSight Sight(string name, bool fits) => new(name, "", null, 9, 3, "east", InGuideBook: false, 52, 5, Tour: fits);
+        FarSight Sight(string name, bool fits) => new(name, "", null, 9, 3, "east", 52, 5, Tour: fits);
         var map = Plane with
         {
             Picks = [new MapPick("id", "Pick", "", null, false, 9, 3, "east", 52, 5)],

@@ -41,7 +41,7 @@ const Telling = (() => {
 		}, () => {});
 	}
 	function openArticle(place) {
-		PlaceList.showNotes(true);
+		PlaceList.showGuideBook(true);
 		Article.open({name: place.name, marker: place});
 	}
 

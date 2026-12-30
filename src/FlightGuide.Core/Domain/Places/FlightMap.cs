@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using FlightGuide.Core.Domain.Geography;
 
 namespace FlightGuide.Core.Domain.Places;
@@ -35,7 +34,7 @@ public sealed record FlightMap
 
     /// <summary>
     /// Very famous places in view in every direction, off your route: the list "Recommendations" of the guide book. Their markers are in
-    /// <see cref="Places"/> too, with list recommendations. InGuideBook marks the ones the guide book has as well.
+    /// <see cref="Places"/> too, with list recommendations.
     /// </summary>
     public IReadOnlyList<FarSight> Recommendations { get; init; } = [];
 
@@ -87,10 +86,10 @@ public sealed record PickedPlace(
     string Id, string Name, string Type, string? Filter, double Lat, double Lon, bool Wikipedia, string? About = null, string? WikipediaLink = null);
 
 /// <summary>
-/// A very famous place in view, off your route: how far, in which direction (compass and clock), whether the guide knows it, and
+/// A very famous place in view, off your route: how far, in which direction (compass and clock), and
 /// whether it is one of your tour's places (a castle on a history tour) rather than a famous place of any kind. About is the one
 /// line about it, when it has one.
 /// </summary>
 public sealed record FarSight(
-    string Name, string Type, string? Filter, double DistNm, int Clock, string Compass, [property: JsonPropertyName("in_notes")] bool InGuideBook, double Lat, double Lon, bool Tour = false, string? Id = null,
+    string Name, string Type, string? Filter, double DistNm, int Clock, string Compass, double Lat, double Lon, bool Tour = false, string? Id = null,
     string? AtlasObscuraLink = null, string? About = null, string? WikipediaLink = null);

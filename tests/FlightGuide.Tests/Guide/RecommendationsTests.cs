@@ -272,8 +272,8 @@ public class RecommendationsTests
         var (guideBook, map) = FlyOverUtrecht(heading: 90);
 
         Assert.Equal(["Het Loo Palace"], Names(guideBook.Recommendations));
-        Assert.False(map.Recommendations.Single(sight => sight.Name == "Amsterdam").InGuideBook);
-        Assert.True(map.Recommendations.Single(sight => sight.Name == "Het Loo Palace").InGuideBook);
+        Assert.Contains(map.Recommendations, sight => sight.Name == "Amsterdam");            // on the page only
+        Assert.Contains(map.Recommendations, sight => sight.Name == "Het Loo Palace");
     }
 
     [Fact]

@@ -2,7 +2,7 @@
 
 Two windows in the sim, each with its own button in the toolbar. You can install one without the other, on the Settings page.
 
-- **FG Map**: the map, the notes, the guide's microphone, and buttons that put a place in the GPS's flight plan. The rest of this file is about it.
+- **FG Map**: the map, the guide book, the guide's microphone, and buttons that put a place in the GPS's flight plan. The rest of this file is about it.
 - **FG Subs**: only the sentence the guide's voice is saying now. Its page is `Web\subtitles`, which asks `/api/subtitle` four times a second
   (`Subtitles.cs` decides what and how long). Its add-on is `ToolbarPanel\SubtitlesSources`.
 
@@ -31,7 +31,7 @@ Plain scripts without a build step, loaded in this order by `index.html`. Each p
 | `places.js` | Distances and directions; the places from `/api/status` |
 | `gps.js` | `Gps`: reads and changes the flight plan. Draws nothing |
 | `map.js` | `PlacesMap`: the plane, the ranges, the line of the flight plan, the markers |
-| `list.js` | `PlaceList`: the notes and the open place. `OverList`: a page over the list |
+| `list.js` | `PlaceList`: the guide book and the open place. `OverList`: a page over the list |
 | `plan.js` | `FlightPlan`: the line, the numbers, "In route", and Add, Go now and Undo. It also sends the line to FlightGuide, for the desktop's map |
 | `article.js` | `Article`: the Wikipedia article with its picture, and reading it aloud |
 | `tours.js`, `talk.js` | `Tours`: choosing a tour and the fame. `Talk`: the microphone, hidden without generative AI |

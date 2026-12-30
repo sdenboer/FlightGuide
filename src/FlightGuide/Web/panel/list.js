@@ -1,16 +1,16 @@
-// The list of the notes: a row for every place, and the open place with what you can do with it.
+// The list of the guide book: a row for every place, and the open place with what you can do with it.
 const PlaceList = (() => {
 	const ICON_WIDTH = 28;
-	let areNotesShown = true;
+	let isGuideBookShown = true;
 	let isTouched = false;                    // a touch screen has no mouse to light things up for
 
 	/// What the list shows, from top to bottom. A place that is in the plan of the GPS is only in the first group.
 	function groups() {
-		const notes = Panel.status.groups.map(group => {
+		const guideBook = Panel.status.groups.map(group => {
 			const list = group.places[0].marker.list;
 			return {list: list, title: group.title, places: Panel.places.filter(place => place.list === list && !FlightPlan.numberOf(place))};
 		});
-		return [{list: 'in_route', title: 'In route', places: FlightPlan.placesInRoute()}].concat(notes);
+		return [{list: 'in_route', title: 'In route', places: FlightPlan.placesInRoute()}].concat(guideBook);
 	}
 	function draw() {
 		const list = byId('list'), scrolled = list.scrollTop;
@@ -80,19 +80,19 @@ const PlaceList = (() => {
 		Panel.draw();
 		scrollToOpened();
 	}
-	/// With the notes hidden, a place on the map brings them back with that place open.
+	/// With the guide book hidden, a place on the map brings it back with that place open.
 	function pressMarker(key) {
 		OverList.close();
-		if (!areNotesShown) {
+		if (!isGuideBookShown) {
 			Panel.openedKey = null;
-			showNotes(true);
+			showGuideBook(true);
 		}
 		press(key);
 	}
-	function showNotes(show) {
-		areNotesShown = show;
-		document.body.className = show ? '' : 'notesHidden';
-		byId('notes').className = show ? 'on' : '';
+	function showGuideBook(show) {
+		isGuideBookShown = show;
+		document.body.className = show ? '' : 'guideBookHidden';
+		byId('guideBook').className = show ? 'on' : '';
 		PlacesMap.freePartChanged();
 		scrollToOpened();
 	}
@@ -112,12 +112,12 @@ const PlaceList = (() => {
 		if (row) row.classList.toggle('lit', on);
 	}
 
-	byId('notes').onclick = () => showNotes(!areNotesShown);
+	byId('guideBook').onclick = () => showGuideBook(!isGuideBookShown);
 	document.addEventListener('touchstart', () => { isTouched = true; });
 
 	return {
-		draw: draw, pressMarker: pressMarker, showNotes: showNotes, light: light, scrollToOpened: scrollToOpened,
-		areNotesShown: () => areNotesShown,
+		draw: draw, pressMarker: pressMarker, showGuideBook: showGuideBook, light: light, scrollToOpened: scrollToOpened,
+		isGuideBookShown: () => isGuideBookShown,
 	};
 })();
 

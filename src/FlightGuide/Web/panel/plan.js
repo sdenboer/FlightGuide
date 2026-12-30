@@ -77,7 +77,7 @@ const FlightPlan = (() => {
 			: "Not possible during this leg of " + planName(plan.route) + '.';
 	}
 
-	// ----- the places you added are remembered: the notes drop them when you are far away, and the GPS does not keep their names
+	// ----- the places you added are remembered: the guide book drops them when you are far away, and the GPS does not keep their names
 	function placesAdded() {
 		if (gps.plan === null) return [];
 		return JSON.parse(storage.placesAdded || '[]').filter(place => Gps.positionOf(gps.plan, place) >= 0);
@@ -86,7 +86,7 @@ const FlightPlan = (() => {
 		storage.placesAdded = JSON.stringify(placesAdded().filter(other => other.name !== place.name).concat(place));
 	}
 	function isSamePlace(a, b) { return a.name === b.name && Gps.isSameSpot(a, b); }
-	/// The added places that these places of the notes do not have.
+	/// The added places that these places of the guide book do not have.
 	function placesMissingFrom(places) {
 		const isMissing = added => !places.some(place => isSamePlace(place, added));
 		return placesAdded().filter(isMissing).map(added =>

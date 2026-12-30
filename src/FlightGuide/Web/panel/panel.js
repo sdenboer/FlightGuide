@@ -40,8 +40,8 @@ const Panel = (() => {
 		}
 		FlightPlan.readWhenOld();
 		Tours.readWhenChanged(status);
-		const noted = placesOf(status);
-		panel.places = noted.concat(FlightPlan.placesMissingFrom(noted));
+		const listed = placesOf(status);
+		panel.places = listed.concat(FlightPlan.placesMissingFrom(listed));
 		keepOpen();
 		PlacesMap.drawPlane();
 		PlacesMap.drawRanges();
