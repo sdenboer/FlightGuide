@@ -33,13 +33,13 @@ public class ClaudeToolsTests
     private static string TextOf(CallToolResult result) => ((TextContentBlock)result.Content.Single()).Text;
 
     [Fact]
-    public void The_notes_are_the_answer_of_the_app_unchanged()
+    public void The_guide_book_is_the_answer_of_the_app_unchanged()
     {
         app.Answer = _ => "{\"status\":\"ok\",\"lat\":52.1}";
 
-        var result = tools.Notes();
+        var result = tools.GuideBook();
 
-        Assert.Equal([ToolRoutes.Notes], app.Asked);
+        Assert.Equal([ToolRoutes.GuideBook], app.Asked);
         Assert.Equal("{\"status\":\"ok\",\"lat\":52.1}", TextOf(result));
         Assert.NotEqual(true, result.IsError);
     }
@@ -78,7 +78,7 @@ public class ClaudeToolsTests
     {
         app.Answer = _ => throw new AppNotRunningException(new HttpRequestException());
 
-        var result = tools.Notes();
+        var result = tools.GuideBook();
 
         Assert.Equal(GuideTools.NotRunning, TextOf(result));
         Assert.NotEqual(true, result.IsError);
@@ -105,7 +105,7 @@ public class ClaudeToolsTests
 
         Assert.Equal(["find", "flightguide", "guide_book", "look"], found.Keys.Order());
         Assert.Equal(ToolTexts.Instructions, found["flightguide"]);
-        Assert.Equal(ToolTexts.Notes, found["guide_book"]);
+        Assert.Equal(ToolTexts.GuideBook, found["guide_book"]);
         Assert.Equal(ToolTexts.Look, found["look"]);
         Assert.Equal(ToolTexts.Find, found["find"]);
     }

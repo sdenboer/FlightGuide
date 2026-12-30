@@ -11,7 +11,7 @@ public sealed class PlaceToolsTests : IDisposable
 {
     private static readonly LatLon Here = new(52.0, 5.0);
 
-    private static readonly FlightNotes InFlight = new() { Status = "ok", Updated = "12:00:00", Lat = 52.0, Lon = 5.0, Heading = 0 };
+    private static readonly GuideBook InFlight = new() { Status = "ok", Updated = "12:00:00", Lat = 52.0, Lon = 5.0, Heading = 0 };
 
     private readonly TempData data = new();
 
@@ -79,7 +79,7 @@ public sealed class PlaceToolsTests : IDisposable
     [Fact]
     public void Says_so_when_the_sim_is_not_running()
     {
-        var notRunning = FlightNotes.WithoutFlight("sim not running", "12:00:00");
+        var notRunning = GuideBook.WithoutFlight("sim not running", "12:00:00");
 
         var problem = Assert.Throws<InvalidOperationException>(() => Tools.Look(notRunning, null, null));
 

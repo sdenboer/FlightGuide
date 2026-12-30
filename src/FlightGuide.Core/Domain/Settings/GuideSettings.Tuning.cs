@@ -65,7 +65,7 @@ public sealed partial record GuideSettings
         ["place"] = "area",
     };
 
-    // How many places the notes hold
+    // How many places the guide book holds
     public PlacesPerSource PlacesPerSource { get; init; } = new();
 
     /// <summary>How that total is shared over the lists.</summary>
@@ -74,7 +74,7 @@ public sealed partial record GuideSettings
     /// <summary>When there are more places than fit: the best known first, otherwise the closest.</summary>
     public bool NotableFirst { get; init; } = true;
 
-    /// <summary>The big cities this far around you are in the notes, for "what's that city in the distance?".</summary>
+    /// <summary>The big cities this far around you are in the guide book, for "what's that city in the distance?".</summary>
     public double BigCitiesNm { get; init; } = 40;
 
     // The guide's look and find tools

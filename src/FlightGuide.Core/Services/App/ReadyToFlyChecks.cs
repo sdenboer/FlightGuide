@@ -78,10 +78,10 @@ public sealed class ReadyToFlyChecks(
 
     private CheckResult Msfs()
     {
-        var notes = guide.CurrentNotes();
-        return notes.IsOk()
+        var guideBook = guide.CurrentGuideBook();
+        return guideBook.IsOk()
             ? new CheckResult("MSFS", true, "connected, flying", "")
-            : new CheckResult("MSFS", null, notes.Status, "Start a flight");
+            : new CheckResult("MSFS", null, guideBook.Status, "Start a flight");
     }
 
     private static CheckResult Database(string name, string? built)
@@ -101,7 +101,7 @@ public sealed class ReadyToFlyChecks(
 
     private CheckResult Lookups()
     {
-        var problems = guide.CurrentNotes().LookupProblem;
+        var problems = guide.CurrentGuideBook().LookupProblem;
         return string.IsNullOrEmpty(problems)
             ? new CheckResult("Lookups", true, "all fine", "")
             : new CheckResult("Lookups", false, problems, "See Log");

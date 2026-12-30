@@ -20,6 +20,6 @@ public interface ITranscriber
     /// <summary>Loads the model; the first time it also downloads it. Does nothing when it is loaded already.</summary>
     void Load();
 
-    /// <summary>What was said, in English. The hint is place names from the notes, so they are spelled right. Silence and noise give an empty text.</summary>
+    /// <summary>What was said, in English. The hint is place names from the guide book, so they are spelled right. Silence and noise give an empty text.</summary>
     string Transcribe(float[] audio, string hint);
 }

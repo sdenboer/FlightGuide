@@ -37,7 +37,7 @@ public class PlaceBelowTests
             facts.Step();
         }
 
-        return facts.ForQuestion(test.Guide.CurrentNotes(), question, "");
+        return facts.ForQuestion(test.Guide.CurrentGuideBook(), question, "");
     }
 
     [Theory]
@@ -51,19 +51,19 @@ public class PlaceBelowTests
     }
 
     [Fact]
-    public void The_lake_below_stays_on_the_page_and_the_notes_name_it_only_as_below()
+    public void The_lake_below_stays_on_the_page_and_the_guide_book_names_it_only_as_below()
     {
         FlyOverTheLake();
 
-        var notes = test.Guide.CurrentNotes();
-        var json = PageJson.Of(notes)!.ToJsonString(PageJson.Options);
+        var guideBook = test.Guide.CurrentGuideBook();
+        var json = PageJson.Of(guideBook)!.ToJsonString(PageJson.Options);
 
-        Assert.DoesNotContain(Lake, test.Names(notes.Recommendations));
+        Assert.DoesNotContain(Lake, test.Names(guideBook.Recommendations));
         Assert.Contains(test.Guide.CurrentMap().Recommendations, sight => sight.Name == Lake);
         Assert.Contains("\"below\":{\"water\":\"Harrison Lake\"}", json);
         Assert.DoesNotContain("placesBelow", json, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("places_below", json);
-        Assert.Null(notes.WithoutPlaces().PlacesBelow);
+        Assert.Null(guideBook.WithoutPlaces().PlacesBelow);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class PlaceBelowTests
     {
         FlyOverTheLake(hasArticle: false);
 
-        Assert.Null(test.Guide.CurrentNotes().PlacesBelow);
+        Assert.Null(test.Guide.CurrentGuideBook().PlacesBelow);
         Assert.Equal("", TextsFor("Tell me something about the lake."));
     }
 
@@ -99,9 +99,9 @@ public class PlaceBelowTests
         FlyOverTheLake();
         test.Fly(Sample(Point(northNm, 0), track: 90.0) with { OnGround = onGround });
 
-        var notes = test.Guide.CurrentNotes();
+        var guideBook = test.Guide.CurrentGuideBook();
 
-        Assert.Equal(expected, notes.OnWater);
-        Assert.Equal(expected, notes.WithoutPlaces().OnWater);
+        Assert.Equal(expected, guideBook.OnWater);
+        Assert.Equal(expected, guideBook.WithoutPlaces().OnWater);
     }
 }

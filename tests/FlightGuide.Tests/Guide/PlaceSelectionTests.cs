@@ -4,7 +4,7 @@ using static FlightGuide.Tests.TestGuide;
 
 namespace FlightGuide.Tests.Guide;
 
-/// <summary>Which places make it into the notes: notable first, room per source, fame, hidden places.</summary>
+/// <summary>Which places make it into the guide book: notable first, room per source, fame, hidden places.</summary>
 public class PlaceSelectionTests
 {
     private readonly TestGuide test = new();
@@ -17,7 +17,7 @@ public class PlaceSelectionTests
             PlacesPerSource = new PlacesPerSource(fromMap, fromWikipedia),
             ListSizes = sizes ?? new ListSizes(0, 0, 1, 0),                 // just the one list, to keep it simple
         };
-        return test.Names(test.Guide.CurrentNotes().Around).ToList();
+        return test.Names(test.Guide.CurrentGuideBook().Around).ToList();
     }
 
     private void FlyNorthWith(params Place[] places)
@@ -89,7 +89,7 @@ public class PlaceSelectionTests
             WikipediaPlace("b", "Dom Tower", "Wikipedia landmark", Point(0.6, 90)));
         test.Settings.Current = new GuideSettings { HiddenPlaces = [new HiddenPlace("rabobank")] };
 
-        Assert.Equal(["Dom Tower"], test.Names(test.Guide.CurrentNotes().Around));
+        Assert.Equal(["Dom Tower"], test.Names(test.Guide.CurrentGuideBook().Around));
     }
 
     [Fact]

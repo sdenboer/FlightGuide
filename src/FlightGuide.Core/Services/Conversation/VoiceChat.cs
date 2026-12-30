@@ -267,7 +267,7 @@ public sealed class VoiceChat(
             return;
         }
 
-        var said = ears.Transcribe(audio, PlaceNamesFromTheNotes());
+        var said = ears.Transcribe(audio, PlaceNamesFromTheGuideBook());
         log.Detail($"heard {said.Length} characters in {PilotRecording.LengthOf(audio)} of audio");
         if (said.Length == 0)
         {
@@ -366,13 +366,13 @@ public sealed class VoiceChat(
     }
 
     /// <summary>
-    /// Place names from the guide's notes, so Whisper writes "Kasteel de Haar" and not "castle the hard". The towns and the cities in
+    /// Place names from the guide book, so Whisper writes "Kasteel de Haar" and not "castle the hard". The towns and the cities in
     /// view first: those are what the pilot names most ("Apeldoorn", not "Aepoldorn").
     /// </summary>
-    private string PlaceNamesFromTheNotes()
+    private string PlaceNamesFromTheGuideBook()
     {
-        var notes = guide.CurrentNotes();
-        var names = new[] { notes.NearbyTowns, notes.Recommendations, notes.AheadNow, notes.Around, notes.AheadCourse, notes.Passed }
+        var guideBook = guide.CurrentGuideBook();
+        var names = new[] { guideBook.NearbyTowns, guideBook.Recommendations, guideBook.AheadNow, guideBook.Around, guideBook.AheadCourse, guideBook.Passed }
             .SelectMany(list => list ?? [])
             .Select(place => place.Name)
             .Distinct()

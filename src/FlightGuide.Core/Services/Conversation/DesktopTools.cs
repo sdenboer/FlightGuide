@@ -4,26 +4,26 @@ using FlightGuide.Core.Domain.Places;
 
 namespace FlightGuide.Core.Services.Conversation;
 
-/// <summary>Claude Desktop's tools: each one starts from the notes of the guide that is flying.</summary>
+/// <summary>Claude Desktop's tools: each one starts from the guide book of the guide that is flying.</summary>
 public sealed class DesktopTools(ITourGuide guide, ILookAndFind placeTools, IDesktopToolUse toolUse) : IDesktopTools
 {
     public void ToolsStarted() => toolUse.NoteStarted();
 
-    public FlightNotes Notes()
+    public GuideBook GuideBook()
     {
         toolUse.NoteUsed();
-        return guide.CurrentNotes();
+        return guide.CurrentGuideBook();
     }
 
     public PlaceAnswer Look(int? clock, double? distanceNm)
     {
         toolUse.NoteUsed();
-        return placeTools.Look(guide.CurrentNotes(), clock, distanceNm);
+        return placeTools.Look(guide.CurrentGuideBook(), clock, distanceNm);
     }
 
     public PlaceAnswer Find(string name)
     {
         toolUse.NoteUsed();
-        return placeTools.Find(guide.CurrentNotes(), name);
+        return placeTools.Find(guide.CurrentGuideBook(), name);
     }
 }

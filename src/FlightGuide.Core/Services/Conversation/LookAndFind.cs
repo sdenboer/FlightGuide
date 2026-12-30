@@ -16,9 +16,9 @@ public sealed class LookAndFind(IPlaceStore placeStore, ISettingsStore settingsS
     /// <summary>The map filters a misspelled name is looked for in: the places people name.</summary>
     private static readonly HashSet<string> CloseSpellingMapFilters = [NearbyTowns.TownsFilter, "villages", "hamlets"];
 
-    public PlaceAnswer Look(FlightNotes notes, int? clock, double? distanceNm)
+    public PlaceAnswer Look(GuideBook guideBook, int? clock, double? distanceNm)
     {
-        var plane = PlaneOf(notes);
+        var plane = PlaneOf(guideBook);
         var settings = settingsStore.Current;
         var isBelow = clock is null || distanceNm == 0;
         var spot = plane.Position;
@@ -41,13 +41,13 @@ public sealed class LookAndFind(IPlaceStore placeStore, ISettingsStore settingsS
             }
         }
 
-        return Answer(found, settings.LookResults, $"Nothing with a name within {NoteNumbers.OneDecimal(radiusNm)} nm of that spot.");
+        return Answer(found, settings.LookResults, $"Nothing with a name within {GuideBookNumbers.OneDecimal(radiusNm)} nm of that spot.");
     }
 
     /// <summary>Best matches first (the exact name, then names that start with it, then the rest), closest first.</summary>
-    public PlaceAnswer Find(FlightNotes notes, string name)
+    public PlaceAnswer Find(GuideBook guideBook, string name)
     {
-        var plane = PlaneOf(notes);
+        var plane = PlaneOf(guideBook);
         var settings = settingsStore.Current;
         var wanted = PlaceNames.Simplify(name);
         var found = new List<(double Rank, double Tie, ToolPlace Item)>();
@@ -97,15 +97,15 @@ public sealed class LookAndFind(IPlaceStore placeStore, ISettingsStore settingsS
         return found;
     }
 
-    /// <summary>The plane as the notes tell it. Throws when the notes have no flight.</summary>
-    private static FlightReading PlaneOf(FlightNotes notes)
+    /// <summary>The plane as the guide book tells it. Throws when the guide book has no flight.</summary>
+    private static FlightReading PlaneOf(GuideBook guideBook)
     {
-        if (!notes.IsOk())
+        if (!guideBook.IsOk())
         {
-            throw new InvalidOperationException($"FlightGuide doesn't know where we are: {notes.Status}");
+            throw new InvalidOperationException($"FlightGuide doesn't know where we are: {guideBook.Status}");
         }
 
-        return new FlightReading(notes.Lat!.Value, notes.Lon!.Value, 0, 0, notes.Heading!.Value, 0, 0, false);
+        return new FlightReading(guideBook.Lat!.Value, guideBook.Lon!.Value, 0, 0, guideBook.Heading!.Value, 0, 0, false);
     }
 
     /// <summary>Map places and Wikipedia articles in a box around a point, with every filter.</summary>

@@ -17,7 +17,7 @@ public class SamePlaceByWikidataTests
     {
         test.Fly(Sample(Start, track: 0.0));
         test.Settings.Filters = Catalog.Resolve(new SavedFilterChoices(null, step, SavedFilterChoices.Nothing.MyTours));
-        return test.Names(test.Guide.CurrentNotes().Around).ToList();
+        return test.Names(test.Guide.CurrentGuideBook().Around).ToList();
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class SamePlaceByWikidataTests
             WikipediaPlace("b", "Oosterbeek", "Wikipedia landmark", Point(0.6, 90), score: 150_000, broad: true) with { Wikidata = "Q222" });
 
         AroundAt("famous");
-        Assert.Equal(["Wikipedia landmark"], test.Guide.CurrentNotes().Around!.Select(place => place.Type));      // the article itself, not the hamlet
+        Assert.Equal(["Wikipedia landmark"], test.Guide.CurrentGuideBook().Around!.Select(place => place.Type));      // the article itself, not the hamlet
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class SamePlaceByWikidataTests
             WikipediaPlace("b", "Big Arch", "Wikipedia landmark", Point(1 + apartNm, 0), score: 150_000, broad: true) with { Wikidata = "Q333" });
 
         AroundAt("famous");
-        Assert.Equal(joins, test.Guide.CurrentNotes().EveryPlace().Any(place => place.Type == "tourism attraction"));
+        Assert.Equal(joins, test.Guide.CurrentGuideBook().EveryPlace().Any(place => place.Type == "tourism attraction"));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class SamePlaceByWikidataTests
             WikipediaPlace("b", "Big River", "Wikipedia landmark", Point(9, 0), score: 150_000, broad: true) with { Wikidata = "Q333" });
 
         AroundAt("famous");
-        Assert.Contains(test.Guide.CurrentNotes().EveryPlace(), place => place.Type == "waterway river");
+        Assert.Contains(test.Guide.CurrentGuideBook().EveryPlace(), place => place.Type == "waterway river");
     }
 
     [Fact]
@@ -94,6 +94,6 @@ public class SamePlaceByWikidataTests
             WikipediaPlace("c", "Black Horn", "Wikipedia mountain", Point(9, 0), score: 150_000) with { Wikidata = "Q2" });
 
         AroundAt("famous");
-        Assert.DoesNotContain(test.Guide.CurrentNotes().EveryPlace(), place => place.Type == "natural peak");
+        Assert.DoesNotContain(test.Guide.CurrentGuideBook().EveryPlace(), place => place.Type == "natural peak");
     }
 }

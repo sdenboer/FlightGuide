@@ -37,7 +37,7 @@ public sealed class WikipediaLookupTests : IDisposable
     [Fact]
     public void Ahead_in_flight_every_article_is_read_whatever_is_ticked()
     {
-        Assert.Equal(["Old Castle", "Some School", "Untyped Place"], Names(InFlight));      // which of them are listed is up to the notes
+        Assert.Equal(["Old Castle", "Some School", "Untyped Place"], Names(InFlight));      // which of them are listed is up to the guide book
     }
 
     [Fact]

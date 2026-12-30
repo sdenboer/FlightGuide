@@ -45,7 +45,7 @@ public class ChatTurnTests
     }
 
     [Fact]
-    public void The_wikipedia_texts_come_between_the_notes_and_the_question()
+    public void The_wikipedia_texts_come_between_the_guide_book_and_the_question()
     {
         var claude = new FakeClaude(Streams.Text("A tower."), Streams.Text("Old."));
         var chat = ConversationWith(claude, facts: FactsAboutTheDomTower());
@@ -355,7 +355,7 @@ public class ChatTurnTests
 
         var look = Assert.Single(placeTools.Looks);
         Assert.Equal((2, 1.0), (look.Clock, look.DistanceNm));
-        Assert.Equal(guide.Current, look.Notes);                                          // the notes from memory
+        Assert.Equal(guide.Current, look.GuideBook);                                          // the guide book from memory
         var result = claude.Sent[1]["messages"]!.FromEnd(1)["content"]![0]!;
         Assert.Equal("tool_result", (string?)result["type"]);
         Assert.Contains("A12", (string)result["content"]!);
@@ -598,10 +598,10 @@ public class ChatTurnTests
 
     private sealed class FailingPlaceTools : ILookAndFind
     {
-        public PlaceAnswer Look(FlightNotes notes, int? clock, double? distanceNm) =>
+        public PlaceAnswer Look(GuideBook guideBook, int? clock, double? distanceNm) =>
             throw new InvalidOperationException("FlightGuide doesn't know where we are: sim not running");
 
-        public PlaceAnswer Find(FlightNotes notes, string name) => throw new NotSupportedException();
+        public PlaceAnswer Find(GuideBook guideBook, string name) => throw new NotSupportedException();
     }
 }
 

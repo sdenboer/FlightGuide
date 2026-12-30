@@ -20,7 +20,7 @@ public static class PageJson
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { AlwaysWriteStraightness } },
     };
 
-    public static JsonNode? Of(FlightNotes notes) => JsonSerializer.SerializeToNode(notes, Options);
+    public static JsonNode? Of(GuideBook guideBook) => JsonSerializer.SerializeToNode(guideBook, Options);
 
     public static JsonNode? Of(IReadOnlyList<ListedPlace> places) => JsonSerializer.SerializeToNode(places, Options);
 
@@ -30,10 +30,10 @@ public static class PageJson
         return answer.Nothing is { } sentence ? JsonValue.Create(sentence) : JsonSerializer.SerializeToNode(answer.Places, Options);
     }
 
-    /// <summary>"straightness": null is part of the notes (the golden flights have it), unlike the other missing fields.</summary>
+    /// <summary>"straightness": null is part of the guide book (the golden flights have it), unlike the other missing fields.</summary>
     private static void AlwaysWriteStraightness(JsonTypeInfo type)
     {
-        if (type.Type != typeof(FlightNotes))
+        if (type.Type != typeof(GuideBook))
         {
             return;
         }

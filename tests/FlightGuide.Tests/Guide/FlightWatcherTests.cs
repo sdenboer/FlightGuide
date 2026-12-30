@@ -19,12 +19,12 @@ public class FlightWatcherTests
     }
 
     [Fact]
-    public void A_sim_that_is_not_running_is_in_the_notes_and_logged_once()
+    public void A_sim_that_is_not_running_is_in_the_guide_book_and_logged_once()
     {
         Assert.False(watcher.Tick());
         Assert.False(watcher.Tick());
 
-        Assert.Equal("sim not running", guide.CurrentNotes().Status);
+        Assert.Equal("sim not running", guide.CurrentGuideBook().Status);
         Assert.Single(logLines.Lines);
         Assert.Contains("waiting for MSFS (MSFS is not running)", logLines.Lines[0]);
     }
@@ -38,7 +38,7 @@ public class FlightWatcherTests
         Assert.True(watcher.Tick());
         Assert.True(watcher.Tick());
 
-        Assert.Equal("ok", guide.CurrentNotes().Status);
+        Assert.Equal("ok", guide.CurrentGuideBook().Status);
         Assert.Equal(2, logLines.Lines.Count);
         Assert.Contains("connected to MSFS", logLines.Lines[1]);
     }
@@ -66,6 +66,6 @@ public class FlightWatcherTests
         source.Sample = null;
 
         Assert.False(watcher.Tick());
-        Assert.Equal("sim not running", guide.CurrentNotes().Status);
+        Assert.Equal("sim not running", guide.CurrentGuideBook().Status);
     }
 }

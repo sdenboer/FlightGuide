@@ -23,7 +23,7 @@ public sealed record WikipediaFilter(
 /// <param name="Tags">The kinds of places that belong to it, as in fame.json ("history"). They come in at one Fame step lower, ticked or not.</param>
 public sealed record TourPreset(string Id, string Label, string Focus, IReadOnlyList<string> MapFilters, IReadOnlyList<string> WikipediaFilters, IReadOnlyList<string>? Tags = null);
 
-/// <summary>How well known a place must be to get into the notes: Everything, Local, National or Famous.</summary>
+/// <summary>How well known a place must be to get into the guide book: Everything, Local, National or Famous.</summary>
 public sealed record FameLevel(string Id, string Label, double MinimumScore, double TourMinimumScore, bool MapWithoutArticle)
 {
     public FameThreshold Threshold => new(MinimumScore, TourMinimumScore, MapWithoutArticle);

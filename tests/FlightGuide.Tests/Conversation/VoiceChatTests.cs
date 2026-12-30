@@ -176,7 +176,7 @@ public class VoiceChatTests
     }
 
     [Fact]
-    public void Whisper_is_given_the_place_names_from_the_notes()
+    public void Whisper_is_given_the_place_names_from_the_guide_book()
     {
         voiceChat.Step();
 

@@ -92,7 +92,7 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
         return [.. places.MapPlacesAround(box, NearbyTowns.TownsFilter).Where(NearbyTowns.IsTown)];
     }
 
-    /// <summary>The airports where you may be, whatever is ticked: the notes name the closest one.</summary>
+    /// <summary>The airports where you may be, whatever is ticked: the guide book names the closest one.</summary>
     private IReadOnlyList<Place> FindNearbyAirports(FlightReading plane, GuideSettings settings) =>
         places.MapPlacesAround(EarthMath.BoxAround([plane.Position], settings.AirportNm), AirportsFilter);
 

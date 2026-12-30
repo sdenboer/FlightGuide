@@ -8,8 +8,8 @@ namespace FlightGuide.Core.Services.Guide;
 
 /// <summary>
 /// The places of your ticked filters in the part of the map you are looking at, to explore by scrolling: castles, churches,
-/// battlefields, and the Wikipedia landmarks and events that the notes only use for fame. Only for the map: nothing here goes
-/// into the notes until you pick it. Towns, roads, rivers and big areas are left out (the map's tiles already show them).
+/// battlefields, and the Wikipedia landmarks and events that the guide book only uses for fame. Only for the map: nothing here goes
+/// into the guide book until you pick it. Towns, roads, rivers and big areas are left out (the map's tiles already show them).
 /// </summary>
 internal sealed class ExploreArea(IPlaceStore places, ISelectedFilters filterChoices, FameRules rules)
 {

@@ -28,9 +28,9 @@ public sealed class ToolsOverHttpTests : IAsyncLifetime
 
         public void ToolsStarted() => Hellos++;
 
-        public FlightNotes Notes() => Breaks
+        public GuideBook GuideBook() => Breaks
             ? throw new InvalidOperationException("no map")
-            : new FlightNotes { Status = "ok", Updated = "12:00:00", Lat = 52.09 };
+            : new GuideBook { Status = "ok", Updated = "12:00:00", Lat = 52.09 };
 
         public PlaceAnswer Look(int? clock, double? distanceNm)
         {
@@ -77,9 +77,9 @@ public sealed class ToolsOverHttpTests : IAsyncLifetime
     }
 
     [Fact]
-    public void Notes_come_back_as_the_json_of_the_page()
+    public void The_guide_book_comes_back_as_the_json_of_the_page()
     {
-        var answer = new AppOverHttp(port).Get(ToolRoutes.Notes);
+        var answer = new AppOverHttp(port).Get(ToolRoutes.GuideBook);
 
         Assert.Contains("\"status\":\"ok\"", answer);
         Assert.Contains("\"lat\":52.09", answer);
@@ -111,8 +111,8 @@ public sealed class ToolsOverHttpTests : IAsyncLifetime
     {
         var app = new AppOverHttp(port);
 
-        app.Get(ToolRoutes.Notes);
-        app.Get(ToolRoutes.Notes);
+        app.Get(ToolRoutes.GuideBook);
+        app.Get(ToolRoutes.GuideBook);
 
         Assert.Equal(1, tools.Hellos);
     }
@@ -122,7 +122,7 @@ public sealed class ToolsOverHttpTests : IAsyncLifetime
     {
         tools.Breaks = true;
 
-        var problem = Assert.Throws<AppFailedException>(() => new AppOverHttp(port).Get(ToolRoutes.Notes));
+        var problem = Assert.Throws<AppFailedException>(() => new AppOverHttp(port).Get(ToolRoutes.GuideBook));
 
         Assert.Equal("InvalidOperationException: no map", problem.Message);
     }
@@ -130,6 +130,6 @@ public sealed class ToolsOverHttpTests : IAsyncLifetime
     [Fact]
     public void Nothing_listening_means_flightguide_is_not_running()
     {
-        Assert.Throws<AppNotRunningException>(() => new AppOverHttp(LocalPort.Free()).Get(ToolRoutes.Notes));
+        Assert.Throws<AppNotRunningException>(() => new AppOverHttp(LocalPort.Free()).Get(ToolRoutes.GuideBook));
     }
 }

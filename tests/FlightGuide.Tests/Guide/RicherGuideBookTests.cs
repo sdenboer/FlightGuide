@@ -6,8 +6,8 @@ using static FlightGuide.Tests.TestGuide;
 
 namespace FlightGuide.Tests.Guide;
 
-/// <summary>What the guide knows about a place in the notes: one fact, the year, how well known it is and whether it fits the tour.</summary>
-public class RicherNotesTests
+/// <summary>What the guide knows about a place in the guide book: one fact, the year, how well known it is and whether it fits the tour.</summary>
+public class RicherGuideBookTests
 {
     private readonly TestGuide test = new();
 
@@ -15,8 +15,8 @@ public class RicherNotesTests
     {
         test.Settings.Filters = TempData.Catalog.Resolve(new SavedFilterChoices(tour, "everything", SavedFilterChoices.Nothing.MyTours));
         test.Fly(Sample(Start, track: 0));
-        var notes = PageJson.Of(test.Guide.CurrentNotes())!;
-        return notes["around"]!.AsArray().Select(place => place!.AsObject()).Single(place => (string)place["name"]! == name);
+        var guideBook = PageJson.Of(test.Guide.CurrentGuideBook())!;
+        return guideBook["around"]!.AsArray().Select(place => place!.AsObject()).Single(place => (string)place["name"]! == name);
     }
 
     private static Place Article(double score) =>

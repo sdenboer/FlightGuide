@@ -5,8 +5,8 @@ using FlightGuide.Core.Domain.Settings;
 
 namespace FlightGuide.Core.Services.Guide;
 
-/// <summary>What the famous places in view give: all of them for the page, the few for the guide's notes, and their articles.</summary>
-internal sealed record RecommendationsResult(IReadOnlyList<FarSight> OnPage, IReadOnlyList<ListedPlace> InNotes, IReadOnlyList<Place> Articles);
+/// <summary>What the famous places in view give: all of them for the page, the few for the guide book, and their articles.</summary>
+internal sealed record RecommendationsResult(IReadOnlyList<FarSight> OnPage, IReadOnlyList<ListedPlace> InGuideBook, IReadOnlyList<Place> Articles);
 
 /// <summary>
 /// The places most worth a detour, in every direction, also to the side and behind you, where the lists along your path never look.
@@ -25,10 +25,10 @@ internal static class Recommendations
     /// <summary>With fewer places than this ahead and around you, the guide gets the famous places all around too.</summary>
     public const int FewOnTheWay = 3;
 
-    public const int MostInNotes = 3;
+    public const int MostInGuideBook = 3;
 
     /// <summary>When there is little else to say, the guide gets a few more, from all around.</summary>
-    public const int MostInNotesWhenQuiet = 5;
+    public const int MostInGuideBookWhenQuiet = 5;
 
     public const double LeastRadiusNm = 1;
     public const double MostRadiusNm = 100;
@@ -55,35 +55,35 @@ internal static class Recommendations
     {
         var picked = PickBest([.. Candidates(plane, articles, fame, listed, hidden, aroundNm, radiusNm)], fame.Rules.Recommendations, mostOnPage);
 
-        var inNotes = PickForNotes(picked, onTheWay);
+        var inGuideBook = PickForGuideBook(picked, onTheWay);
 
         return new RecommendationsResult(
-            [.. picked.OrderBy(sight => sight.Seen.DistanceNm).Select(sight => ForPage(sight, inNotes.Contains(sight)))],
-            [.. inNotes.OrderBy(sight => sight.Seen.DistanceNm).Select(sight => ForNotes(sight, fame))],
+            [.. picked.OrderBy(sight => sight.Seen.DistanceNm).Select(sight => ForPage(sight, inGuideBook.Contains(sight)))],
+            [.. inGuideBook.OrderBy(sight => sight.Seen.DistanceNm).Select(sight => ForGuideBook(sight, fame))],
             [.. picked.Select(sight => sight.Place)]);
     }
 
-    private static List<Sight> PickForNotes(List<Sight> picked, int onTheWay)
+    private static List<Sight> PickForGuideBook(List<Sight> picked, int onTheWay)
     {
-        var inNotes = picked.Where(sight => sight.Seen.IsOffTheNose(NoseHalfAngleDegrees)).Take(MostInNotes).ToList();
+        var inGuideBook = picked.Where(sight => sight.Seen.IsOffTheNose(NoseHalfAngleDegrees)).Take(MostInGuideBook).ToList();
         if (onTheWay < FewOnTheWay)
         {
-            inNotes.AddRange(picked.Except(inNotes).Take(MostInNotesWhenQuiet - inNotes.Count).ToList());
+            inGuideBook.AddRange(picked.Except(inGuideBook).Take(MostInGuideBookWhenQuiet - inGuideBook.Count).ToList());
         }
 
-        return inNotes;
+        return inGuideBook;
     }
 
-    private static FarSight ForPage(Sight sight, bool isInNotesToo)
+    private static FarSight ForPage(Sight sight, bool isInGuideBookToo)
     {
         var (place, seen) = (sight.Place, sight.Seen);
         var spot = seen.Spot.Rounded();
         return new FarSight(
-            place.Name, place.Type, place.Filter, Math.Round(seen.DistanceNm, 1), seen.Clock, seen.Compass, isInNotesToo,
+            place.Name, place.Type, place.Filter, Math.Round(seen.DistanceNm, 1), seen.Clock, seen.Compass, isInGuideBookToo,
             spot.Latitude, spot.Longitude, sight.FitsTour, place.Id, place.AtlasObscuraLink, place.Description, place.WikipediaLink);
     }
 
-    private static ListedPlace ForNotes(Sight sight, FameFilter fame) => fame.Describe(sight.Place, new ListedPlace
+    private static ListedPlace ForGuideBook(Sight sight, FameFilter fame) => fame.Describe(sight.Place, new ListedPlace
     {
         Name = sight.Place.Name,
         Type = sight.Place.Type,

@@ -16,7 +16,7 @@ public enum LookupKind
     Borders,
 }
 
-/// <summary>The lists in the notes that places are sorted into.</summary>
+/// <summary>The lists in the guide book that places are sorted into.</summary>
 public enum PlaceList
 {
     AheadNow,

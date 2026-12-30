@@ -71,7 +71,7 @@ public sealed class SettingsEditor(ISettingsStore store, ISecretStore secrets, M
 
     /// <summary>
     /// Adds a place to your picks, or takes it off again (by its id). Taking it off is not hiding it: the place goes back to
-    /// wherever the notes would have it anyway. Returns your picks.
+    /// wherever the guide book would have it anyway. Returns your picks.
     /// </summary>
     public IReadOnlyList<PickedPlace> SetPicked(PickedPlace place, bool pick)
     {
@@ -85,7 +85,7 @@ public sealed class SettingsEditor(ISettingsStore store, ISecretStore secrets, M
         return picked;
     }
 
-    /// <summary>Hides a place from the guide's notes.</summary>
+    /// <summary>Hides a place from the guide book.</summary>
     public void Hide(HiddenPlace place)
     {
         var hidden = store.Current.HiddenPlaces.Append(place).Distinct().OrderBy(other => other.Name, StringComparer.CurrentCultureIgnoreCase);

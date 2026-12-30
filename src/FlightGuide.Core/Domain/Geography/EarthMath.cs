@@ -119,7 +119,7 @@ public static class EarthMath
             return "on the line";
         }
 
-        return $"{NoteNumbers.OneDecimal(Math.Abs(sidewaysNm))} nm {(sidewaysNm > 0 ? "right" : "left")}";
+        return $"{GuideBookNumbers.OneDecimal(Math.Abs(sidewaysNm))} nm {(sidewaysNm > 0 ? "right" : "left")}";
     }
 
     /// <summary>Nautical miles from a point to a place: a point, a line (road, river) or an outline (lake, forest).</summary>

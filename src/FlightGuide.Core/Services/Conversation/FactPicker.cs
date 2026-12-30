@@ -14,26 +14,26 @@ internal static class FactPicker
 
     private static readonly string[] MostFamousFirst = ["famous", "national", "local"];
 
-    /// <summary>The places in the notes that have a Wikipedia article: near and best known first, and what fits the tour counts as one step more famous.</summary>
-    public static IReadOnlyList<ListedPlace> BestFirst(FlightNotes notes) =>
+    /// <summary>The places in the guide book that have a Wikipedia article: near and best known first, and what fits the tour counts as one step more famous.</summary>
+    public static IReadOnlyList<ListedPlace> BestFirst(GuideBook guideBook) =>
     [
-        .. InOrder(new[] { notes.PlacesBelow, notes.YourPicks, notes.Around, notes.AheadNow, notes.AheadCourse, notes.Passed, notes.NearbyTowns, notes.Recommendations }
+        .. InOrder(new[] { guideBook.PlacesBelow, guideBook.YourPicks, guideBook.Around, guideBook.AheadNow, guideBook.AheadCourse, guideBook.Passed, guideBook.NearbyTowns, guideBook.Recommendations }
             .SelectMany(list => list ?? [])
             .Where(place => place.Wikipedia == true)
-            .Concat(notes.Cities ?? [])                              // always from an article
+            .Concat(guideBook.Cities ?? [])                              // always from an article
             .DistinctBy(place => place.Name)),
     ];
 
     /// <summary>The best known places on the side the pilot asks about, with or without an article, closest first.</summary>
-    public static IReadOnlyList<ListedPlace> OnSide(FlightNotes notes, AskedSide side) =>
-        [.. InOrder(notes.EveryPlace().Where(side.Has).DistinctBy(place => place.Name)).Take(MostOnOneSide).OrderBy(place => place.DistNm)];
+    public static IReadOnlyList<ListedPlace> OnSide(GuideBook guideBook, AskedSide side) =>
+        [.. InOrder(guideBook.EveryPlace().Where(side.Has).DistinctBy(place => place.Name)).Take(MostOnOneSide).OrderBy(place => place.DistNm)];
 
     /// <summary>
     /// The places the question names, then the place the last answer was about (named most often), then the places on the side the pilot asks about, closest first, and
     /// then the rest.
     /// </summary>
-    /// <param name="bestFirst">The places in the notes, from <see cref="BestFirst"/>.</param>
-    /// <param name="knownPlaces">Every place with an article this flight: the last answer may be about one that is not in the notes any more.</param>
+    /// <param name="bestFirst">The places in the guide book, from <see cref="BestFirst"/>.</param>
+    /// <param name="knownPlaces">Every place with an article this flight: the last answer may be about one that is not in the guide book any more.</param>
     public static IEnumerable<ListedPlace> ForQuestion(
         string question, string lastAnswer, IReadOnlyList<ListedPlace> bestFirst, IEnumerable<ListedPlace> knownPlaces)
     {

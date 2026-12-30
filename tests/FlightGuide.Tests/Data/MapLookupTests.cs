@@ -184,7 +184,7 @@ public sealed class MapLookupTests : IDisposable
 
     private static IEnumerable<string> Mentioned(TourGuide guide)
     {
-        var notes = guide.CurrentNotes();
-        return new[] { notes.AheadNow, notes.AheadCourse, notes.Around, notes.Passed }.SelectMany(list => list ?? []).Select(place => place.Name);
+        var guideBook = guide.CurrentGuideBook();
+        return new[] { guideBook.AheadNow, guideBook.AheadCourse, guideBook.Around, guideBook.Passed }.SelectMany(list => list ?? []).Select(place => place.Name);
     }
 }

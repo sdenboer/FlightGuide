@@ -203,7 +203,7 @@ public class FlightPlanPartTests
     }
 
     [Fact]
-    public void A_place_you_added_stays_when_the_notes_no_longer_have_it()
+    public void A_place_you_added_stays_when_the_guide_book_no_longer_has_it()
     {
         Assert.Equal("Volendam, 27 nm · 357° · 18 min", Run("""
             setPlan([waypoint('PAM')], 'EHAM');

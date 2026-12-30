@@ -10,8 +10,8 @@ using static FlightGuide.Tests.TestGuide;
 namespace FlightGuide.Tests.Guide;
 
 /// <summary>
-/// Exploring by scrolling the map: your ticked places in view, more of them as you zoom in, none of them in the notes. A place you
-/// add to the notes goes to "Your picks", for the guide too; taking it off puts it back where it was, and it is not hidden.
+/// Exploring by scrolling the map: your ticked places in view, more of them as you zoom in, none of them in the guide book. A place you
+/// add to the guide book goes to "Your picks", for the guide too; taking it off puts it back where it was, and it is not hidden.
 /// </summary>
 public class ExploreAndPicksTests
 {
@@ -190,12 +190,12 @@ public class ExploreAndPicksTests
     }
 
     [Fact]
-    public void Explored_places_are_not_in_the_notes()
+    public void Explored_places_are_not_in_the_guide_book()
     {
         test.Fly(Sample(Start, track: 0));
 
-        var notes = test.Guide.CurrentNotes();
-        Assert.DoesNotContain("Famous Monument", test.Names(notes.AheadNow).Concat(test.Names(notes.AheadCourse)).Concat(test.Names(notes.Around)));
+        var guideBook = test.Guide.CurrentGuideBook();
+        Assert.DoesNotContain("Famous Monument", test.Names(guideBook.AheadNow).Concat(test.Names(guideBook.AheadCourse)).Concat(test.Names(guideBook.Around)));
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public class ExploreAndPicksTests
 
         test.Fly(Sample(Start, track: 0));
 
-        var pick = test.Guide.CurrentNotes().YourPicks!.Single();
+        var pick = test.Guide.CurrentGuideBook().YourPicks!.Single();
         Assert.Equal(("Famous Monument", 15.0, 6, "south", "180°T"), (pick.Name, pick.DistNm, pick.Clock, pick.Compass, pick.HdgToFly));
         Assert.Null(pick.EtaMin);                                            // behind you: no time to get there
         Assert.Equal("a3", test.Guide.CurrentMap().Picks.Single().Id);
@@ -223,7 +223,7 @@ public class ExploreAndPicksTests
 
         test.Fly(Sample(Start, track: 0));
 
-        Assert.Equal("Fort in Utrecht, Netherlands", test.Guide.CurrentNotes().YourPicks!.Single().About);
+        Assert.Equal("Fort in Utrecht, Netherlands", test.Guide.CurrentGuideBook().YourPicks!.Single().About);
         Assert.Equal("Fort in Utrecht, Netherlands", test.Guide.CurrentMap().Picks.Single().About);
         Assert.Equal("Fort in Utrecht, Netherlands", test.Guide.CurrentMap().Places.Single(marker => marker.Id == "a9").Description);
     }
@@ -235,7 +235,7 @@ public class ExploreAndPicksTests
 
         test.Fly(Sample(Start, track: 0));
 
-        Assert.Null(test.Guide.CurrentNotes().YourPicks!.Single().About);
+        Assert.Null(test.Guide.CurrentGuideBook().YourPicks!.Single().About);
         Assert.Equal("Mill in Utrecht, Netherlands", test.Guide.CurrentMap().Picks.Single().About);
     }
 
@@ -246,7 +246,7 @@ public class ExploreAndPicksTests
 
         test.Fly(Sample(Start, track: 0, speedKnots: 120));
 
-        Assert.Equal(5, test.Guide.CurrentNotes().YourPicks!.Single().EtaMin);   // 10 nm at 120 knots
+        Assert.Equal(5, test.Guide.CurrentGuideBook().YourPicks!.Single().EtaMin);   // 10 nm at 120 knots
     }
 
     [Fact]
@@ -254,18 +254,18 @@ public class ExploreAndPicksTests
     {
         test.Settings.Filters = test.Settings.Filters with { Fame = new FameThreshold(0, 0, MapWithoutArticle: true) };
         test.Fly(Sample(Start, track: 0));
-        Assert.Contains("Nearby Castle", test.Names(test.Guide.CurrentNotes().Around));
+        Assert.Contains("Nearby Castle", test.Names(test.Guide.CurrentGuideBook().Around));
 
         var nearby = new PickedPlace("c5", "Nearby Castle", "historic castle", "castles", Point(1, 90).Latitude, Point(1, 90).Longitude, true);
         editor.SetPicked(nearby, pick: true);
         test.Fly(Sample(Start, track: 0));
-        Assert.DoesNotContain("Nearby Castle", test.Names(test.Guide.CurrentNotes().Around));
-        Assert.Equal(["Nearby Castle"], test.Names(test.Guide.CurrentNotes().YourPicks));
+        Assert.DoesNotContain("Nearby Castle", test.Names(test.Guide.CurrentGuideBook().Around));
+        Assert.Equal(["Nearby Castle"], test.Names(test.Guide.CurrentGuideBook().YourPicks));
 
         editor.SetPicked(nearby, pick: false);
         test.Fly(Sample(Start, track: 0));
-        Assert.Contains("Nearby Castle", test.Names(test.Guide.CurrentNotes().Around));
-        Assert.Null(test.Guide.CurrentNotes().YourPicks);
+        Assert.Contains("Nearby Castle", test.Names(test.Guide.CurrentGuideBook().Around));
+        Assert.Null(test.Guide.CurrentGuideBook().YourPicks);
         Assert.Empty(test.Settings.Current.HiddenPlaces);
     }
 

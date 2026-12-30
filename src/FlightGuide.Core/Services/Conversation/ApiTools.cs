@@ -8,7 +8,7 @@ using FlightGuide.Core.Services.Settings;
 
 namespace FlightGuide.Core.Services.Conversation;
 
-/// <summary>The tools the AI may call in API mode: look and find (the notes come with every message), what's next, a recap and a planned tour, and web search when there is a Serper key.</summary>
+/// <summary>The tools the AI may call in API mode: look and find (the guide book comes with every message), what's next, a recap and a planned tour, and web search when there is a Serper key.</summary>
 public sealed class ApiTools(
     ILookAndFind places, IWebSearchTransport search, ISecretStore secrets, ITourGuide guide, SettingsEditor settings,
     ActivityLog? log = null)
@@ -46,14 +46,14 @@ public sealed class ApiTools(
     }
 
     /// <summary>The answer as JSON text. When something goes wrong, the AI is told in words what it was.</summary>
-    public string Run(string name, JsonObject arguments, FlightNotes notes)
+    public string Run(string name, JsonObject arguments, GuideBook guideBook)
     {
         try
         {
             JsonNode? answer = name switch
             {
-                LookName => PageJson.Of(places.Look(notes, (int?)arguments["clock"], (double?)arguments["distance_nm"])),
-                FindName => PageJson.Of(places.Find(notes, (string)arguments["name"]!)),
+                LookName => PageJson.Of(places.Look(guideBook, (int?)arguments["clock"], (double?)arguments["distance_nm"])),
+                FindName => PageJson.Of(places.Find(guideBook, (string)arguments["name"]!)),
                 WhatsNextName => guide.WhatsNext() is { } next ? PageJson.Of([next]) : JsonValue.Create("Nothing special ahead that you haven't told about yet."),
                 FlightRecapName => guide.ToldSoFar() is { Count: > 0 } told ? PageJson.Of(told) : JsonValue.Create("Nothing yet: you haven't told about any place this flight."),
                 PlanTourName => PlanTour(),

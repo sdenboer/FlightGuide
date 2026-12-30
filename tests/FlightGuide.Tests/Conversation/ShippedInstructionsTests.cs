@@ -31,7 +31,7 @@ public class ShippedInstructionsTests
     }
 
     [Fact]
-    public void Both_modes_take_the_side_from_the_notes_and_only_api_mode_gets_the_places_of_one_side()
+    public void Both_modes_take_the_side_from_the_guide_book_and_only_api_mode_gets_the_places_of_one_side()
     {
         foreach (var text in new[] { InstructionText.ForApi(Template), InstructionText.ForClaudeDesktop(Template) })
         {

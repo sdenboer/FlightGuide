@@ -121,7 +121,7 @@ internal sealed class PageServer(
     /// <summary>For tests and test flights: what the guide knows now, and a way to stop an app without a window.</summary>
     private void MapTests(WebApplication page)
     {
-        page.MapGet("/api/notes", () => Json(PageJson.Of(guide.CurrentNotes())));
+        page.MapGet("/api/notes", () => Json(PageJson.Of(guide.CurrentGuideBook())));
         page.MapPost("/api/quit", Posted(_ => { app.Stop(); return new { Stopping = true }; }));
     }
 
@@ -187,14 +187,14 @@ internal sealed class PageServer(
     private object Status()
     {
         var key = pushToTalk.State;
-        var notes = guide.CurrentNotes();
+        var guideBook = guide.CurrentGuideBook();
         var map = guide.CurrentMap();
         return new
         {
-            flight = PageJson.Of(notes),
+            flight = PageJson.Of(guideBook),
             map,
             fame = filters.Fame,
-            groups = PlaceGroups.Of(notes, map, ListWording.ToolbarPanel),
+            groups = PlaceGroups.Of(guideBook, map, ListWording.ToolbarPanel),
             ptt = key,
             pttEnabled = key.Key.Length > 0,
             usesAi = settings.Current.UseAi,

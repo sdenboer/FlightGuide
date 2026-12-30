@@ -9,7 +9,7 @@ using ModelContextProtocol.Server;
 namespace FlightGuide.ClaudeTools.Mcp;
 
 /// <summary>
-/// The guide's tools for Claude Desktop: flightguide (the guide's instructions), notes, look and find. Each one only asks the running FlightGuide app and hands its
+/// The guide's tools for Claude Desktop: flightguide (the guide's instructions), guide_book, look and find. Each one only asks the running FlightGuide app and hands its
 /// answer back unchanged. The descriptions (<see cref="ToolTexts"/>) are tried out in flight, because they decide
 /// when Claude uses each tool.
 /// </summary>
@@ -21,8 +21,8 @@ internal sealed class GuideTools(IAppConnection app)
     [McpServerTool(Name = "flightguide"), Description(ToolTexts.Instructions)]
     public CallToolResult Instructions() => Answer(ToolRoutes.Instructions);
 
-    [McpServerTool(Name = "guide_book"), Description(ToolTexts.Notes)]
-    public CallToolResult Notes() => Answer(ToolRoutes.Notes);
+    [McpServerTool(Name = "guide_book"), Description(ToolTexts.GuideBook)]
+    public CallToolResult GuideBook() => Answer(ToolRoutes.GuideBook);
 
     [McpServerTool(Name = "look"), Description(ToolTexts.Look)]
     public CallToolResult Look(

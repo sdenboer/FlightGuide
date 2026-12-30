@@ -24,7 +24,7 @@ public class TourPlacesTests
     private List<string> Around(string? tour, string fame = "national", IReadOnlyDictionary<string, CustomTour>? mine = null)
     {
         Fly(tour, fame, mine);
-        return [.. test.Names(test.Guide.CurrentNotes().Around)];
+        return [.. test.Names(test.Guide.CurrentGuideBook().Around)];
     }
 
     [Theory]
@@ -107,7 +107,7 @@ public class TourPlacesTests
         test.Places.Add([.. Enumerable.Range(0, 5).Select(i => Fitting($"Sight {i}", 90_000, 90_000, ["nature"], at: Point(30, 36 + (i * 72))))]);
 
         Fly("history");
-        test.Guide.CurrentNotes();
+        test.Guide.CurrentGuideBook();
         var shown = test.Guide.CurrentMap().Recommendations;
 
         Assert.Equal(["Fort 2", "Fort 3", "Fort 4"], shown.Where(sight => sight.Tour).Select(sight => sight.Name).Order());

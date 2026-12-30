@@ -45,7 +45,7 @@ public sealed class TourGuide : ITourGuide
     private FlightReading? latest;
     private FlightMap map = FlightMap.Empty;
     private IReadOnlyList<LatLon> flightPlan = [];
-    private IReadOnlyList<Place> recommended = [];                 // the Recommendations of the latest notes
+    private IReadOnlyList<Place> recommended = [];                 // the Recommendations of the latest guide book
 
     public TourGuide(
         IClock clock, ISettingsStore settingsStore, ISelectedFilters filterChoices, IPlaceStore placeStore, IRegionStore regionStore, FameRules fameRules,
@@ -68,7 +68,7 @@ public sealed class TourGuide : ITourGuide
     private double NowSeconds => clock.Now.ToUnixTimeMilliseconds() / 1000.0;
 
     /// <summary>The plane, or null when there is no flight. Call inside the lock.</summary>
-    private FlightReading? Plane => status == FlightNotes.OkStatus ? latest : null;
+    private FlightReading? Plane => status == GuideBook.OkStatus ? latest : null;
 
     // ----- the flight
     public void Update(FlightReading sample)
@@ -83,7 +83,7 @@ public sealed class TourGuide : ITourGuide
             }
 
             latest = sample;
-            status = FlightNotes.OkStatus;
+            status = GuideBook.OkStatus;
             ranges.Record(sample, now);
             course.Record(sample, now, SettingsInUse());
         }
@@ -125,7 +125,7 @@ public sealed class TourGuide : ITourGuide
     {
         lock (gate)
         {
-            return status == FlightNotes.OkStatus && lookups.IsDue(kind, settingsStore.Current.LookupEverySeconds.Of(kind), NowSeconds);
+            return status == GuideBook.OkStatus && lookups.IsDue(kind, settingsStore.Current.LookupEverySeconds.Of(kind), NowSeconds);
         }
     }
 
@@ -239,21 +239,21 @@ public sealed class TourGuide : ITourGuide
         });
     }
 
-    // ----- the notes and the map
-    public FlightNotes CurrentNotes()
+    // ----- the guide book and the map
+    public GuideBook CurrentGuideBook()
     {
         var updated = clock.Now.ToString("HH:mm:ss");
         lock (gate)
         {
             if (Plane is not { } plane)
             {
-                return FlightNotes.WithoutFlight(status, updated);
+                return GuideBook.WithoutFlight(status, updated);
             }
 
-            var written = new NotesWriter(plane, course, around, SettingsInUse(), filterChoices.Current, Fame())
+            var written = new GuideBookWriter(plane, course, around, SettingsInUse(), filterChoices.Current, Fame())
                 .Write(NowSeconds, updated, lookups.Problems());
             (map, recommended) = (written.Map, written.Recommended);
-            return written.Notes;
+            return written.GuideBook;
         }
     }
 
@@ -473,7 +473,7 @@ public sealed class TourGuide : ITourGuide
         }
     }
 
-    public void MarkNamed(FlightNotes notes, string answer) => MarkTold(ToldPlaces.NamedIn(answer, notes.EveryPlace()));
+    public void MarkNamed(GuideBook guideBook, string answer) => MarkTold(ToldPlaces.NamedIn(answer, guideBook.EveryPlace()));
 
     private void MarkTold(IEnumerable<ListedPlace> places)
     {

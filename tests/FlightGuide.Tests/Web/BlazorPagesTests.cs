@@ -50,10 +50,10 @@ public class BlazorPagesTests
     [Fact]
     public void Only_lists_with_places_get_a_heading()
     {
-        var notes = Notes(ahead: [new ListedPlace { Name = "Dom Tower", Type = "historic tower", DistNm = 2.1, EtaMin = 1 }]);
+        var guideBook = GuideBookWith(ahead: [new ListedPlace { Name = "Dom Tower", Type = "historic tower", DistNm = 2.1, EtaMin = 1 }]);
         var marker = new MapMarker("Dom Tower", "historic tower", "ahead_now", "churches", Wikipedia: true, 52.09, 5.12);
 
-        var group = Assert.Single(PlaceGroups.Of(notes, Plane with { Places = [marker] }));
+        var group = Assert.Single(PlaceGroups.Of(guideBook, Plane with { Places = [marker] }));
 
         Assert.Equal("Ahead", group.Title);
         var place = Assert.Single(group.Places);
@@ -65,9 +65,9 @@ public class BlazorPagesTests
     [InlineData(2.5, "2.1 nm · 3 min")]
     public void The_toolbar_panel_has_whole_minutes_and_its_own_words(double minutes, string expected)
     {
-        var notes = Notes(ahead: [new ListedPlace { Name = "Dom Tower", DistNm = 2.1, EtaMin = minutes }]);
+        var guideBook = GuideBookWith(ahead: [new ListedPlace { Name = "Dom Tower", DistNm = 2.1, EtaMin = minutes }]);
 
-        var group = Assert.Single(PlaceGroups.Of(notes, Plane, ListWording.ToolbarPanel));
+        var group = Assert.Single(PlaceGroups.Of(guideBook, Plane, ListWording.ToolbarPanel));
 
         Assert.Equal(("Ahead now", expected), (group.Title, group.Places[0].Where));
         Assert.Equal("6.0 nm · 358° · 3 min", WayThere.Text(Plane, 52.1, 5, ListWording.ToolbarPanel));
@@ -76,24 +76,24 @@ public class BlazorPagesTests
     [Fact]
     public void A_place_that_is_not_on_the_map_is_still_in_the_list()
     {
-        var notes = Notes(ahead: [new ListedPlace { Name = "Somewhere" }]);
+        var guideBook = GuideBookWith(ahead: [new ListedPlace { Name = "Somewhere" }]);
 
-        Assert.Equal("Somewhere", Assert.Single(PlaceGroups.Of(notes, FlightMap.Empty)[0].Places).Marker.Name);
+        Assert.Equal("Somewhere", Assert.Single(PlaceGroups.Of(guideBook, FlightMap.Empty)[0].Places).Marker.Name);
     }
 
     [Fact]
     public void In_every_list_but_your_picks_it_is_known_which_places_fit_the_tour()
     {
         ListedPlace[] listed = [new() { Name = "Castle", FitsTour = true }, new() { Name = "Church" }];
-        var notes = Notes(listed) with { AheadCourse = listed, Around = listed, Passed = listed };
-        FarSight Sight(string name, bool fits) => new(name, "", null, 9, 3, "east", InNotes: false, 52, 5, Tour: fits);
+        var guideBook = GuideBookWith(listed) with { AheadCourse = listed, Around = listed, Passed = listed };
+        FarSight Sight(string name, bool fits) => new(name, "", null, 9, 3, "east", InGuideBook: false, 52, 5, Tour: fits);
         var map = Plane with
         {
             Picks = [new MapPick("id", "Pick", "", null, false, 9, 3, "east", 52, 5)],
             Recommendations = [Sight("Castle", fits: true), Sight("Church", fits: false)],
         };
 
-        var groups = PlaceGroups.Of(notes, map, ListWording.ToolbarPanel);
+        var groups = PlaceGroups.Of(guideBook, map, ListWording.ToolbarPanel);
 
         Assert.Equal([false], groups[0].Places.Select(place => place.FitsTour));
         Assert.Equal(6, groups.Count);
@@ -149,5 +149,5 @@ public class BlazorPagesTests
     private static GuideStatus StatusOf(GuidePhase phase) =>
         phase switch { GuidePhase.Ready => GuideStatus.Ready, GuidePhase.Loading => GuideStatus.Loading, _ => GuideStatus.Off };
 
-    private static FlightNotes Notes(IReadOnlyList<ListedPlace> ahead) => new() { Status = FlightNotes.OkStatus, Updated = "", AheadNow = ahead };
+    private static GuideBook GuideBookWith(IReadOnlyList<ListedPlace> ahead) => new() { Status = GuideBook.OkStatus, Updated = "", AheadNow = ahead };
 }

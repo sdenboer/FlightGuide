@@ -4,13 +4,13 @@ using FlightGuide.Core.Domain.Places;
 
 namespace FlightGuide.Core.Ports.In;
 
-/// <summary>What drives the tour guide: samples from the sim in, the guide's notes out.</summary>
+/// <summary>What drives the tour guide: samples from the sim in, the guide book out.</summary>
 public interface ITourGuide
 {
     /// <summary>The latest reading of the sim, once a second.</summary>
     void Update(FlightReading sample);
 
-    /// <summary>The sim is not running (or not ready): the notes say so.</summary>
+    /// <summary>The sim is not running (or not ready): the guide book says so.</summary>
     void SimNotRunning(string status);
 
     /// <summary>The points of the flight plan in the plane's GPS, in order: the toolbar panel reads it there. Empty without a plan.</summary>
@@ -19,16 +19,16 @@ public interface ITourGuide
     /// <summary>Is it time for this lookup? How often is set in the settings.</summary>
     bool IsLookupDue(LookupKind kind);
 
-    /// <summary>Asks the databases about the area around the latest sample. A failing lookup is reported in the notes.</summary>
+    /// <summary>Asks the databases about the area around the latest sample. A failing lookup is reported in the guide book.</summary>
     void RunLookup(LookupKind kind);
 
-    FlightNotes CurrentNotes();
+    GuideBook CurrentGuideBook();
 
     /// <summary>The names the guide may say, with their language, so the voice can say them the local way.</summary>
     /// <param name="toldAbout">The places of the story or answer: map names near them count too.</param>
     IReadOnlyList<LocalName> LocalNames(IReadOnlyList<ListedPlace>? toldAbout = null);
 
-    /// <summary>The places of the latest notes with their spots, for the page's map. Empty before the first notes.</summary>
+    /// <summary>The places of the latest guide book with their spots, for the page's map. Empty before the first guide book.</summary>
     FlightMap CurrentMap();
 
     /// <summary>The place of this marker, as it is seen from the plane now. Null without a flight.</summary>
@@ -41,7 +41,7 @@ public interface ITourGuide
 
     /// <summary>
     /// The places of your ticked filters in this part of the map, to explore by scrolling: more of them the closer you zoom in.
-    /// They are only for the map; they are in no notes until you pick one.
+    /// They are only for the map; they are not in the guide book until you pick one.
     /// </summary>
     IReadOnlyList<MapMarker> Explore(MapBox box, int zoom);
 
@@ -72,8 +72,8 @@ public interface ITourGuide
     /// <summary>The guide is talking, or has just finished: this story, or an answer to the pilot when it is null. The pause starts here.</summary>
     void GuideIsTalking(Story? story);
 
-    /// <summary>The places from the notes that the guide named in this answer count as told too.</summary>
-    void MarkNamed(FlightNotes notes, string answer);
+    /// <summary>The places from the guide book that the guide named in this answer count as told too.</summary>
+    void MarkNamed(GuideBook guideBook, string answer);
 
     /// <summary>The best place ahead that the guide has not told about yet, or null when there is none.</summary>
     ListedPlace? WhatsNext();

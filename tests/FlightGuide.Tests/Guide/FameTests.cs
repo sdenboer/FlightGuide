@@ -24,7 +24,7 @@ public class FameTests
     private List<string> AroundAt(string step)
     {
         test.Settings.Filters = Catalog.Resolve(new SavedFilterChoices(null, step, SavedFilterChoices.Nothing.MyTours));
-        return test.Names(test.Guide.CurrentNotes().Around).ToList();
+        return test.Names(test.Guide.CurrentGuideBook().Around).ToList();
     }
 
     [Fact]
@@ -86,6 +86,6 @@ public class FameTests
         test.LookAround();
         AroundAt("famous");
 
-        Assert.Equal("Small Town", test.Guide.CurrentNotes().NearestTown!.Name);
+        Assert.Equal("Small Town", test.Guide.CurrentGuideBook().NearestTown!.Name);
     }
 }

@@ -64,7 +64,7 @@ public class WikipediaLinkTests
     }
 
     [Fact]
-    public void A_place_in_the_notes_links_to_the_article_that_is_found_and_else_to_the_one_the_map_names()
+    public void A_place_in_the_guide_book_links_to_the_article_that_is_found_and_else_to_the_one_the_map_names()
     {
         var found = Castle("c1", "Kasteel de Haar", Point(1, 60)) with { Wikidata = "Q1", MapArticle = new ArticleTitle("nl", "Kasteel de Haar") };
         var named = Castle("c2", "Slot Zuylen", Point(1.5, 300)) with { MapArticle = new ArticleTitle("nl", "Slot Zuylen") };
@@ -91,7 +91,7 @@ public class WikipediaLinkTests
 
     private string? LinkOf(string id)
     {
-        test.Guide.CurrentNotes();                                           // the map is drawn with the notes
+        test.Guide.CurrentGuideBook();                                           // the map is drawn with the guide book
         return test.Guide.CurrentMap().Places.Single(marker => marker.Id == id).WikipediaLink;
     }
 

@@ -24,11 +24,11 @@ internal static class SelectedPlace
         {
             var article = ArticleOf(found, places, fame);
             var hasArticle = found.HasWikipediaArticle || article is not null;
-            return fame.Describe(article, YourPicks.ForNotes(found.Name, found.Type, hasArticle, plane.SeeClosest(found.Points), isMoving));
+            return fame.Describe(article, YourPicks.ForGuideBook(found.Name, found.Type, hasArticle, plane.SeeClosest(found.Points), isMoving));
         }
 
         var seen = plane.See(new LatLon(marker.Lat, marker.Lon));
-        return YourPicks.ForNotes(marker.Name, marker.Type, marker.Wikipedia, seen, isMoving) with { Wikidata = marker.Wikidata, About = marker.Description };
+        return YourPicks.ForGuideBook(marker.Name, marker.Type, marker.Wikipedia, seen, isMoving) with { Wikidata = marker.Wikidata, About = marker.Description };
     }
 
     private static Place? ArticleOf(Place found, List<Place> places, FameFilter fame)

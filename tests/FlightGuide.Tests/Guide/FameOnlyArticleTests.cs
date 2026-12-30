@@ -6,7 +6,7 @@ using static FlightGuide.Tests.TestGuide;
 namespace FlightGuide.Tests.Guide;
 
 /// <summary>
-/// Broad Wikipedia articles (landmark, building, no type) add a place to the notes when Wikidata says they are something to see.
+/// Broad Wikipedia articles (landmark, building, no type) add a place to the guide book when Wikidata says they are something to see.
 /// The others (a club, a bank) only give the map's place of the same name its fame and its story.
 /// </summary>
 public class FameOnlyArticleTests
@@ -28,7 +28,7 @@ public class FameOnlyArticleTests
     private List<string> AroundAt(string step)
     {
         test.Settings.Filters = Catalog.Resolve(new SavedFilterChoices(null, step, SavedFilterChoices.Nothing.MyTours));
-        return test.Names(test.Guide.CurrentNotes().Around).Order().ToList();
+        return test.Names(test.Guide.CurrentGuideBook().Around).Order().ToList();
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class FameOnlyArticleTests
     {
         AroundAt("everything");
 
-        var museum = test.Guide.CurrentNotes().Around!.Single(place => place.Name == "Open Air Museum");
+        var museum = test.Guide.CurrentGuideBook().Around!.Single(place => place.Name == "Open Air Museum");
         Assert.True(museum.Wikipedia);
     }
 

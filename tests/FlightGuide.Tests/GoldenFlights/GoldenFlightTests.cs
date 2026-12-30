@@ -15,7 +15,7 @@ namespace FlightGuide.Tests.GoldenFlights;
 
 /// <summary>
 /// Recorded flights: what the app said every second, and what the guide's tools answered. The app must still say the same,
-/// second by second. After a change that is meant to change the notes, record them again: set FLIGHTGUIDE_RECORD_GOLDEN=1 and run these tests (dotnet test --filter Category=Golden),
+/// second by second. After a change that is meant to change the guide book, record them again: set FLIGHTGUIDE_RECORD_GOLDEN=1 and run these tests (dotnet test --filter Category=Golden),
 /// then look at the difference in the golden files before you keep it.
 /// </summary>
 [Trait("Category", "Golden")]
@@ -26,7 +26,7 @@ public abstract class GoldenFlightTests(string goldenFile, string fixtureFolder 
     private static bool Recording => Environment.GetEnvironmentVariable("FLIGHTGUIDE_RECORD_GOLDEN") == "1";
 
     [Fact]
-    public void Every_second_has_the_same_notes_as_recorded()
+    public void Every_second_has_the_same_guide_book_as_recorded()
     {
         var (guide, clock, tools) = GuideOverTheFixtures(fixtureFolder);
         var differences = new List<string>();
@@ -41,18 +41,18 @@ public abstract class GoldenFlightTests(string goldenFile, string fixtureFolder 
                 guide.RunLookup(kind);
             }
 
-            var notes = guide.CurrentNotes();
+            var guideBook = guide.CurrentGuideBook();
             if (Recording)
             {
-                recorded.Add(Record(step, notes, tools));
+                recorded.Add(Record(step, guideBook, tools));
                 continue;
             }
 
             var second = $"t+{clock.Seconds - 1_700_000_000:0}";
-            differences.AddRange(JsonCompare.Differences(ToNode(step.GetProperty("snapshot")), PageJson.Of(notes), second));
+            differences.AddRange(JsonCompare.Differences(ToNode(step.GetProperty("snapshot")), PageJson.Of(guideBook), second));
             if (step.TryGetProperty("tools", out var expectedTools))
             {
-                differences.AddRange(CompareTools(tools, notes, expectedTools, second));
+                differences.AddRange(CompareTools(tools, guideBook, expectedTools, second));
             }
         }
 
@@ -64,21 +64,21 @@ public abstract class GoldenFlightTests(string goldenFile, string fixtureFolder 
         Assert.True(differences.Count == 0, Summary(differences));
     }
 
-    /// <summary>One step as this app answers it: the same time, sample and tool calls, with this app's notes and answers.</summary>
-    private static string Record(JsonElement step, FlightNotes notes, ToolRunner tools)
+    /// <summary>One step as this app answers it: the same time, sample and tool calls, with this app's guide book and answers.</summary>
+    private static string Record(JsonElement step, GuideBook guideBook, ToolRunner tools)
     {
         var line = new JsonObject
         {
             ["t"] = step.GetProperty("t").GetDouble(),
             ["sample"] = ToNode(step.GetProperty("sample")),
-            ["snapshot"] = PageJson.Of(notes),
+            ["snapshot"] = PageJson.Of(guideBook),
         };
         if (step.TryGetProperty("tools", out var calls))
         {
             var answers = new JsonObject();
             foreach (var call in calls.EnumerateObject())
             {
-                answers[call.Name] = tools.Run(call.Name, notes);
+                answers[call.Name] = tools.Run(call.Name, guideBook);
             }
 
             line["tools"] = answers;
@@ -94,18 +94,18 @@ public abstract class GoldenFlightTests(string goldenFile, string fixtureFolder 
         var regions = new JsonRegionStore(TestFiles.Fixture(folder, "regions.json"));
         var filters = new SelectedFilters(catalog, new JsonActiveFiltersStore(TestFiles.Fixture(folder, "filters.json")));
         var clock = new FakeClock();
-        // Speaking up looks farther around for its stories; these flights are about the notes.
+        // Speaking up looks farther around for its stories; these flights are about the guide book.
         var settings = new FakeSettings { Current = new GuideSettings { SpeaksUp = false, HiddenPlaces = [.. TestFiles.HiddenPlaces(folder).Select(name => new HiddenPlace(name))] } };
         var guide = new TourGuide(clock, settings, filters, store, regions, FameFile.Load(), LanguagesFile.Load(), new FakeHeardStories());
         return (guide, clock, new ToolRunner(new LookAndFind(store, settings)));
     }
 
-    private static List<string> CompareTools(ToolRunner tools, FlightNotes notes, JsonElement expectedTools, string second)
+    private static List<string> CompareTools(ToolRunner tools, GuideBook guideBook, JsonElement expectedTools, string second)
     {
         var differences = new List<string>();
         foreach (var expected in expectedTools.EnumerateObject())
         {
-            var actual = tools.Run(expected.Name, notes);
+            var actual = tools.Run(expected.Name, guideBook);
             differences.AddRange(JsonCompare.Differences(ToNode(expected.Value), actual, $"{second} {expected.Name}"));
         }
 
@@ -138,17 +138,17 @@ public abstract class GoldenFlightTests(string goldenFile, string fixtureFolder 
     /// <summary>Runs a recorded tool call ("look 12 1.0", "find Dom") the way Claude Desktop would.</summary>
     private sealed class ToolRunner(LookAndFind tools)
     {
-        public JsonNode? Run(string call, FlightNotes notes)
+        public JsonNode? Run(string call, GuideBook guideBook)
         {
             var words = call.Split(' ', 3);
             if (words[0] == "find")
             {
-                return PageJson.Of(tools.Find(notes, call["find ".Length..]));
+                return PageJson.Of(tools.Find(guideBook, call["find ".Length..]));
             }
 
             int? clock = words[1] == "None" ? null : int.Parse(words[1], CultureInfo.InvariantCulture);
             double? distance = words[2] == "None" ? null : double.Parse(words[2], CultureInfo.InvariantCulture);
-            return PageJson.Of(tools.Look(notes, clock, distance));
+            return PageJson.Of(tools.Look(guideBook, clock, distance));
         }
     }
 }

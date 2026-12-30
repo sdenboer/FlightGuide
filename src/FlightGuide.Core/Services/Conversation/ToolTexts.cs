@@ -13,7 +13,7 @@ public static class ToolTexts
         "The tour guide's instructions: who you are on this flight and how to guide. "
         + "Call it before your first reply in every new chat, and follow it.";
 
-    public const string Notes =
+    public const string GuideBook =
         "Your guide book, updated live as we fly: where we are now (position, height, speed, course, country and region) and "
         + "the places ahead, around, below and just passed, with distances, clock positions, sides and ETAs. "
         + "Call it before every answer; we're moving.";

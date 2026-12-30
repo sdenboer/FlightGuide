@@ -109,7 +109,7 @@ internal sealed class SpeakingUp(
     /// <summary>Without a flight the panel has no stop button, and a long section takes ten minutes.</summary>
     private void WhileReading()
     {
-        if (guide.CurrentNotes().IsOk())
+        if (guide.CurrentGuideBook().IsOk())
         {
             Talking(null);                                       // the pause starts when the section has been read
         }

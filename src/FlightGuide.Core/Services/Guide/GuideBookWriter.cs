@@ -6,13 +6,13 @@ using FlightGuide.Core.Domain.Settings;
 
 namespace FlightGuide.Core.Services.Guide;
 
-/// <summary>The guide's notes and the page's map of one moment, made from the same lists.</summary>
+/// <summary>The guide book and the page's map of one moment, made from the same lists.</summary>
 /// <param name="Recommended">The articles of the Recommendations, for when the pilot asks for a tour.</param>
-internal sealed record WrittenNotes(FlightNotes Notes, FlightMap Map, IReadOnlyList<Place> Recommended);
+internal sealed record WrittenGuideBook(GuideBook GuideBook, FlightMap Map, IReadOnlyList<Place> Recommended);
 
-/// <summary>Writes the guide's notes and the page's map from the flight and what the lookups found.</summary>
+/// <summary>Writes the guide book and the page's map from the flight and what the lookups found.</summary>
 /// <param name="settings">With the ranges that are in use now.</param>
-internal sealed class NotesWriter(
+internal sealed class GuideBookWriter(
     FlightReading plane, CourseTracker course, Surroundings around, GuideSettings settings, ActiveFilters filters, FameFilter fame)
 {
     private const int PositionDecimals = 4;
@@ -31,49 +31,49 @@ internal sealed class NotesWriter(
         course.Course is { } degrees && Math.Abs(EarthMath.AngleDifference(degrees, plane.TrackDegrees)) <= TurnedAwayFromCourseDegrees ? degrees : null;
 
     /// <param name="lookupProblem">What is wrong with the lookups, or null.</param>
-    public WrittenNotes Write(double nowSeconds, string updated, string? lookupProblem)
+    public WrittenGuideBook Write(double nowSeconds, string updated, string? lookupProblem)
     {
         // Your picks have their own list, so the other lists leave them out, as if they were hidden (but they are not).
         var withoutPicks = settings with { HiddenPlaces = [.. settings.HiddenPlaces, .. settings.PickedPlaces.Select(pick => new HiddenPlace(pick.Name, pick.Lat, pick.Lon))] };
         var hidden = withoutPicks.Hidden();
-        var lists = new NotesListBuilder(plane, courseDegrees, nowSeconds, withoutPicks, fame).Build(around.Tracked);
+        var lists = new GuideBookListBuilder(plane, courseDegrees, nowSeconds, withoutPicks, fame).Build(around.Tracked);
         var picks = YourPicks.See(plane, settings, fame, around.ArticleOf);
         var recommended = Recommendations.Pick(
             plane, around.Famous, fame, lists.Shown, hidden, settings.AroundNowNm(plane),
             onTheWay: lists.AheadNow.Count + lists.AheadCourse.Count + lists.Around.Count,
             Recommendations.RadiusNm(settings), Recommendations.MostOnPage(settings));
 
-        var notes = WhereYouAre(nowSeconds, updated) with
+        var guideBook = WhereYouAre(nowSeconds, updated) with
         {
             LookupProblem = lookupProblem,
-            YourPicks = NullWhenEmpty(picks.InNotes),
+            YourPicks = NullWhenEmpty(picks.InGuideBook),
             AheadNow = lists.AheadNow,
             AheadCourse = lists.AheadCourse,
             Around = lists.Around,
             Passed = lists.Passed,
             // What is right below you is in "below": the guide gets no second side and distance for it. The page keeps it.
-            Recommendations = NullWhenEmpty([.. recommended.InNotes.Where(place => !around.IsBelow(place.Name, place.Wikidata))]),
+            Recommendations = NullWhenEmpty([.. recommended.InGuideBook.Where(place => !around.IsBelow(place.Name, place.Wikidata))]),
             NearbyTowns = NullWhenEmpty(NearbyTowns.Pick(plane, around.Towns, hidden, settings.NearbyTownsNm)),
             Cities = NullWhenEmpty(BigCities.Pick(plane, around.Famous, fame, hidden, settings.BigCitiesNm)),
         };
-        return new WrittenNotes(notes, DrawMap(lists, recommended, picks), recommended.Articles);
+        return new WrittenGuideBook(guideBook, DrawMap(lists, recommended, picks), recommended.Articles);
     }
 
     /// <summary>
-    /// The notes without the lists of places: the flight, and what is closest to it. Your tour may leave out towns or airports, so those
+    /// The guide book without the lists of places: the flight, and what is closest to it. Your tour may leave out towns or airports, so those
     /// have lookups of their own; the places along your path add the villages and the towns farther away.
     /// </summary>
-    private FlightNotes WhereYouAre(double nowSeconds, string updated)
+    private GuideBook WhereYouAre(double nowSeconds, string updated)
     {
         var airport = NearestTownAndAirport.Of(plane, around.Airports.Concat(around.Places), settings.AirportTypes);
-        return new FlightNotes
+        return new GuideBook
         {
-            Status = FlightNotes.OkStatus,
+            Status = GuideBook.OkStatus,
             Updated = updated,
             Lat = Math.Round(plane.Latitude, PositionDecimals),
             Lon = Math.Round(plane.Longitude, PositionDecimals),
-            AltFt = NoteNumbers.ToTens(plane.AltitudeFeet),
-            AglFt = NoteNumbers.ToTens(plane.HeightAboveGroundFeet),
+            AltFt = GuideBookNumbers.ToTens(plane.AltitudeFeet),
+            AglFt = GuideBookNumbers.ToTens(plane.HeightAboveGroundFeet),
             SpeedKt = (int)Math.Round(plane.SpeedKnots),
             OnGround = plane.OnGround ? true : null,
             OnWater = IsOnWater() ? true : null,

@@ -393,7 +393,7 @@ public class StoryPickerTests
         test.Places.Add(Article("Big Castle", 50_000, Point(1, 0)) with { Wikidata = "Q1" }, Article("Best", 40_000, Point(1.2, 0)), Article("Old Tower (Utah)", 35_000, Point(1.4, 0)));
         test.Fly(Sample(Start, 0, 110));
 
-        test.Guide.MarkNamed(test.Guide.CurrentNotes(), "That's the big castle, the best view around, next to the Old Tower.");
+        test.Guide.MarkNamed(test.Guide.CurrentGuideBook(), "That's the big castle, the best view around, next to the Old Tower.");
 
         Assert.Equal("Best", Name(test.Guide.NextStory()));
     }

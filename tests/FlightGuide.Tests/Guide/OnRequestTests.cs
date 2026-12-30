@@ -31,8 +31,8 @@ public class OnRequestTests
     /// <summary>The tool's answer, as Claude gets it.</summary>
     private JsonNode Ask(string tool)
     {
-        var notes = test.Guide.CurrentNotes();                          // they come with every message
-        return JsonNode.Parse(tools.Run(tool, [], notes))!;
+        var guideBook = test.Guide.CurrentGuideBook();                          // it comes with every message
+        return JsonNode.Parse(tools.Run(tool, [], guideBook))!;
     }
 
     private static string[] Names(JsonNode answer) => [.. answer.AsArray().Select(place => (string)place!["name"]!)];
@@ -130,7 +130,7 @@ public class OnRequestTests
         Assert.Contains("North, East", (string)Ask("accept_plan")!);
 
         Assert.Equal(["Old Pick", "North", "East"], test.Settings.Current.PickedPlaces.Select(pick => pick.Name));
-        Assert.Equal(["North", "Old Pick", "East"], test.Guide.CurrentNotes().YourPicks!.Select(pick => pick.Name));
+        Assert.Equal(["North", "Old Pick", "East"], test.Guide.CurrentGuideBook().YourPicks!.Select(pick => pick.Name));
         Assert.StartsWith("There is no plan", (string)Ask("accept_plan")!);
     }
 }

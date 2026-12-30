@@ -4,10 +4,10 @@ using FlightGuide.Core.Domain.Geography;
 namespace FlightGuide.Core.Domain.Places;
 
 /// <summary>
-/// The guide's notes: where you are and what is around you. Serialized as snake_case JSON, this is exactly what the page
-/// and Claude Desktop's notes tool get. Fields that are not there are left out (null).
+/// The guide book: where you are and what is around you. Serialized as snake_case JSON, this is exactly what the page
+/// and Claude Desktop's guide_book tool get. Fields that are not there are left out (null).
 /// </summary>
-public sealed record FlightNotes
+public sealed record GuideBook
 {
     /// <summary>The status while there is a flight.</summary>
     public const string OkStatus = "ok";
@@ -92,13 +92,13 @@ public sealed record FlightNotes
 
     public string? More { get; init; }
 
-    /// <summary>The notes while there is no flight: the sim is not running, or FlightGuide is starting.</summary>
-    public static FlightNotes WithoutFlight(string status, string updated) => new() { Status = status, Updated = updated };
+    /// <summary>The guide book while there is no flight: the sim is not running, or FlightGuide is starting.</summary>
+    public static GuideBook WithoutFlight(string status, string updated) => new() { Status = status, Updated = updated };
 
     public bool IsOk() => Status == OkStatus;
 
     /// <summary>Only the flight itself: where we are, how high, which way and the tour. For when the guide must talk about one place and no other.</summary>
-    public FlightNotes WithoutPlaces() => this with
+    public GuideBook WithoutPlaces() => this with
     {
         YourPicks = null,
         AheadNow = null,
@@ -116,7 +116,7 @@ public sealed record FlightNotes
         More = null,
     };
 
-    /// <summary>Every place that is named anywhere in the notes; those with the most details first.</summary>
+    /// <summary>Every place that is named anywhere in the guide book; those with the most details first.</summary>
     public IEnumerable<ListedPlace> EveryPlace() =>
     [
         .. new[] { YourPicks, AheadNow, AheadCourse, Around, Passed, Recommendations, Cities, NearbyTowns }.SelectMany(list => list ?? []),
@@ -126,7 +126,7 @@ public sealed record FlightNotes
     ];
 }
 
-/// <summary>One place in a list of the notes. Which of the fields are there depends on the list.</summary>
+/// <summary>One place in a list of the guide book. Which of the fields are there depends on the list.</summary>
 public sealed record ListedPlace
 {
     public required string Name { get; init; }

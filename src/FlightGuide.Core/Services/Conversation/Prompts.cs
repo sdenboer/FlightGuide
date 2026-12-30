@@ -4,7 +4,7 @@ using FlightGuide.Core.Ports;
 
 namespace FlightGuide.Core.Services.Conversation;
 
-/// <summary>What the AI is sent next to the instructions: the notes, the Wikipedia texts and the question, with the reminders a small model needs.</summary>
+/// <summary>What the AI is sent next to the instructions: the guide book, the Wikipedia texts and the question, with the reminders a small model needs.</summary>
 internal static class Prompts
 {
     private const string PointOutMarker = "[Point out]";
@@ -144,14 +144,14 @@ internal static class Prompts
         "(I hear every word you write, from the first one. So start right in the story or the answer itself, in your own voice as my guide.)";
 
     /// <param name="aboutThePlaces">What the AI must know about the places before the question; may be empty.</param>
-    public static string ForQuestion(string notesJson, string texts, string aboutThePlaces, string said, bool canSearchWeb = false)
+    public static string ForQuestion(string guideBookJson, string texts, string aboutThePlaces, string said, bool canSearchWeb = false)
     {
         var search = canSearchWeb ? $"{SearchBeforeGuessing} " : "";
-        return $"{Background(notesJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{StayOnTopicReminder} {search}{NamesReminder} {StartRightAway}";
+        return $"{Background(guideBookJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{StayOnTopicReminder} {search}{NamesReminder} {StartRightAway}";
     }
 
-    public static string ForSpeakingUp(string notesJson, string texts, Story story) =>
-        $"{Background(notesJson, texts)}{PointOutMarker}\n{JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options)}\n\n"
+    public static string ForSpeakingUp(string guideBookJson, string texts, Story story) =>
+        $"{Background(guideBookJson, texts)}{PointOutMarker}\n{JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options)}\n\n"
             + $"{ReminderFor(story)}{NamesReminder}";
 
     private static ListedPlace WithoutWhereItIs(ListedPlace place) => place with { DistNm = null, Clock = null, Side = null };
@@ -167,29 +167,29 @@ internal static class Prompts
 
     /// <summary>The request comes last: that is what a small model holds on to best.</summary>
     /// <param name="request">The text of selected_place.txt.</param>
-    public static string ForSelectedPlace(string notesJson, string text, ListedPlace place, string request)
+    public static string ForSelectedPlace(string guideBookJson, string text, ListedPlace place, string request)
     {
         var sentences = text.Length < ShortTextCharacters ? FewSentences : MoreSentences;
-        return $"{Background(notesJson, text)}{SelectedMarker}\n{JsonSerializer.Serialize(place, PageJson.Options)}\n\n{NamesReminder}\n\n"
+        return $"{Background(guideBookJson, text)}{SelectedMarker}\n{JsonSerializer.Serialize(place, PageJson.Options)}\n\n{NamesReminder}\n\n"
             + $"[Pilot]\n{request.Replace(Sentences, sentences, StringComparison.Ordinal)}";
     }
 
     public static string JustSelected(ListedPlace place) =>
         $"(You just told me about {place.Name}, the place I selected on my screen. If I ask for more, it is about that place.)\n\n";
 
-    /// <summary>Next to a question about one side: the places there, so the AI does not have to search the notes. Empty when no side is asked about.</summary>
-    public static string PlacesOnAskedSide(FlightNotes notes, string said)
+    /// <summary>Next to a question about one side: the places there, so the AI does not have to search the guide book. Empty when no side is asked about.</summary>
+    public static string PlacesOnAskedSide(GuideBook guideBook, string said)
     {
-        if (!notes.IsOk() || AskedSide.In(said) is not { } side)
+        if (!guideBook.IsOk() || AskedSide.In(said) is not { } side)
         {
             return "";
         }
 
-        var places = FactPicker.OnSide(notes, side);
+        var places = FactPicker.OnSide(guideBook, side);
         var found = places.Count == 0 ? NothingOnThatSide : JsonSerializer.Serialize(places, PageJson.Options);
         return $"{SideMarker}\n{side.Words}: {found}\n\n";
     }
 
-    private static string Background(string notesJson, string texts) =>
-        $"[Guide book]\n{notesJson}\n\n" + (texts.Length > 0 ? $"{FactsMarker}\n{texts}\n\n" : "");
+    private static string Background(string guideBookJson, string texts) =>
+        $"[Guide book]\n{guideBookJson}\n\n" + (texts.Length > 0 ? $"{FactsMarker}\n{texts}\n\n" : "");
 }

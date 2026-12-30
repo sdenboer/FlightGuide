@@ -27,7 +27,7 @@ internal sealed class Surroundings
     public IEnumerable<Place> Places => tracked.Values.Select(known => known.Place);
 
     /// <summary>
-    /// The outlines of well-known places whose filter is not ticked: a story needs to know how near they are, but they are not in the notes
+    /// The outlines of well-known places whose filter is not ticked: a story needs to know how near they are, but they are not in the guide book
     /// and not on the map.
     /// </summary>
     public IReadOnlyList<Place> StoryOutlines { get; private set; } = [];

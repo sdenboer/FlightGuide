@@ -3,12 +3,12 @@ using FlightGuide.Core.Ports.In;
 
 namespace FlightGuide.Core.Services.Conversation;
 
-/// <summary>The guide's look and find tools: places that are not in the notes.</summary>
+/// <summary>The guide's look and find tools: places that are not in the guide book.</summary>
 public interface ILookAndFind
 {
     /// <summary>What is at a clock position and distance from the plane, or right below it (no clock).</summary>
-    PlaceAnswer Look(FlightNotes notes, int? clock, double? distanceNm);
+    PlaceAnswer Look(GuideBook guideBook, int? clock, double? distanceNm);
 
     /// <summary>Where a named place is, within about 25 nm of the plane.</summary>
-    PlaceAnswer Find(FlightNotes notes, string name);
+    PlaceAnswer Find(GuideBook guideBook, string name);
 }

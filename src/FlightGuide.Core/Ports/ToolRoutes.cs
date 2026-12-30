@@ -8,7 +8,7 @@ public static class ToolRoutes
 {
     public const int PagePort = 47801;
 
-    public const string Notes = "/api/tools/notes";
+    public const string GuideBook = "/api/tools/guide-book";
 
     public const string Look = "/api/tools/look";
 

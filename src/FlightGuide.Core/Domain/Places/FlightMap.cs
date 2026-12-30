@@ -1,10 +1,11 @@
+using System.Text.Json.Serialization;
 using FlightGuide.Core.Domain.Geography;
 
 namespace FlightGuide.Core.Domain.Places;
 
 /// <summary>
-/// What the page's map draws, from the same lists as the guide's notes (so the map and the list always agree). It is for the page only:
-/// it is not part of the notes, and Claude Desktop never gets it. Without a flight, Lat and Lon are left out and there are no places.
+/// What the page's map draws, from the same lists as the guide book (so the map and the list always agree). It is for the page only:
+/// it is not part of the guide book, and Claude Desktop never gets it. Without a flight, Lat and Lon are left out and there are no places.
 /// </summary>
 public sealed record FlightMap
 {
@@ -33,12 +34,12 @@ public sealed record FlightMap
     public IReadOnlyList<MapMarker> Places { get; init; } = [];
 
     /// <summary>
-    /// Very famous places in view in every direction, off your route: the notes list "Recommendations". Their markers are in
-    /// <see cref="Places"/> too, with list recommendations. InNotes marks the ones the guide's notes have as well.
+    /// Very famous places in view in every direction, off your route: the list "Recommendations" of the guide book. Their markers are in
+    /// <see cref="Places"/> too, with list recommendations. InGuideBook marks the ones the guide book has as well.
     /// </summary>
     public IReadOnlyList<FarSight> Recommendations { get; init; } = [];
 
-    /// <summary>Your picks: the places you added to the notes from the map, with where they are from you now (list your_picks in <see cref="Places"/>).</summary>
+    /// <summary>Your picks: the places you added to the guide book from the map, with where they are from you now (list your_picks in <see cref="Places"/>).</summary>
     public IReadOnlyList<MapPick> Picks { get; init; } = [];
 
     public static FlightMap Empty { get; } = new();
@@ -61,7 +62,7 @@ internal static class MarkerLists
 public sealed record MapRanges(double AroundNm, double TrackAheadNm, double TrackWidthNm, double CourseAheadNm, double CourseWidthNm);
 
 /// <summary>
-/// One place of the notes, where it is closest to you. List is one of <see cref="MarkerLists"/>. Filter is the place's
+/// One place of the guide book, where it is closest to you. List is one of <see cref="MarkerLists"/>. Filter is the place's
 /// filter id (it names its icon); Wikipedia is true for a place with an article. Wikidata is the number of that article, for a place to explore,
 /// and WikipediaLink its page, when it is known.
 /// </summary>
@@ -91,5 +92,5 @@ public sealed record PickedPlace(
 /// line about it, when it has one.
 /// </summary>
 public sealed record FarSight(
-    string Name, string Type, string? Filter, double DistNm, int Clock, string Compass, bool InNotes, double Lat, double Lon, bool Tour = false, string? Id = null,
+    string Name, string Type, string? Filter, double DistNm, int Clock, string Compass, [property: JsonPropertyName("in_notes")] bool InGuideBook, double Lat, double Lon, bool Tour = false, string? Id = null,
     string? AtlasObscuraLink = null, string? About = null, string? WikipediaLink = null);

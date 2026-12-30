@@ -26,7 +26,7 @@ internal static class Skyline
             {
                 visible.Add(new SkylinePeak(
                     peak.Name,
-                    (int)NoteNumbers.ToTens(peak.ElevationFeet),
+                    (int)GuideBookNumbers.ToTens(peak.ElevationFeet),
                     (int)Math.Round(distanceNm),
                     seen.Clock,
                     seen.Side,

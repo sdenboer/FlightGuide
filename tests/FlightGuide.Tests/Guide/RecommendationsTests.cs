@@ -55,10 +55,10 @@ public class RecommendationsTests
             Article("v3", "Mill Three", EarthMath.Project(Utrecht, 240, 2), 31_000));
     }
 
-    private (FlightNotes Notes, FlightMap Map) FlyOverUtrecht(double heading, double heightAboveGround = 1500)
+    private (GuideBook GuideBook, FlightMap Map) FlyOverUtrecht(double heading, double heightAboveGround = 1500)
     {
         test.Fly(new FlightReading(Utrecht.Latitude, Utrecht.Longitude, heightAboveGround, heightAboveGround, heading, heading, 120, OnGround: false));
-        return (test.Guide.CurrentNotes(), test.Guide.CurrentMap());
+        return (test.Guide.CurrentGuideBook(), test.Guide.CurrentMap());
     }
 
     private static List<string> Names(IEnumerable<ListedPlace>? list) => [.. (list ?? []).Select(place => place.Name)];
@@ -136,7 +136,7 @@ public class RecommendationsTests
         test.Places.Add(Article("puncak", "Puncak Jaya", new LatLon(-4.0789, 137.1583), 900_000));
 
         test.Fly(new FlightReading(timika.Latitude, timika.Longitude, 100, 0, 302, 302, 0, OnGround: true));
-        test.Guide.CurrentNotes();
+        test.Guide.CurrentGuideBook();
 
         Assert.Equal(31.6, test.Guide.CurrentMap().Recommendations.Single(sight => sight.Name == "Puncak Jaya").DistNm, 1);
     }
@@ -146,11 +146,11 @@ public class RecommendationsTests
     {
         test.Settings.Current = test.Settings.Current with { HiddenPlaces = [new HiddenPlace("Kinderdijk"), new HiddenPlace("Rotterdam")] };
 
-        var (notes, map) = FlyOverUtrecht(heading: 225);
+        var (guideBook, map) = FlyOverUtrecht(heading: 225);
 
         Assert.DoesNotContain("Kinderdijk", Names(map));
-        Assert.DoesNotContain("Kinderdijk", Names(notes.Recommendations));
-        Assert.DoesNotContain("Rotterdam", Names(notes.Cities));
+        Assert.DoesNotContain("Kinderdijk", Names(guideBook.Recommendations));
+        Assert.DoesNotContain("Rotterdam", Names(guideBook.Cities));
     }
 
     [Fact]
@@ -161,9 +161,9 @@ public class RecommendationsTests
             new Place("m", "Kasteel Vooruit", "historic castle", PlaceSource.Map, null, [ahead], HasWikipediaArticle: true, Wikidata: "Q1"),
             Article("a", "Forward Castle", ahead, 300_000) with { Wikidata = "Q1" });
 
-        var (notes, map) = FlyOverUtrecht(heading: 90);
+        var (guideBook, map) = FlyOverUtrecht(heading: 90);
 
-        Assert.Contains("Kasteel Vooruit", Names(notes.AheadCourse).Concat(Names(notes.AheadNow)));
+        Assert.Contains("Kasteel Vooruit", Names(guideBook.AheadCourse).Concat(Names(guideBook.AheadNow)));
         Assert.DoesNotContain("Forward Castle", Names(map));
     }
 
@@ -269,11 +269,11 @@ public class RecommendationsTests
     {
         SomethingAround();
 
-        var (notes, map) = FlyOverUtrecht(heading: 90);
+        var (guideBook, map) = FlyOverUtrecht(heading: 90);
 
-        Assert.Equal(["Het Loo Palace"], Names(notes.Recommendations));
-        Assert.False(map.Recommendations.Single(sight => sight.Name == "Amsterdam").InNotes);
-        Assert.True(map.Recommendations.Single(sight => sight.Name == "Het Loo Palace").InNotes);
+        Assert.Equal(["Het Loo Palace"], Names(guideBook.Recommendations));
+        Assert.False(map.Recommendations.Single(sight => sight.Name == "Amsterdam").InGuideBook);
+        Assert.True(map.Recommendations.Single(sight => sight.Name == "Het Loo Palace").InGuideBook);
     }
 
     [Fact]
@@ -281,10 +281,10 @@ public class RecommendationsTests
     {
         SomethingAround();
 
-        var (notes, _) = FlyOverUtrecht(heading: 225);
+        var (guideBook, _) = FlyOverUtrecht(heading: 225);
 
-        Assert.DoesNotContain("Amsterdam", Names(notes.Recommendations));    // behind you
-        var kinderdijk = notes.Recommendations!.Single(place => place.Name == "Kinderdijk");
+        Assert.DoesNotContain("Amsterdam", Names(guideBook.Recommendations));    // behind you
+        var kinderdijk = guideBook.Recommendations!.Single(place => place.Name == "Kinderdijk");
         Assert.Equal((12, 22.0, "235°T"), (kinderdijk.Clock, kinderdijk.DistNm, kinderdijk.HdgToFly));       // no variation from the sim in this test
     }
 
@@ -293,24 +293,24 @@ public class RecommendationsTests
     {
         test.Places.Add([.. Enumerable.Range(0, 5).Select(i => Article($"n{i}", $"Ahead {i}", EarthMath.Project(Utrecht, 60 + (i * 14), 25), 200_000))]);
 
-        Assert.Equal(5, FlyOverUtrecht(heading: 90).Notes.Recommendations!.Count);
+        Assert.Equal(5, FlyOverUtrecht(heading: 90).GuideBook.Recommendations!.Count);
 
         SomethingAround();
-        Assert.Equal(3, FlyOverUtrecht(heading: 90).Notes.Recommendations!.Count);
+        Assert.Equal(3, FlyOverUtrecht(heading: 90).GuideBook.Recommendations!.Count);
     }
 
     // ----- the cities, for the guide only
     [Fact]
     public void The_guide_has_every_famous_ordinary_town_around_and_the_page_does_not()
     {
-        var (notes, map) = FlyOverUtrecht(heading: 90);
+        var (guideBook, map) = FlyOverUtrecht(heading: 90);
 
-        Assert.Equal(["Amsterdam", "Rotterdam", "Arnhem"], Names(notes.Cities));                             // closest first, not Baarn, and not The Hague: people visit it
-        var rotterdam = notes.Cities![1];
+        Assert.Equal(["Amsterdam", "Rotterdam", "Arnhem"], Names(guideBook.Cities));                             // closest first, not Baarn, and not The Hague: people visit it
+        var rotterdam = guideBook.Cities![1];
         Assert.Equal((26.0, 5, "west-southwest"), (rotterdam.DistNm, rotterdam.Clock, rotterdam.Compass));
         Assert.Null(rotterdam.Type);
         Assert.DoesNotContain(map.Places, marker => marker.Name is "Rotterdam" or "Arnhem");
-        Assert.DoesNotContain("Rotterdam", new[] { notes.AheadNow, notes.AheadCourse, notes.Around, notes.Passed }.SelectMany(Names));
+        Assert.DoesNotContain("Rotterdam", new[] { guideBook.AheadNow, guideBook.AheadCourse, guideBook.Around, guideBook.Passed }.SelectMany(Names));
     }
 
     [Fact]
@@ -319,7 +319,7 @@ public class RecommendationsTests
         AtFame("everything");
         test.Settings.Current = test.Settings.Current with { RecommendationsNm = 5 };
 
-        Assert.Equal(["Amsterdam", "Rotterdam", "Arnhem"], Names(FlyOverUtrecht(heading: 90).Notes.Cities));
+        Assert.Equal(["Amsterdam", "Rotterdam", "Arnhem"], Names(FlyOverUtrecht(heading: 90).GuideBook.Cities));
     }
 
     [Fact]
@@ -337,12 +337,12 @@ public class RecommendationsTests
         }
 
         test.LookAround();
-        Assert.Equal(["Course Castle"], test.Names(test.Guide.CurrentNotes().AheadCourse));
+        Assert.Equal(["Course Castle"], test.Names(test.Guide.CurrentGuideBook().AheadCourse));
 
         test.Guide.Update(TestGuide.Sample(position, track: 90));
         test.LookAround();
 
-        Assert.Empty(test.Guide.CurrentNotes().AheadCourse!);
+        Assert.Empty(test.Guide.CurrentGuideBook().AheadCourse!);
         Assert.Null(test.Guide.CurrentMap().Course);
     }
 
@@ -352,10 +352,10 @@ public class RecommendationsTests
     {
         test.Places.Add(Article("curious", "Curious Tower", EarthMath.Project(Utrecht, 45, 25), 40_000) with { AtlasObscuraSlug = "curious-tower" });
 
-        var (notes, map) = FlyOverUtrecht(heading: 90);
+        var (guideBook, map) = FlyOverUtrecht(heading: 90);
 
-        Assert.Contains("Curious Tower", Names(notes.Recommendations));
+        Assert.Contains("Curious Tower", Names(guideBook.Recommendations));
         Assert.Contains("\"atlas_obscura_link\":\"https://www.atlasobscura.com/places/curious-tower\"", JsonSerializer.Serialize(map, PageJson.Options));
-        Assert.DoesNotContain("atlas", PageJson.Of(notes)!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("atlas", PageJson.Of(guideBook)!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
     }
 }

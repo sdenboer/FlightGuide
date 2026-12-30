@@ -8,7 +8,7 @@ namespace FlightGuide.Tests.Fakes;
 /// <summary>Always flying over Utrecht, with the Dom tower around.</summary>
 internal sealed class FakeTourGuide : ITourGuide
 {
-    public FlightNotes Current { get; set; } = new()
+    public GuideBook Current { get; set; } = new()
     {
         Status = "ok",
         Updated = "12:00:00",
@@ -73,9 +73,9 @@ internal sealed class FakeTourGuide : ITourGuide
 
     public void GuideIsTalking(Story? story) => Talked.Add(story);
 
-    public void MarkNamed(FlightNotes notes, string answer) => Answers.Add(answer);
+    public void MarkNamed(GuideBook guideBook, string answer) => Answers.Add(answer);
 
-    public FlightNotes CurrentNotes() => Current;
+    public GuideBook CurrentGuideBook() => Current;
 
     public void Update(FlightReading sample)
     {

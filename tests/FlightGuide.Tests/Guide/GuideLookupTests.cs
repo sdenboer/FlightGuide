@@ -43,20 +43,20 @@ public class GuideLookupTests
     {
         FlyInCircles(300);
 
-        Assert.Equal("maneuvering", test.Guide.CurrentNotes().CourseName);
+        Assert.Equal("maneuvering", test.Guide.CurrentGuideBook().CourseName);
     }
 
     [Fact]
-    public void The_tour_is_in_the_guides_notes()
+    public void The_tour_is_in_the_guide_book()
     {
         var catalog = FilterCatalogFile.Load();
         test.Guide.Update(Sample(Start, track: 0.0));
 
         test.Settings.Filters = catalog.Resolve(SavedFilterChoices.Nothing);
-        Assert.Equal("Sightseeing: the best-known things to see", test.Guide.CurrentNotes().Tour);        // to start with
+        Assert.Equal("Sightseeing: the best-known things to see", test.Guide.CurrentGuideBook().Tour);        // to start with
 
         test.Settings.Filters = catalog.Resolve(SavedFilterChoices.Nothing with { Tour = "history" });
-        Assert.Equal("History: how old it is, who built it, who ruled, what people believed and what happened there", test.Guide.CurrentNotes().Tour);
+        Assert.Equal("History: how old it is, who built it, who ruled, what people believed and what happened there", test.Guide.CurrentGuideBook().Tour);
     }
 
     public class Schedule
@@ -135,7 +135,7 @@ public class GuideLookupTests
 
         test.Fly(Sample(Start, track: 0.0));
 
-        Assert.Equal(["Long Canyon"], test.Names(test.Guide.CurrentNotes().AheadNow));
+        Assert.Equal(["Long Canyon"], test.Names(test.Guide.CurrentGuideBook().AheadNow));
     }
 
     [Fact]
@@ -154,24 +154,24 @@ public class GuideLookupTests
     }
 
     [Fact]
-    public void A_failing_database_is_reported_in_the_notes()
+    public void A_failing_database_is_reported_in_the_guide_book()
     {
         test.Guide.Update(Sample(Start, track: 0.0, speedKnots: 100.0));
 
         test.Places.MapFailure = new IOException("down");
         RunAllLookups();
-        Assert.Equal("Map: down", test.Guide.CurrentNotes().LookupProblem);
+        Assert.Equal("Map: down", test.Guide.CurrentGuideBook().LookupProblem);
 
         test.Places.WikipediaFailure = new IOException("down");
         test.Regions.Failure = new IOException("down");
         test.Places.MapFailure = null;
         RunAllLookups();
-        Assert.Equal("Wikipedia: down; Borders: down", test.Guide.CurrentNotes().LookupProblem);
+        Assert.Equal("Wikipedia: down; Borders: down", test.Guide.CurrentGuideBook().LookupProblem);
 
         test.Places.WikipediaFailure = null;
         test.Regions.Failure = null;
         RunAllLookups();
-        Assert.Null(test.Guide.CurrentNotes().LookupProblem);
+        Assert.Null(test.Guide.CurrentGuideBook().LookupProblem);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public class GuideLookupTests
 
         RunAllLookups();
 
-        Assert.Equal("Map: not downloaded yet", test.Guide.CurrentNotes().LookupProblem);
+        Assert.Equal("Map: not downloaded yet", test.Guide.CurrentGuideBook().LookupProblem);
     }
 
     public class WhereAreYou
@@ -205,10 +205,10 @@ public class GuideLookupTests
         {
             LookUp(Gelderland);
 
-            var notes = test.Guide.CurrentNotes();
+            var guideBook = test.Guide.CurrentGuideBook();
 
-            Assert.Equal(("Netherlands", "Gelderland (province)"), (notes.Country, notes.Region));
-            Assert.Null(notes.CrossedInto);
+            Assert.Equal(("Netherlands", "Gelderland (province)"), (guideBook.Country, guideBook.Region));
+            Assert.Null(guideBook.CrossedInto);
         }
 
         [Fact]
@@ -216,10 +216,10 @@ public class GuideLookupTests
         {
             LookUp(Locality.OverTheSea);
 
-            var notes = test.Guide.CurrentNotes();
+            var guideBook = test.Guide.CurrentGuideBook();
 
-            Assert.Equal("over the sea", notes.Country);
-            Assert.Null(notes.Region);
+            Assert.Equal("over the sea", guideBook.Country);
+            Assert.Null(guideBook.Region);
         }
 
         [Fact]
@@ -230,10 +230,10 @@ public class GuideLookupTests
             LookUp(Utrecht);
             test.Clock.Advance(60);
 
-            Assert.Equal("Utrecht (province), 1 min ago", test.Guide.CurrentNotes().CrossedInto);
+            Assert.Equal("Utrecht (province), 1 min ago", test.Guide.CurrentGuideBook().CrossedInto);
 
             test.Clock.Advance(new GuideSettings().CrossedShowSeconds);
-            Assert.Null(test.Guide.CurrentNotes().CrossedInto);
+            Assert.Null(test.Guide.CurrentGuideBook().CrossedInto);
         }
 
         [Fact]
@@ -244,7 +244,7 @@ public class GuideLookupTests
 
             LookUp(Utrecht);
 
-            Assert.Null(test.Guide.CurrentNotes().CrossedInto);
+            Assert.Null(test.Guide.CurrentGuideBook().CrossedInto);
         }
 
         [Fact]
@@ -255,7 +255,7 @@ public class GuideLookupTests
 
             LookUp(Gelderland);
 
-            Assert.Null(test.Guide.CurrentNotes().Region);
+            Assert.Null(test.Guide.CurrentGuideBook().Region);
             Assert.True(test.Guide.IsLookupDue(LookupKind.Borders));
         }
 
@@ -269,12 +269,12 @@ public class GuideLookupTests
                 MapPlace("v", "Far Castle", "historic castle", Point(4.0, 180)));
             test.LookAround();
 
-            var notes = test.Guide.CurrentNotes();
+            var guideBook = test.Guide.CurrentGuideBook();
 
-            Assert.True(notes.OnGround);
-            Assert.Equal("on the ground", notes.CourseName);
-            Assert.Equal(new NearestPlace("Big Field", "aerodrome", 0.4, EarthMath.ClockPosition(90 - 123), Sides.Of(90 - 123), "KXYZ"), notes.Airport);
-            Assert.Equal(["Big Field", "Far Castle"], test.Names(notes.Around));         // 4 nm counts on the ground
+            Assert.True(guideBook.OnGround);
+            Assert.Equal("on the ground", guideBook.CourseName);
+            Assert.Equal(new NearestPlace("Big Field", "aerodrome", 0.4, EarthMath.ClockPosition(90 - 123), Sides.Of(90 - 123), "KXYZ"), guideBook.Airport);
+            Assert.Equal(["Big Field", "Far Castle"], test.Names(guideBook.Around));         // 4 nm counts on the ground
         }
 
         [Fact]
@@ -283,7 +283,7 @@ public class GuideLookupTests
             test.Places.Add(MapPlace("f", "Big Field", "aeroway aerodrome", Point(new GuideSettings().AirportNm + 1, 90)));
             test.LookAround();
 
-            Assert.Null(test.Guide.CurrentNotes().Airport);
+            Assert.Null(test.Guide.CurrentGuideBook().Airport);
         }
 
         [Fact]
@@ -295,8 +295,8 @@ public class GuideLookupTests
                 MapPlace("a", "Bigtown", "place town", Point(3.0, 90)) with { Filter = "towns" });
             test.LookAround();
 
-            var notes = test.Guide.CurrentNotes();
-            Assert.Equal(("Big Field", "Bigtown"), (notes.Airport?.Name, notes.NearestTown?.Name));
+            var guideBook = test.Guide.CurrentGuideBook();
+            Assert.Equal(("Big Field", "Bigtown"), (guideBook.Airport?.Name, guideBook.NearestTown?.Name));
         }
 
         [Fact]
@@ -308,17 +308,17 @@ public class GuideLookupTests
                 MapPlace("c", "Lone Peak", "natural peak", Point(0.5, 0)));
             test.LookAround();
 
-            Assert.Equal(new NearestPlace("Smallville", "village", 1.5, 9, "left", null), test.Guide.CurrentNotes().NearestTown);
+            Assert.Equal(new NearestPlace("Smallville", "village", 1.5, 9, "left", null), test.Guide.CurrentGuideBook().NearestTown);
         }
     }
 
     [Fact]
-    public void Notes_without_a_flight_only_say_why()
+    public void A_guide_book_without_a_flight_only_says_why()
     {
-        var notes = test.Guide.CurrentNotes();
+        var guideBook = test.Guide.CurrentGuideBook();
 
-        Assert.Equal("starting", notes.Status);
-        Assert.Null(notes.Lat);
-        Assert.False(notes.IsOk());
+        Assert.Equal("starting", guideBook.Status);
+        Assert.Null(guideBook.Lat);
+        Assert.False(guideBook.IsOk());
     }
 }

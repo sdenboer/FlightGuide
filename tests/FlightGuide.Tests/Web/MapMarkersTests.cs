@@ -4,13 +4,13 @@ using static FlightGuide.Tests.TestGuide;
 
 namespace FlightGuide.Tests.Web;
 
-/// <summary>The page's map shows the places of the notes, each with its filter and spot.</summary>
+/// <summary>The page's map shows the places of the guide book, each with its filter and spot.</summary>
 public class MapMarkersTests
 {
     private readonly TestGuide test = new();
 
     [Fact]
-    public void The_map_has_the_places_of_the_notes_with_their_filter_and_spot()
+    public void The_map_has_the_places_of_the_guide_book_with_their_filter_and_spot()
     {
         var mine = Point(1.0, 60);
         test.Places.Add(
@@ -19,10 +19,10 @@ public class MapMarkersTests
 
         test.Guide.Update(Sample(Start, track: 0.0));
         test.LookAround();
-        var notes = test.Guide.CurrentNotes();
+        var guideBook = test.Guide.CurrentGuideBook();
         var map = test.Guide.CurrentMap();
 
-        Assert.Equal(test.Names(notes.Around).Order(), map.Places.Select(place => place.Name).Order());
+        Assert.Equal(test.Names(guideBook.Around).Order(), map.Places.Select(place => place.Name).Order());
         var peak = map.Places.Single(place => place.Name == "Lone Peak");
         Assert.Equal("around", peak.List);
         Assert.Equal("peaks", peak.Filter);

@@ -1,6 +1,6 @@
 # Makes the copies that you and Claude Desktop start:
 #   artifacts\publish\FlightGuide.exe                    the app
-#   artifacts\publish\tools\FlightGuide.ClaudeTools.exe  Claude Desktop's tools (notes, look, find)
+#   artifacts\publish\tools\FlightGuide.ClaudeTools.exe  Claude Desktop's tools (guide_book, look, find)
 # Builds and tests use bin\, so they never clash with a FlightGuide that is running from here.
 # Run it again after a change you want to fly with:   powershell -ExecutionPolicy Bypass -File tools\publish.ps1   (in the root of the repository)
 $ErrorActionPreference = 'Stop'

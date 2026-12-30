@@ -26,7 +26,7 @@
                     <FluentText>@TalkLine.WithoutAi(guide)</FluentText>
                 }
             </FluentCard>
-            @if (notes.IsOk())
+            @if (guideBook.IsOk())
             {
                 <FluentCard Width="100%" Style="overflow-y: auto">
                     @if (selected is not null && !IsInAList(selected))
@@ -53,7 +53,7 @@
 </FluentGrid>
 
 @code {
-    private FlightNotes notes = null!;
+    private GuideBook guideBook = null!;
     private FlightMap map = FlightMap.Empty;
     private VoiceChatState guide = null!;
     private IReadOnlyList<PlaceGroup> groups = [];
@@ -63,12 +63,12 @@
 
     protected override Task ReadAsync()
     {
-        notes = Guide.CurrentNotes();
+        guideBook = Guide.CurrentGuideBook();
         map = Guide.CurrentMap();
         guide = VoiceChat.State();
         settings = Settings.Current;
-        groups = notes.IsOk() ? PlaceGroups.Of(notes, map) : [];
-        selected = notes.IsOk() ? WhereItIsNow(selected) : null;
+        groups = guideBook.IsOk() ? PlaceGroups.Of(guideBook, map) : [];
+        selected = guideBook.IsOk() ? WhereItIsNow(selected) : null;
         return Task.CompletedTask;
     }
 
@@ -114,8 +114,8 @@
 
     private string Over()
     {
-        var crossed = notes.CrossedInto is { } into ? $"Just crossed into {into}" : "";
-        var region = notes.Region?.Split(" (")[0] ?? "";
-        return WayThere.Join(crossed.Length > 0 ? crossed : region, crossed.Length > 0 ? "" : notes.Country ?? "");
+        var crossed = guideBook.CrossedInto is { } into ? $"Just crossed into {into}" : "";
+        var region = guideBook.Region?.Split(" (")[0] ?? "";
+        return WayThere.Join(crossed.Length > 0 ? crossed : region, crossed.Length > 0 ? "" : guideBook.Country ?? "");
     }
 }

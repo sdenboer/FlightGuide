@@ -5,7 +5,7 @@ using FlightGuide.Core.Domain.Settings;
 
 namespace FlightGuide.Core.Services.Guide;
 
-/// <summary>The four lists of the notes: ahead now, ahead on your course, around you and passed.</summary>
+/// <summary>The four lists of the guide book: ahead now, ahead on your course, around you and passed.</summary>
 /// <param name="Shown">The simple names of all of them, and of their articles.</param>
 internal sealed record PlaceListsResult(
     IReadOnlyList<ListedPlace> AheadNow,
@@ -17,7 +17,7 @@ internal sealed record PlaceListsResult(
 
 /// <summary>Sorts every known place into the lists; <see cref="ListPicker"/> then picks the ones that fit.</summary>
 /// <param name="course">The direction of the course, or null when there is none or you have turned away from it.</param>
-internal sealed class NotesListBuilder(
+internal sealed class GuideBookListBuilder(
     FlightReading plane, double? course, double nowSeconds, GuideSettings settings, FameFilter fame)
 {
     private const double PassedAtLeastSecondsAgo = 30;

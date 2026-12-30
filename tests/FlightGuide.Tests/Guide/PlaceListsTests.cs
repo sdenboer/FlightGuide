@@ -7,7 +7,7 @@ namespace FlightGuide.Tests.Guide;
 /// <summary>Fly north at 120 kt for 4 minutes, nose crabbed 5 degrees right, past some known places.</summary>
 public class PlaceListsTests
 {
-    private readonly Dictionary<int, FlightNotes> notesAtSecond = [];
+    private readonly Dictionary<int, GuideBook> guideBookAtSecond = [];
     private readonly TestGuide test = new();
 
     public PlaceListsTests()
@@ -31,10 +31,10 @@ public class PlaceListsTests
                 test.LookAround();
             }
 
-            var notes = test.Guide.CurrentNotes();           // the real app writes the notes every second
+            var guideBook = test.Guide.CurrentGuideBook();           // the real app writes the guide book every second
             if (second is 0 or 90 or 239)
             {
-                notesAtSecond[second] = notes;
+                guideBookAtSecond[second] = guideBook;
             }
 
             position = EarthMath.Project(position, 0, 120.0 / 3600);
@@ -45,14 +45,14 @@ public class PlaceListsTests
     [Fact]
     public void Around_with_clock_positions()
     {
-        Assert.Equal(["Old Mine", "Lone Peak"], test.Names(notesAtSecond[0].Around));
-        Assert.Equal(2, notesAtSecond[0].Around![1].Clock);          // 60 degrees, nose 5 degrees right
+        Assert.Equal(["Old Mine", "Lone Peak"], test.Names(guideBookAtSecond[0].Around));
+        Assert.Equal(2, guideBookAtSecond[0].Around![1].Clock);          // 60 degrees, nose 5 degrees right
     }
 
     [Fact]
     public void Duplicate_names_are_shown_once_with_the_article_flag()
     {
-        var lonePeak = notesAtSecond[0].Around![1];
+        var lonePeak = guideBookAtSecond[0].Around![1];
 
         Assert.Equal("natural peak", lonePeak.Type);
         Assert.True(lonePeak.Wikipedia);
@@ -61,31 +61,31 @@ public class PlaceListsTests
     [Fact]
     public void Ahead_on_the_track_and_on_the_course()
     {
-        Assert.Equal(["Big River", "Far Town"], test.Names(notesAtSecond[0].AheadCourse));
-        var river = notesAtSecond[90].AheadNow![0];
+        Assert.Equal(["Big River", "Far Town"], test.Names(guideBookAtSecond[0].AheadCourse));
+        var river = guideBookAtSecond[90].AheadNow![0];
         Assert.Equal(("Big River", "on the line"), (river.Name, river.OffTrack));
     }
 
     [Fact]
     public void Passed_places()
     {
-        Assert.Equal(["Old Mine"], test.Names(notesAtSecond[90].Passed));
-        Assert.Equal(["Big River", "Old Mine"], test.Names(notesAtSecond[239].Passed));
+        Assert.Equal(["Old Mine"], test.Names(guideBookAtSecond[90].Passed));
+        Assert.Equal(["Big River", "Old Mine"], test.Names(guideBookAtSecond[239].Passed));
     }
 
     [Fact]
     public void The_skyline_only_shows_peaks_ahead()
     {
-        Assert.Equal(["Big One"], notesAtSecond[0].Skyline!.Select(peak => peak.Name));
-        Assert.Equal(12, notesAtSecond[0].Skyline![0].Clock);
+        Assert.Equal(["Big One"], guideBookAtSecond[0].Skyline!.Select(peak => peak.Name));
+        Assert.Equal(12, guideBookAtSecond[0].Skyline![0].Clock);
     }
 
     [Fact]
     public void Course_and_fields()
     {
-        var notes = notesAtSecond[90];
+        var guideBook = guideBookAtSecond[90];
 
-        Assert.Equal(("north", 1.0), (notes.CourseName, notes.Straightness));
-        Assert.Null(notes.OnGround);
+        Assert.Equal(("north", 1.0), (guideBook.CourseName, guideBook.Straightness));
+        Assert.Null(guideBook.OnGround);
     }
 }

@@ -32,7 +32,7 @@ public sealed partial record GuideSettings
 
     public const int DefaultRecommendationsCount = 8;
 
-    /// <summary>The cities and towns this far around you are in the notes, whatever tour you fly.</summary>
+    /// <summary>The cities and towns this far around you are in the guide book, whatever tour you fly.</summary>
     public double NearbyTownsNm { get; init; } = 15;
 
     /// <summary>Along your general course, about 30 km.</summary>
@@ -56,10 +56,10 @@ public sealed partial record GuideSettings
     /// <summary>Places farther away than this are forgotten.</summary>
     public double ForgetNm { get; init; } = 30;
 
-    /// <summary>Places the notes never mention (the look and find tools still find them).</summary>
+    /// <summary>Places the guide book never mentions (the look and find tools still find them).</summary>
     public IReadOnlyList<HiddenPlace> HiddenPlaces { get; init; } = [];
 
-    /// <summary>Your picks: places you added to the notes from the map. They stay until you take them off.</summary>
+    /// <summary>Your picks: places you added to the guide book from the map. They stay until you take them off.</summary>
     public IReadOnlyList<PickedPlace> PickedPlaces { get; init; } = [];
 
     // Push-to-talk for Claude Desktop's voice mode: the mic stays muted unless you hold the key.

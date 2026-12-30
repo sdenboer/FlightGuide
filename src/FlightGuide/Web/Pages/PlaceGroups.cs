@@ -12,14 +12,14 @@ public sealed record ShownPlace(MapMarker Marker, string Where, string About, bo
     public string Key => $"{Marker.List}|{Marker.Name}";
 }
 
-/// <summary>Everything the list on the Flight page and on the toolbar panel shows: the guide's notes, your picks and the recommendations.</summary>
+/// <summary>Everything the list on the Flight page and on the toolbar panel shows: the guide book, your picks and the recommendations.</summary>
 internal static class PlaceGroups
 {
     private const string YourPicks = "your_picks";
     private const string Recommendations = "recommendations";
 
     /// <summary>Only the groups with places in them.</summary>
-    public static IReadOnlyList<PlaceGroup> Of(FlightNotes notes, FlightMap map, ListWording? wording = null)
+    public static IReadOnlyList<PlaceGroup> Of(GuideBook guideBook, FlightMap map, ListWording? wording = null)
     {
         wording ??= ListWording.FlightPage;
         var markers = map.Places.GroupBy(marker => (marker.List, marker.Name)).ToDictionary(same => same.Key, same => same.First());
@@ -34,10 +34,10 @@ internal static class PlaceGroups
         List<PlaceGroup> groups =
         [
             new("Your picks", [.. map.Picks.Select(pick => PickOf(pick, map, wording))]),
-            Listed(wording.AheadTitle, "ahead_now", notes.AheadNow, place => WayThere.Join(wording, WayThere.Miles(place.DistNm), Minutes(place.EtaMin))),
-            Listed("On your course", "ahead_course", notes.AheadCourse, place => DistanceAndClock(place, wording)),
-            Listed("Around you", "around", notes.Around, place => DistanceAndClock(place, wording)),
-            Listed("Passed", "passed", notes.Passed, place => place.MinAgo is { } minutes ? $"{minutes} min ago" : ""),
+            Listed(wording.AheadTitle, "ahead_now", guideBook.AheadNow, place => WayThere.Join(wording, WayThere.Miles(place.DistNm), Minutes(place.EtaMin))),
+            Listed("On your course", "ahead_course", guideBook.AheadCourse, place => DistanceAndClock(place, wording)),
+            Listed("Around you", "around", guideBook.Around, place => DistanceAndClock(place, wording)),
+            Listed("Passed", "passed", guideBook.Passed, place => place.MinAgo is { } minutes ? $"{minutes} min ago" : ""),
             new("Recommendations", [.. map.Recommendations.Select(sight => RecommendationOf(sight, map, wording))]),
         ];
         return [.. groups.Where(group => group.Places.Count > 0)];

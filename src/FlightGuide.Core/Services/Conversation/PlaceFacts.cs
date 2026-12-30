@@ -24,7 +24,7 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
     /// <summary>Only the most likely places get their history: that is one request for each place.</summary>
     private const int PlacesWithHistory = 12;
 
-    /// <summary>As far as the notes ever look for a place with an article.</summary>
+    /// <summary>As far as the guide book ever looks for a place with an article.</summary>
     private const double LookForArticlesNm = Recommendations.MostRadiusNm;
 
     /// <summary>The article of a selected place can have its spot a little further away than the place itself.</summary>
@@ -45,7 +45,7 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
     /// <summary>The place the pilot named last: its text comes first.</summary>
     private volatile string? namedByPilot;
 
-    /// <summary>The places of the story that waits for its text; often they are not in the notes. Their texts come first.</summary>
+    /// <summary>The places of the story that waits for its text; often they are not in the guide book. Their texts come first.</summary>
     private volatile IReadOnlyList<ListedPlace> waitingForStory = [];
 
     private readonly ConcurrentDictionary<string, DateTimeOffset> storyWaitsSince = new();
@@ -63,17 +63,17 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
 
     // ----- for a question
     /// <summary>The texts for what the pilot asks, one for each place; empty when there are none yet.</summary>
-    public string ForQuestion(FlightNotes notes, string question, string lastAnswer)
+    public string ForQuestion(GuideBook guideBook, string question, string lastAnswer)
     {
         var knownPlaces = known.Values.Select(entry => entry.Place).ToList();
-        var bestFirst = FactPicker.BestFirst(notes);
+        var bestFirst = FactPicker.BestFirst(guideBook);
         if (NamedPlaces.In(question, bestFirst.Concat(knownPlaces)).FirstOrDefault() is { } named)
         {
             namedByPilot = KeyOf(named);
         }
 
-        var withSide = notes.EveryPlace().Where(place => place.Side is not null).ToList();
-        string Heading(ListedPlace place) =>                         // a side the notes have is not said twice: the two could differ
+        var withSide = guideBook.EveryPlace().Where(place => place.Side is not null).ToList();
+        string Heading(ListedPlace place) =>                         // a side the guide book has is not said twice: the two could differ
             withSide.Any(listed => PlaceNames.AreSamePlace(listed.Name, listed.Wikidata, place.Name, place.Wikidata)) ? place.Name : NameAndWhereItIs(place);
 
         return TextsOf(FactPicker.ForQuestion(question, lastAnswer, bestFirst, knownPlaces), heading: Heading);
@@ -87,7 +87,7 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
     }
 
     /// <summary>
-    /// "Name (behind on the right, 2.3 nm)": a text can be about a place that is in no list of the notes, and then the AI makes up a side.
+    /// "Name (behind on the right, 2.3 nm)": a text can be about a place that is in no list of the guide book, and then the AI makes up a side.
     /// Only the name when the place is not found nearby, such as a region.
     /// </summary>
     private string NameAndWhereItIs(ListedPlace place)
@@ -153,10 +153,10 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
 
     private void FetchSelected(ListedPlace place)
     {
-        var notes = guide.CurrentNotes();
-        if (place.Wikipedia == true && notes.IsOk())
+        var guideBook = guide.CurrentGuideBook();
+        if (place.Wikipedia == true && guideBook.IsOk())
         {
-            FetchWholeText(place, new LatLon(notes.Lat!.Value, notes.Lon!.Value));
+            FetchWholeText(place, new LatLon(guideBook.Lat!.Value, guideBook.Lon!.Value));
         }
     }
 
@@ -260,7 +260,7 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
 
         try
         {
-            var hasFetched = CollectFor(guide.CurrentNotes()) || FetchRegion();
+            var hasFetched = CollectFor(guide.CurrentGuideBook()) || FetchRegion();
             lastProblem = "";
             return hasFetched ? BetweenRequests : WhenIdle;
         }
@@ -273,17 +273,17 @@ public sealed class PlaceFacts(ITourGuide guide, IPlaceStore places, IArticleTex
     }
 
     /// <returns>False when there was nothing to fetch.</returns>
-    private bool CollectFor(FlightNotes notes)
+    private bool CollectFor(GuideBook guideBook)
     {
-        if (!notes.IsOk())
+        if (!guideBook.IsOk())
         {
             return false;
         }
 
-        var bestFirst = waitingForStory.Concat(FactPicker.BestFirst(notes)).DistinctBy(KeyOf).ToList();
+        var bestFirst = waitingForStory.Concat(FactPicker.BestFirst(guideBook)).DistinctBy(KeyOf).ToList();
         lock (fetching)
         {
-            FindArticles(new LatLon(notes.Lat!.Value, notes.Lon!.Value), bestFirst, LookForArticlesNm);
+            FindArticles(new LatLon(guideBook.Lat!.Value, guideBook.Lon!.Value), bestFirst, LookForArticlesNm);
             return FetchNext(bestFirst);
         }
     }

@@ -7,7 +7,7 @@ namespace FlightGuide.Tests.Conversation;
 /// <summary>Which places a question is most likely about.</summary>
 public class FactPickerTests
 {
-    private static readonly FlightNotes Notes = new()
+    private static readonly GuideBook GuideBook = new()
     {
         Status = "ok",
         Updated = "12:00:00",
@@ -26,7 +26,7 @@ public class FactPickerTests
 
     private static string[] Pick(string question, string lastAnswer = "", params ListedPlace[] flownPast)
     {
-        var bestFirst = FactPicker.BestFirst(Notes);
+        var bestFirst = FactPicker.BestFirst(GuideBook);
         return [.. FactPicker.ForQuestion(question, lastAnswer, bestFirst, [.. bestFirst, .. flownPast]).Select(place => place.Name)];
     }
 
@@ -39,9 +39,9 @@ public class FactPickerTests
     [Fact]
     public void What_fits_the_tour_counts_as_one_step_more_famous()
     {
-        var notes = Notes with { AheadNow = null, Around = [Place("Castle", 2, 3, "national"), Place("Fort", 3, 3, "local") with { FitsTour = true }, Place("Museum", 1, 3, "local")] };
+        var guideBook = GuideBook with { AheadNow = null, Around = [Place("Castle", 2, 3, "national"), Place("Fort", 3, 3, "local") with { FitsTour = true }, Place("Museum", 1, 3, "local")] };
 
-        Assert.Equal(["Castle", "Fort", "Museum", "Far Palace"], FactPicker.BestFirst(notes).Select(place => place.Name));
+        Assert.Equal(["Castle", "Fort", "Museum", "Far Palace"], FactPicker.BestFirst(guideBook).Select(place => place.Name));
     }
 
     [Theory]
@@ -70,7 +70,7 @@ public class FactPickerTests
     }
 
     [Fact]
-    public void The_last_answer_may_be_about_a_place_that_is_not_in_the_notes_any_more()
+    public void The_last_answer_may_be_about_a_place_that_is_not_in_the_guide_book_any_more()
     {
         Assert.Equal("Old Abbey", Pick("Tell me more", "That was the Old Abbey.", Place("Old Abbey", 1, 6))[0]);
     }
@@ -91,9 +91,9 @@ public class FactPickerTests
     public void The_places_on_one_side_are_the_best_known_ones_closest_first()
     {
         var mills = Enumerable.Range(1, 6).Select(number => Place($"Mill {number}", number, clock: 9));
-        var notes = Notes with { Around = [.. mills, Place("Left Castle", 7, clock: 10, fame: "famous"), Place("Right Castle", 1, clock: 3, fame: "famous")] };
+        var guideBook = GuideBook with { Around = [.. mills, Place("Left Castle", 7, clock: 10, fame: "famous"), Place("Right Castle", 1, clock: 3, fame: "famous")] };
 
-        var onTheLeft = FactPicker.OnSide(notes, AskedSide.In("What's that on my left?")!);
+        var onTheLeft = FactPicker.OnSide(guideBook, AskedSide.In("What's that on my left?")!);
 
         Assert.Equal(["Mill 1", "Mill 2", "Mill 3", "Mill 4", "Left Castle"], onTheLeft.Select(place => place.Name));
     }
@@ -101,14 +101,14 @@ public class FactPickerTests
     [Fact]
     public void A_place_without_an_article_can_be_on_the_side_too()
     {
-        Assert.Contains("No Article", FactPicker.OnSide(Notes, AskedSide.In("What's that on my left?")!).Select(place => place.Name));
+        Assert.Contains("No Article", FactPicker.OnSide(GuideBook, AskedSide.In("What's that on my left?")!).Select(place => place.Name));
     }
 
     [Fact]
     public void Big_cities_in_the_distance_count_too()
     {
-        var notes = Notes with { Cities = [new ListedPlace { Name = "Amsterdam", DistNm = 18, Clock = 10, Fame = "famous" }] };
+        var guideBook = GuideBook with { Cities = [new ListedPlace { Name = "Amsterdam", DistNm = 18, Clock = 10, Fame = "famous" }] };
 
-        Assert.Contains("Amsterdam", FactPicker.BestFirst(notes).Select(place => place.Name));
+        Assert.Contains("Amsterdam", FactPicker.BestFirst(guideBook).Select(place => place.Name));
     }
 }

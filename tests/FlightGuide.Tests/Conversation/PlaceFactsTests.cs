@@ -144,8 +144,8 @@ public class PlaceFactsTests
         Assert.Equal(asked, articles.Asked.Count);
     }
 
-    /// <summary>Utrecht's text is collected, then it drops out of the notes; the guide still tracks it behind the plane.</summary>
-    private PlaceFacts FactsAboutAPlaceOutsideTheNotes(string side = "behind on the right", double distance = 2.3)
+    /// <summary>Utrecht's text is collected, then it drops out of the guide book; the guide still tracks it behind the plane.</summary>
+    private PlaceFacts FactsAboutAPlaceOutsideTheGuideBook(string side = "behind on the right", double distance = 2.3)
     {
         Around("Utrecht");
         var facts = Facts();
@@ -159,17 +159,17 @@ public class PlaceFactsTests
     [InlineData("behind on the right", 2.3, "Utrecht (behind on the right, 2.3 nm): About Utrecht.")]
     [InlineData("left", 12, "Utrecht (left, 12 nm): About Utrecht.")]
     [InlineData("right below", 0, "Utrecht (right below): About Utrecht.")]
-    public void A_question_gets_the_side_of_a_place_that_is_not_in_the_notes(string side, double distance, string expected)
+    public void A_question_gets_the_side_of_a_place_that_is_not_in_the_guide_book(string side, double distance, string expected)
     {
-        var facts = FactsAboutAPlaceOutsideTheNotes(side, distance);
+        var facts = FactsAboutAPlaceOutsideTheGuideBook(side, distance);
 
         Assert.StartsWith(expected, facts.ForQuestion(guide.Current, "Tell me about Utrecht", ""));
     }
 
     [Fact]
-    public void A_place_with_a_side_in_the_notes_gets_none_behind_its_name()
+    public void A_place_with_a_side_in_the_guide_book_gets_none_behind_its_name()
     {
-        var facts = FactsAboutAPlaceOutsideTheNotes();
+        var facts = FactsAboutAPlaceOutsideTheGuideBook();
         guide.Current = guide.Current with { Around = [new ListedPlace { Name = "Utrecht", DistNm = 2, Side = "right" }] };
 
         Assert.StartsWith("Utrecht: ", facts.ForQuestion(guide.Current, "Tell me about Utrecht", ""));
@@ -178,7 +178,7 @@ public class PlaceFactsTests
     [Fact]
     public void More_gets_the_side_and_speaking_up_does_not()
     {
-        var facts = FactsAboutAPlaceOutsideTheNotes();
+        var facts = FactsAboutAPlaceOutsideTheGuideBook();
         var place = new ListedPlace { Name = "Utrecht", DistNm = 1 };
 
         Assert.StartsWith("Utrecht (behind on the right, 2.3 nm): ", facts.ForMore(new Topic([place], Messages: 2, IsCertain: true), "Utrecht."));
@@ -189,7 +189,7 @@ public class PlaceFactsTests
     [Fact]
     public void A_place_the_guide_does_not_find_nearby_gets_no_side()
     {
-        var facts = FactsAboutAPlaceOutsideTheNotes();
+        var facts = FactsAboutAPlaceOutsideTheGuideBook();
         guide.Nearby.Clear();
 
         Assert.StartsWith("Utrecht: ", facts.ForQuestion(guide.Current, "Tell me about Utrecht", ""));
@@ -215,11 +215,11 @@ public class PlaceFactsTests
     }
 
     [Fact]
-    public void A_story_about_a_place_outside_the_notes_waits_for_its_text()
+    public void A_story_about_a_place_outside_the_guide_book_waits_for_its_text()
     {
         Around("Utrecht");
         places.Add(Article("Nijkerk"));
-        var story = StoryOutsideTheNotes("Nijkerk");
+        var story = StoryOutsideTheGuideBook("Nijkerk");
         var facts = Facts();
 
         Assert.False(facts.IsReadyFor(story));
@@ -234,7 +234,7 @@ public class PlaceFactsTests
     [Fact]
     public void A_story_about_a_place_without_an_article_does_not_wait_longer_than_to_find_that_out()
     {
-        var story = StoryOutsideTheNotes("Nijkerk");
+        var story = StoryOutsideTheGuideBook("Nijkerk");
         var facts = Facts();
 
         Assert.False(facts.IsReadyFor(story));
@@ -249,7 +249,7 @@ public class PlaceFactsTests
     {
         places.Add(Article("Nijkerk"));
         articles.Failure = new ArticlesNotAvailableException("no internet");
-        var story = StoryOutsideTheNotes("Nijkerk");
+        var story = StoryOutsideTheGuideBook("Nijkerk");
         var facts = Facts();
 
         Assert.False(facts.IsReadyFor(story));
@@ -262,7 +262,7 @@ public class PlaceFactsTests
         Assert.Equal("", facts.ForStory(story));
     }
 
-    private static Story StoryOutsideTheNotes(string name) => new([new ListedPlace { Name = name, DistNm = 3 }], IsFiller: true);
+    private static Story StoryOutsideTheGuideBook(string name) => new([new ListedPlace { Name = name, DistNm = 3 }], IsFiller: true);
 
     [Fact]
     public void A_map_place_goes_by_its_wikidata_number_and_not_by_its_name()

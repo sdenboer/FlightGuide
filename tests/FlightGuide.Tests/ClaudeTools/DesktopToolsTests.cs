@@ -27,20 +27,20 @@ public class DesktopToolsTests
     public DesktopToolsTests() => tools = new DesktopTools(guide, placeTools, toolUse);
 
     [Fact]
-    public void Notes_are_the_notes_of_the_guide_that_is_flying()
+    public void The_guide_book_is_that_of_the_guide_that_is_flying()
     {
-        Assert.Same(guide.Current, tools.Notes());
+        Assert.Same(guide.Current, tools.GuideBook());
         Assert.Equal(1, toolUse.Used);
     }
 
     [Fact]
-    public void Look_and_find_start_from_the_notes_of_the_guide()
+    public void Look_and_find_start_from_the_guide_book_of_the_guide()
     {
         tools.Look(3, 2.5);
         tools.Find("Dom");
 
         Assert.Equal((3, 2.5), (placeTools.Looks.Single().Clock, placeTools.Looks.Single().DistanceNm));
-        Assert.Same(guide.Current, placeTools.Looks.Single().Notes);
+        Assert.Same(guide.Current, placeTools.Looks.Single().GuideBook);
         Assert.Equal(["Dom"], placeTools.Finds);
         Assert.Equal(2, toolUse.Used);
     }

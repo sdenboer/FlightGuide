@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace FlightGuide.Tests.Panel;
 
-/// <summary>The places of the notes as the page keeps them (places.js).</summary>
+/// <summary>The places of the guide book as the page keeps them (places.js).</summary>
 public class PlacesTests
 {
     [Fact]

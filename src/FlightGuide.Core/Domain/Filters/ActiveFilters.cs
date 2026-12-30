@@ -1,6 +1,6 @@
 namespace FlightGuide.Core.Domain.Filters;
 
-/// <summary>How well known a place must be to get into the notes.</summary>
+/// <summary>How well known a place must be to get into the guide book.</summary>
 /// <param name="MinimumScore">At least this score.</param>
 /// <param name="TourMinimumScore">For a place that fits the tour: the minimum of one step lower.</param>
 /// <param name="MapWithoutArticle">Map places without a Wikipedia article count too.</param>

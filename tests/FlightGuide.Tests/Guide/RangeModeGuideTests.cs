@@ -18,13 +18,13 @@ public class RangeModeGuideTests
     private IEnumerable<string> AroundAfterFlyingAt(double heightFeet)
     {
         test.Fly(Flying(heightFeet));
-        return test.Names(test.Guide.CurrentNotes().Around);
+        return test.Names(test.Guide.CurrentGuideBook().Around);
     }
 
     private MapRanges? RangesAfterFlying()
     {
         test.Guide.Update(Flying(1000));
-        test.Guide.CurrentNotes();
+        test.Guide.CurrentGuideBook();
         return test.Guide.CurrentMap().Ranges;
     }
 

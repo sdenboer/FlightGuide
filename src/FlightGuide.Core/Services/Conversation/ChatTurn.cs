@@ -31,7 +31,7 @@ public sealed partial class ChatTurn(
     /// <summary>A tool's answer in the log is cut off after this many characters.</summary>
     private const int LongestToolResultInLog = 2000;
 
-    private readonly List<(string Role, string Text)> history = [];       // plain text only: notes and tool results are not kept
+    private readonly List<(string Role, string Text)> history = [];       // plain text only: guide book and tool results are not kept
     private readonly Lock cuttingOff = new();
     private int interruptions;                                            // how often the pilot pressed the key, or the button on a place
     private int answeringSince;                                           // the latest of those when the question was asked
@@ -118,18 +118,18 @@ public sealed partial class ChatTurn(
             return "";                                               // without the article the AI would tell from memory
         }
 
-        var notes = speakingUp ? guide.CurrentNotes().WithoutPlaces() : guide.CurrentNotes();         // else it tells about a place nearby
-        var notesJson = JsonOf(notes);
+        var guideBook = speakingUp ? guide.CurrentGuideBook().WithoutPlaces() : guide.CurrentGuideBook();         // else it tells about a place nearby
+        var guideBookJson = JsonOf(guideBook);
         var speech = StartAnswer(mayStaySilent: speakingUp, story is null ? null : () => OpeningOf(story), story?.Places);
-        var prompt = story is null ? QuestionPrompt(notes, notesJson, said) : Prompts.ForSpeakingUp(notesJson, storyTexts, story);
+        var prompt = story is null ? QuestionPrompt(guideBook, guideBookJson, said) : Prompts.ForSpeakingUp(guideBookJson, storyTexts, story);
         justSelected = null;
-        Ask([.. history.Select(Message), new PilotMessage(prompt)], notes, speech, speakingUp ? [] : toolbox.Definitions(), MaxToolRounds, mayStaySilent: speakingUp);
+        Ask([.. history.Select(Message), new PilotMessage(prompt)], guideBook, speech, speakingUp ? [] : toolbox.Definitions(), MaxToolRounds, mayStaySilent: speakingUp);
         WasTooLate = speech.IsTooLate;
         if (speech.Text.Length > 0)
         {
             if (!speakingUp)
             {
-                guide.MarkNamed(notes, NameMarkup.Plain(speech.Text));
+                guide.MarkNamed(guideBook, NameMarkup.Plain(speech.Text));
             }
 
             Remember(speakingUp ? "(You spoke up)" : said, speech.Text);
@@ -144,16 +144,16 @@ public sealed partial class ChatTurn(
     /// </summary>
     private string TellMore(string said, string lastAnswer)
     {
-        var notes = guide.CurrentNotes();
-        var notesJson = JsonOf(notes.WithoutPlaces());
+        var guideBook = guide.CurrentGuideBook();
+        var guideBookJson = JsonOf(guideBook.WithoutPlaces());
         var speech = StartAnswer(mayStaySilent: false);
         var texts = facts?.ForMore(topic, NameMarkup.Plain(lastAnswer)) ?? "";
-        var prompt = Prompts.ForQuestion(notesJson, texts, Prompts.GoOn, said);
+        var prompt = Prompts.ForQuestion(guideBookJson, texts, Prompts.GoOn, said);
         justSelected = null;
-        Ask([.. history.TakeLast(topic.Messages).Select(Message), new PilotMessage(prompt)], notes, speech, toolbox.Definitions(), MaxToolRounds, mayStaySilent: false);
+        Ask([.. history.TakeLast(topic.Messages).Select(Message), new PilotMessage(prompt)], guideBook, speech, toolbox.Definitions(), MaxToolRounds, mayStaySilent: false);
         if (speech.Text.Length > 0)
         {
-            guide.MarkNamed(notes, NameMarkup.Plain(speech.Text));
+            guide.MarkNamed(guideBook, NameMarkup.Plain(speech.Text));
             Remember(said, speech.Text);
             topic = topic with { Messages = topic.Messages + MessagesInOneExchange };
         }
@@ -183,9 +183,9 @@ public sealed partial class ChatTurn(
         }
         else
         {
-            var notes = guide.CurrentNotes().WithoutPlaces();
-            var prompt = Prompts.ForSelectedPlace(JsonOf(notes), text, place, instructionFiles.ForSelectedPlace());
-            Ask([new PilotMessage(prompt)], notes, speech, toolbox.Definitions(), maxToolRounds: 0, mayStaySilent: false);
+            var guideBook = guide.CurrentGuideBook().WithoutPlaces();
+            var prompt = Prompts.ForSelectedPlace(JsonOf(guideBook), text, place, instructionFiles.ForSelectedPlace());
+            Ask([new PilotMessage(prompt)], guideBook, speech, toolbox.Definitions(), maxToolRounds: 0, mayStaySilent: false);
         }
 
         if (speech.Text.Length > 0)
@@ -212,10 +212,10 @@ public sealed partial class ChatTurn(
     /// <summary>What the pilot would have said instead of pressing the button.</summary>
     public static string QuestionAbout(ListedPlace place) => $"Tell me about {place.Name}.";
 
-    private string JsonOf(FlightNotes notes)
+    private string JsonOf(GuideBook guideBook)
     {
-        var json = PageJson.Of(notes)!.ToJsonString(PageJson.Options);
-        log.Detail($"notes sent: {json}");
+        var json = PageJson.Of(guideBook)!.ToJsonString(PageJson.Options);
+        log.Detail($"guide book sent: {json}");
         return json;
     }
 
@@ -242,28 +242,28 @@ public sealed partial class ChatTurn(
         return opening;
     }
 
-    private string QuestionPrompt(FlightNotes notes, string notesJson, string said)
+    private string QuestionPrompt(GuideBook guideBook, string guideBookJson, string said)
     {
         var lastTold = justSelected?.Name ?? NameMarkup.Plain(LastAnswer() ?? "");
-        var texts = facts?.ForQuestion(notes, said, lastTold) ?? "";
+        var texts = facts?.ForQuestion(guideBook, said, lastTold) ?? "";
         var aboutSelected = justSelected is null ? "" : Prompts.JustSelected(justSelected);
         var onlyFromTheTexts = texts.Length > 0 ? Prompts.OnlyFromTheTexts : "";
-        var aboutThePlaces = aboutSelected + Prompts.PlacesOnAskedSide(notes, said) + onlyFromTheTexts;
-        return Prompts.ForQuestion(notesJson, texts, aboutThePlaces, said, toolbox.CanSearchWeb);
+        var aboutThePlaces = aboutSelected + Prompts.PlacesOnAskedSide(guideBook, said) + onlyFromTheTexts;
+        return Prompts.ForQuestion(guideBookJson, texts, aboutThePlaces, said, toolbox.CanSearchWeb);
     }
 
     /// <param name="tools">None for a region story: with tools a small model says "let me look", and that is then the whole story.</param>
     private void Ask(
-        List<ChatMessage> messages, FlightNotes notes, SpokenAnswer speech, IReadOnlyList<ChatTool> tools, int maxToolRounds, bool mayStaySilent)
+        List<ChatMessage> messages, GuideBook guideBook, SpokenAnswer speech, IReadOnlyList<ChatTool> tools, int maxToolRounds, bool mayStaySilent)
     {
-        var summary = Converse(messages, notes, speech, tools, maxToolRounds);
+        var summary = Converse(messages, guideBook, speech, tools, maxToolRounds);
         speech.Finish();
         LogAnswer(summary, speech, isEmptyOnPurpose: mayStaySilent);
     }
 
     /// <summary>Asks the AI, and runs the tools it calls, until it is done. What it says goes to the voice as it comes in.</summary>
     private TurnSummary Converse(
-        List<ChatMessage> messages, FlightNotes notes, SpokenAnswer speech, IReadOnlyList<ChatTool> tools, int maxToolRounds)
+        List<ChatMessage> messages, GuideBook guideBook, SpokenAnswer speech, IReadOnlyList<ChatTool> tools, int maxToolRounds)
     {
         var now = settings.Current;
         var ai = now.Ai() ?? throw new InvalidOperationException("The guide is not in API mode.");
@@ -291,7 +291,7 @@ public sealed partial class ChatTurn(
 
             toolsUsed.AddRange(reply.ToolCalls.Select(call => call.Name));
             speech.DropUnfinishedSentence();
-            messages.Add(new ToolRound(reply, speech.SaidThisRound, reply.ToolCalls.Select(call => Run(call, notes)).ToList()));
+            messages.Add(new ToolRound(reply, speech.SaidThisRound, reply.ToolCalls.Select(call => Run(call, guideBook)).ToList()));
         }
     }
 
@@ -371,10 +371,10 @@ public sealed partial class ChatTurn(
         return answer;
     }
 
-    private ToolResult Run(ToolCall call, FlightNotes notes)
+    private ToolResult Run(ToolCall call, GuideBook guideBook)
     {
         var startedAt = clock.Now;
-        var answer = toolbox.Run(call.Name, call.Arguments, notes);
+        var answer = toolbox.Run(call.Name, call.Arguments, guideBook);
         log.Detail($"tool {call.Name}: took {Seconds(clock.Now - startedAt)}, answered {answer.Length} characters");
         log.Conversation($"tool {call.Name} answered: {(answer.Length > LongestToolResultInLog ? answer[..LongestToolResultInLog] + "…" : answer)}");
         return new ToolResult(call, answer);
