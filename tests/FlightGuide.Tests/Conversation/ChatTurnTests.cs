@@ -24,11 +24,14 @@ public class ChatTurnTests
 
     public ChatTurnTests() => secrets.Keys["CLAUDE_API_KEY"] = "sk-test";
 
-    private ChatTurn ConversationWith(FakeClaude claude, IWebSearchTransport? search = null, PlaceFacts? facts = null)
+    private ChatTurn ConversationWith(FakeClaude claude, IWebSearchTransport? search = null, PlaceFacts? facts = null) =>
+        ConversationWith(claude.AsChatModels(), search, facts);
+
+    private ChatTurn ConversationWith(Dictionary<GuideAi, IChatModel> chatModels, IWebSearchTransport? search = null, PlaceFacts? facts = null)
     {
         var toolbox = new ApiTools(placeTools, search ?? new FakeSearch(""), secrets, guide, new SettingsEditor(settings, secrets, FakeModelCatalog.NoChoices));
         var log = new ActivityLog(clock, logLines);
-        return new ChatTurn(claude.AsChatModels(), secrets, toolbox, guide, voice, settings, new FakeInstructions(), log, clock, facts: facts);
+        return new ChatTurn(chatModels, secrets, toolbox, guide, voice, settings, new FakeInstructions(), log, clock, facts: facts);
     }
 
     /// <summary>The Dom Tower is around, and its Wikipedia text has been collected.</summary>
@@ -97,10 +100,7 @@ public class ChatTurnTests
     {
         settings.Current = settings.Current with { GuideMode = mode, Sassy = true };
         var ai = new RecordingChat();
-        var toolbox = new ApiTools(placeTools, new FakeSearch(""), secrets, guide, new SettingsEditor(settings, secrets, FakeModelCatalog.NoChoices));
-        var chat = new ChatTurn(
-            new Dictionary<GuideAi, IChatModel> { [settings.Current.Ai()!] = ai }, secrets, toolbox, guide, voice, settings, new FakeInstructions(),
-            new ActivityLog(clock, logLines), clock);
+        var chat = ConversationWith(new Dictionary<GuideAi, IChatModel> { [settings.Current.Ai()!] = ai });
 
         chat.Turn("What's that?");
 

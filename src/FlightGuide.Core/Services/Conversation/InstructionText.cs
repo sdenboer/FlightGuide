@@ -13,8 +13,7 @@ public static class InstructionText
 
     private const string Pilot = "{pilot}";
 
-    /// <summary>A line with {pilot} is about the pilot's name: it says the name, or is left out when there is none.</summary>
-    /// <remarks>Claude Desktop has no sassy guide.</remarks>
+    /// <summary>Claude Desktop has no sassy guide.</summary>
     public static string ForClaudeDesktop(string template, string pilotName = "") =>
         WithName(Tone(For(template, keep: DesktopMarker, drop: ApiMarker), isSassy: false), pilotName);
 
@@ -33,6 +32,7 @@ public static class InstructionText
         .Where(line => !line.StartsWith(drop, StringComparison.Ordinal))
         .Select(line => line.StartsWith(keep, StringComparison.Ordinal) ? line[keep.Length..] : line);
 
+    /// <summary>A line with {pilot} is about the pilot's name: it says the name, or is left out when there is none.</summary>
     private static string WithName(IEnumerable<string> lines, string pilotName)
     {
         var named = lines

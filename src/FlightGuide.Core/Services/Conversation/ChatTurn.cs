@@ -252,8 +252,8 @@ public sealed partial class ChatTurn(
         var texts = facts?.ForQuestion(guideBook, said, lastTold) ?? "";
         var aboutSelected = justSelected is null ? "" : Prompts.JustSelected(justSelected);
         var isSassy = settings.Current.IsSassy();
-        var onlyFromTheTexts = texts.Length == 0 ? "" : isSassy ? SassyPrompts.OnlyFromTheTexts : Prompts.OnlyFromTheTexts;
-        var aboutThePlaces = aboutSelected + Prompts.PlacesOnAskedSide(guideBook, said) + onlyFromTheTexts;
+        var onlyFromTheTexts = isSassy ? SassyPrompts.OnlyFromTheTexts : Prompts.OnlyFromTheTexts;
+        var aboutThePlaces = aboutSelected + Prompts.PlacesOnAskedSide(guideBook, said) + (texts.Length > 0 ? onlyFromTheTexts : "");
         return Prompts.ForQuestion(guideBookJson, texts, aboutThePlaces, said, toolbox.CanSearchWeb, isSassy);
     }
 

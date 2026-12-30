@@ -54,10 +54,13 @@ internal static class Prompts
         + "Nothing from memory, also when you're sure of it: no extra dates, names, numbers, causes or details. When that runs out, just stop, without saying so. "
         + "Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or the guide book, or how much you know.)\n\n";
 
-    /// <summary>Next to every other question that comes with texts: the same rule in the long instructions is forgotten too often.</summary>
-    public const string OnlyFromTheTexts =
+    /// <summary>Without the closing bracket, so the sassy guide can add to it.</summary>
+    public const string OnlyFromTheTextsRule =
         "(If you tell something about a place, all of it must be in [Facts], the guide book or a tool's answer. "
-        + "Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.)\n\n";
+        + "Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.";
+
+    /// <summary>Next to every other question that comes with texts: the same rule in the long instructions is forgotten too often.</summary>
+    public const string OnlyFromTheTexts = OnlyFromTheTextsRule + ")\n\n";
 
     /// <summary>
     /// FlightGuide says where a sight is, from the place where you are when the voice starts: by then the AI's words would be old.
@@ -152,9 +155,12 @@ internal static class Prompts
         return $"{Background(guideBookJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{reminders}";
     }
 
-    public static string ForSpeakingUp(string guideBookJson, string texts, Story story, bool isSassy = false) =>
-        $"{Background(guideBookJson, texts)}{PointOutMarker}\n{JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options)}\n\n"
-            + (isSassy ? $"{SassyReminderFor(story)}{SassyPrompts.LastNamesReminder}" : $"{ReminderFor(story)}{NamesReminder}");
+    public static string ForSpeakingUp(string guideBookJson, string texts, Story story, bool isSassy = false)
+    {
+        var places = JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options);
+        var reminders = isSassy ? $"{SassyReminderFor(story)}{SassyPrompts.LastNamesReminder}" : $"{ReminderFor(story)}{NamesReminder}";
+        return $"{Background(guideBookJson, texts)}{PointOutMarker}\n{places}\n\n{reminders}";
+    }
 
     private static ListedPlace WithoutWhereItIs(ListedPlace place) => place with { DistNm = null, Clock = null, Side = null };
 
@@ -178,7 +184,7 @@ internal static class Prompts
 
     /// <summary>The request comes last: that is what a small model holds on to best.</summary>
     /// <param name="request">The text of selected_place.txt, or its sassy one.</param>
-    public static string ForSelectedPlace(string guideBookJson, string text, ListedPlace place, string request, bool isSassy = false)
+    public static string ForSelectedPlace(string guideBookJson, string text, ListedPlace place, string request, bool isSassy)
     {
         var sentences = text.Length < ShortTextCharacters ? FewSentences : MoreSentences;
         var names = isSassy ? SassyPrompts.LastNamesReminder : NamesReminder;
