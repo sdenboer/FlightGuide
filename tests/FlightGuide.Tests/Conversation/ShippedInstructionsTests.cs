@@ -57,6 +57,16 @@ public class ShippedInstructionsTests
     }
 
     [Fact]
+    public void The_instructions_and_tool_texts_never_say_notes()
+    {
+        var toolTexts = typeof(ToolTexts).GetFields().Select(field => (string)field.GetRawConstantValue()!);
+        foreach (var text in toolTexts.Append(Template).Append(new InstructionsInTheExe().ForSelectedPlace()))
+        {
+            Assert.DoesNotContain("notes", text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
     public void No_marker_is_left_in_either_mode()
     {
         foreach (var text in new[] { InstructionText.ForApi(Template), InstructionText.ForClaudeDesktop(Template) })

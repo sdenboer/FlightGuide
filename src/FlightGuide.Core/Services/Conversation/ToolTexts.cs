@@ -14,13 +14,13 @@ public static class ToolTexts
         + "Call it before your first reply in every new chat, and follow it.";
 
     public const string Notes =
-        "The tour guide's notes: where we are now (position, height, speed, course, country and region) and "
+        "Your guide book, updated live as we fly: where we are now (position, height, speed, course, country and region) and "
         + "the places ahead, around, below and just passed, with distances, clock positions, sides and ETAs. "
         + "Call it before every answer; we're moving.";
 
     public const string Look =
         "What's at a clock position and distance from the plane, or right below it (no arguments). "
-        + "Use when the pilot asks about something that isn't in the notes, like "
+        + "Use when the pilot asks about something that isn't in the guide book, like "
         + "\"what's that road below me?\" or \"what's that village at my two o'clock?\". "
         + "Returns the nearest places to that spot, with distance, clock position and side of the plane.";
 
@@ -31,7 +31,7 @@ public static class ToolTexts
     public const string Find =
         "Where a named place is, within about 25 nm: distance, clock position "
         + "and side of the plane. Use for \"where's the Vecht?\" or \"can we see Amersfoort from here?\" "
-        + "when it isn't in the notes, and before saying where any place I name is. "
+        + "when it isn't in the guide book, and before saying where any place I name is. "
         + "When no name matches, it gives names spelled close to it (close_spelling): "
         + "speech recognition often gets local names a little wrong.";
 
@@ -55,6 +55,6 @@ public static class ToolTexts
         + "Only after plan_tour, and only when the pilot says yes to that plan.";
 
     public const string WebSearch =
-        "Search the web for anything the pilot asks that the notes and [Facts] don't answer: facts and figures, "
+        "Search the web for anything the pilot asks that the guide book and [Facts] don't answer: facts and figures, "
         + "news, opening hours. Returns the top results as short snippets.";
 }

@@ -21,8 +21,8 @@ internal static class Prompts
 
     /// <summary>Said here and not in the long instructions: a small model otherwise names a place from the other side.</summary>
     private const string NothingOnThatSide =
-        "no place in the notes. Use look with that clock position. If that finds nothing either, say you can't spot anything special there. "
-        + "Never say that a place from the notes is on this side.";
+        "no place in the guide book. Use look with that clock position. If that finds nothing either, say you can't spot anything special there. "
+        + "Never say that a place from the guide book is on this side.";
 
     /// <summary>
     /// Next to each question, because a small model forgets the rule at the end of the long instructions:
@@ -43,7 +43,7 @@ internal static class Prompts
 
     /// <summary>Only with web search, next to a question: a small model otherwise stays vague instead of searching.</summary>
     public const string SearchBeforeGuessing =
-        "(If [Facts] and the notes don't answer my question, use web_search at once. Don't guess, stay vague or offer to look it up.)";
+        "(If [Facts] and the guide book don't answer my question, use web_search at once. Don't guess, stay vague or offer to look it up.)";
 
     /// <summary>
     /// Next to "tell me more": a small model otherwise goes on to the next place, or makes up the rest when the text runs out. It has to say
@@ -52,11 +52,11 @@ internal static class Prompts
     public const string GoOn =
         "(Go on about what you just told me. Don't switch to another place. Everything you tell about a place must be in [Facts]: pick what you haven't told me yet. "
         + "Nothing from memory, also when you're sure of it: no extra dates, names, numbers, causes or details. When that runs out, just stop, without saying so. "
-        + "Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or notes, or how much you know.)\n\n";
+        + "Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or the guide book, or how much you know.)\n\n";
 
     /// <summary>Next to every other question that comes with texts: the same rule in the long instructions is forgotten too often.</summary>
     public const string OnlyFromTheTexts =
-        "(If you tell something about a place, all of it must be in [Facts], the notes or a tool's answer. "
+        "(If you tell something about a place, all of it must be in [Facts], the guide book or a tool's answer. "
         + "Nothing from memory, also when you're sure of it: no extra names, dates, numbers, causes or details.)\n\n";
 
     /// <summary>
@@ -70,7 +70,7 @@ internal static class Prompts
         + "[Facts] that a passenger would still remember tonight. Only when [Facts] says what it looks like from outside, "
         + "its colour, shape, height or towers, start with that, so I can pick it out. Otherwise say nothing about its looks. "
         + "One or two sentences in all, in your own spoken words, and everything from [Facts], no stronger than the text. "
-        + "Nothing true to tell? Then answer with just SKIP. Never mention facts, notes or a text.)\n\n";
+        + "Nothing true to tell? Then answer with just SKIP. Never mention facts, the guide book or a text.)\n\n";
 
     /// <summary>For two sights at once. Their names are written out: otherwise a small model leaves them out, or tells about only one.</summary>
     private static string TwoSightsReminder(string first, string second) =>
@@ -80,7 +80,7 @@ internal static class Prompts
         + "[Facts] that a passenger would still remember tonight. No direction, no distance, and nothing about where to look. "
         + "Only when [Facts] says what it looks like from outside, its colour, shape, height or towers, start with that, so I can "
         + "pick it out. Otherwise say nothing about its looks. Use your own spoken words, and everything is from [Facts], no stronger than "
-        + "the text. Nothing true to tell? Then answer with just SKIP. Never mention facts, notes or a text.)\n\n";
+        + "the text. Nothing true to tell? Then answer with just SKIP. Never mention facts, the guide book or a text.)\n\n";
 
     /// <summary>
     /// A region has no side to look at, and its article is mostly about government and numbers. From a short article a small model
@@ -97,7 +97,7 @@ internal static class Prompts
         + "thylacine that anyone knew of died here in Tasmania, in Hobart Zoo, in 1936. It was a marsupial with "
         + "stripes, and it's thought that hunting did most of the damage.\" If nothing happens in the text, tell only "
         + "its most telling detail, just as plainly, in one sentence. Size, area, population and rank only if there is "
-        + "nothing better. Never say what you picked, and never mention facts, notes or a text.)\n\n";
+        + "nothing better. Never say what you picked, and never mention facts, the guide book or a text.)\n\n";
 
     /// <summary>
     /// For the long story about something that happened. The model gets the whole article. Without the example it retells the article, and
@@ -127,7 +127,7 @@ internal static class Prompts
             + "for last: everything is from [Facts], in your own words, in the order in which it happened, and just as "
             + "sure or unsure as the text: its \"probably\", \"about\", \"many\", \"most\" and \"partly\" belong in the story. A "
             + "reason, a feeling or a detail that the text does not give stays out. No announcement, and never a word "
-            + "about facts, notes or a text.)\n\n";
+            + "about facts, the guide book or a text.)\n\n";
 
     /// <summary>A ruin or a ghost town has nobody to follow: asked for a story, a small model makes up people.</summary>
     private static string PlaceWithAPastReminder(string opening) =>
@@ -137,7 +137,7 @@ internal static class Prompts
             + "that a passenger would still remember tonight, and what became of it. Everything is from [Facts], in "
             + "your own words and just as sure or unsure as the text: its \"probably\", \"about\", \"many\" and \"most\" stay. "
             + "No made-up people or scenes, and no reason that the text does not give. No announcement, and never a "
-            + "word about facts, notes or a text.)\n\n";
+            + "word about facts, the guide book or a text.)\n\n";
 
     /// <summary>At the very end, because a model that does not think first otherwise says its plan out loud: "The pilot wants a story, so I'll...".</summary>
     private const string StartRightAway =
@@ -191,5 +191,5 @@ internal static class Prompts
     }
 
     private static string Background(string notesJson, string texts) =>
-        $"[Notes]\n{notesJson}\n\n" + (texts.Length > 0 ? $"{FactsMarker}\n{texts}\n\n" : "");
+        $"[Guide book]\n{notesJson}\n\n" + (texts.Length > 0 ? $"{FactsMarker}\n{texts}\n\n" : "");
 }

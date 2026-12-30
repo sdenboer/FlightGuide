@@ -103,9 +103,9 @@ public class ClaudeToolsTests
             .Where(item => item.Tool is not null)
             .ToDictionary(item => item.Tool!.Name!, item => item.Method.GetCustomAttribute<DescriptionAttribute>()!.Description);
 
-        Assert.Equal(["find", "flightguide", "look", "notes"], found.Keys.Order());
+        Assert.Equal(["find", "flightguide", "guide_book", "look"], found.Keys.Order());
         Assert.Equal(ToolTexts.Instructions, found["flightguide"]);
-        Assert.Equal(ToolTexts.Notes, found["notes"]);
+        Assert.Equal(ToolTexts.Notes, found["guide_book"]);
         Assert.Equal(ToolTexts.Look, found["look"]);
         Assert.Equal(ToolTexts.Find, found["find"]);
     }

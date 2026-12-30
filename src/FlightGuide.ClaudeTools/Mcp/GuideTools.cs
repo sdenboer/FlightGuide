@@ -21,7 +21,7 @@ internal sealed class GuideTools(IAppConnection app)
     [McpServerTool(Name = "flightguide"), Description(ToolTexts.Instructions)]
     public CallToolResult Instructions() => Answer(ToolRoutes.Instructions);
 
-    [McpServerTool(Name = "notes"), Description(ToolTexts.Notes)]
+    [McpServerTool(Name = "guide_book"), Description(ToolTexts.Notes)]
     public CallToolResult Notes() => Answer(ToolRoutes.Notes);
 
     [McpServerTool(Name = "look"), Description(ToolTexts.Look)]

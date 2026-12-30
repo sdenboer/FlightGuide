@@ -59,7 +59,7 @@ public class ChatTurnTests
 
     [Theory]
     [InlineData("What's that on my left?", "\n\n[That side]\nleft: [{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]\n\n[Pilot]\n")]
-    [InlineData("What's behind us?", "\n\n[That side]\nbehind: no place in the notes. Use look with that clock position.")]
+    [InlineData("What's behind us?", "\n\n[That side]\nbehind: no place in the guide book. Use look with that clock position.")]
     public void A_question_about_one_side_comes_with_the_places_there(string question, string expected)
     {
         guide.Current = guide.Current with { Around = [new ListedPlace { Name = "Old Mill", DistNm = 1, Clock = 9, Side = "left" }] };
@@ -280,7 +280,7 @@ public class ChatTurnTests
         var request = claude.Sent[0];
         Assert.Equal("claude-haiku-5-5", (string?)request["model"]);
         var question = (string)request["messages"]!.FromEnd(1)["content"]!;
-        Assert.Contains("[Notes]", question);
+        Assert.Contains("[Guide book]", question);
         Assert.Contains("Dom Tower", question);
         Assert.Contains("[Pilot]\nWhat's that tower?", question);
         Assert.Equal("ephemeral", (string?)request["system"]![0]!["cache_control"]!["type"]);
@@ -341,8 +341,8 @@ public class ChatTurnTests
         ConversationWith(claude).Turn("Hi");
 
         var system = (string)claude.Sent[0]["system"]![0]!["text"]!;
-        Assert.Contains("Notes come with each message.", system);
-        Assert.DoesNotContain("Call the notes tool.", system);
+        Assert.Contains("The guide book comes with each message.", system);
+        Assert.DoesNotContain("Call the guide_book tool.", system);
     }
 
     [Fact]

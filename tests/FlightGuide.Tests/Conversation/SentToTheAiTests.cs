@@ -16,7 +16,7 @@ namespace FlightGuide.Tests.Conversation;
 /// </summary>
 public class SentToTheAiTests
 {
-    private const string OnlyTheOldMill = "[Facts]\nOld Mill: About Old Mill.\nHistory: Long ago in Old Mill.\n\n(Go on about what you just told me. Don't switch to another place. Everything you tell about a place must be in [Facts]: pick what you haven't told me yet. Nothing from memory, also when you're sure of it: no extra dates, names, numbers, causes or details. When that runs out, just stop, without saying so. Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or notes, or how much you know.)\n\n[Pilot]\n";
+    private const string OnlyTheOldMill = "[Facts]\nOld Mill: About Old Mill.\nHistory: Long ago in Old Mill.\n\n(Go on about what you just told me. Don't switch to another place. Everything you tell about a place must be in [Facts]: pick what you haven't told me yet. Nothing from memory, also when you're sure of it: no extra dates, names, numbers, causes or details. When that runs out, just stop, without saying so. Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or the guide book, or how much you know.)\n\n[Pilot]\n";
     private const string AboutTheOldMill = "(You just told me about Old Mill, the place I selected on my screen.";
 
     private readonly FakeSettings settings = new() { Current = new GuideSettings { GuideMode = "api" } };
