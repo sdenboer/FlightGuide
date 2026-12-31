@@ -19,8 +19,8 @@ public class FlightPlanPartTests
         const performance = {now: () => now};
         const problems = [];
         const reportProblem = text => problems.push(text);
-        const sentToTheApp = [];
-        const post = (address, body) => { sentToTheApp.push(address + ' ' + spotsOf(body.points)); return Promise.resolve(); };
+        const sentToTheApp = [], nextPoints = [];
+        const post = (address, body) => { sentToTheApp.push(address + ' ' + spotsOf(body.points)); nextPoints.push(body.next); return Promise.resolve(); };
         const spotsOf = points => points.map(point => point.lat.toFixed(2) + ' ' + point.lon.toFixed(2)).join(', ');
         const placeOnMap = name => Object.assign(place(name), {key: 'around|' + name, list: 'around'});
         const Panel = {
@@ -223,6 +223,16 @@ public class FlightPlanPartTests
             setPlan([waypoint('PAM'), placeInPlan('Kinderdijk')], 'EHAM', 'EHAM');
             await readPlan();
             return spotsOf(FlightPlan.line()) + ' | ' + sentToTheApp.join('; ');
+            """));
+    }
+
+    [Fact]
+    public void The_app_gets_the_point_you_fly_to_counted_from_the_departure()
+    {
+        Assert.Equal("52.31 4.76, 52.33 5.09, 52.31 4.76 | next: 1", Run("""
+            setPlan([waypoint('PAM')], 'EHAM', 'EHAM');
+            await readPlan();
+            return spotsOf(FlightPlan.line()) + ' | next: ' + nextPoints.join(', ');
             """));
     }
 

@@ -38,6 +38,9 @@ public sealed record FlightMap
     /// </summary>
     public IReadOnlyList<FarSight> Recommendations { get; init; } = [];
 
+    /// <summary>The best places close to the flight plan that are still ahead, in the order you pass them. Their markers are in <see cref="Places"/> too.</summary>
+    public IReadOnlyList<FarSight> AlongRoute { get; init; } = [];
+
     /// <summary>Your picks: the places you added to the guide book from the map, with where they are from you now (list your_picks in <see cref="Places"/>).</summary>
     public IReadOnlyList<MapPick> Picks { get; init; } = [];
 
@@ -52,6 +55,7 @@ internal static class MarkerLists
     public const string Around = "around";
     public const string Passed = "passed";
     public const string Recommendations = "recommendations";
+    public const string AlongRoute = "along_route";
     public const string YourPicks = "your_picks";
     public const string Explore = "explore";
     public const string Told = "told";

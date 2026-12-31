@@ -94,7 +94,7 @@ internal sealed class FakeTourGuide : ITourGuide
     {
     }
 
-    public void SetFlightPlan(IReadOnlyList<LatLon> points)
+    public void SetFlightPlan(IReadOnlyList<LatLon> points, int? next)
     {
     }
 

@@ -35,6 +35,10 @@ internal sealed class SettingsFile(string name, IReadOnlyDictionary<string, stri
             nameof(GuideSettings.CourseAheadNm), nameof(GuideSettings.CourseWindowSeconds), nameof(GuideSettings.NearbyTownsNm),
         ],
         ["recommendations"] = [nameof(GuideSettings.RecommendationsNm), nameof(GuideSettings.RecommendationsCount)],
+        ["alongRoute"] =
+        [
+            nameof(GuideSettings.RouteCorridorNm), nameof(GuideSettings.RouteSections), nameof(GuideSettings.RoutePlacesPerSection),
+        ],
         ["app"] =
         [
             nameof(GuideSettings.TileUrl), nameof(GuideSettings.DebugMode), nameof(GuideSettings.DebugConversation),

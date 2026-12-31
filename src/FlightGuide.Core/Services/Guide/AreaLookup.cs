@@ -82,6 +82,24 @@ internal sealed class AreaLookup(IPlaceStore places, IRegionStore regions, ISele
         return places.ScoredPlacesIn(box, filters.Fame.MinimumScore, filters.Tags is null ? double.MaxValue : filters.Fame.TourMinimumScore);
     }
 
+    /// <summary>The articles that pass your Fame step along the whole flight plan: <see cref="RoutePlaces"/> picks from them.</summary>
+    public IReadOnlyList<PlaceOnRoute> FindRoutePlaces(RouteQuestion question)
+    {
+        var found = new Dictionary<string, PlaceOnRoute>();                 // the boxes overlap
+        foreach (var box in question.Route.BoxesAround(question.CorridorNm))
+        {
+            foreach (var article in places.ScoredPlacesIn(box, question.LeastScore, question.LeastTourScore))
+            {
+                if (!found.ContainsKey(article.Id) && question.Route.AlongNm(article.Points[0], question.CorridorNm) is { } alongNm)
+                {
+                    found[article.Id] = new PlaceOnRoute(article, alongNm);
+                }
+            }
+        }
+
+        return [.. found.Values];
+    }
+
     public IReadOnlyList<PastArticle> FindPastArticles(FlightReading plane) =>
         places.PastArticlesIn(EarthMath.BoxAround([plane.Position], PastArticle.FarthestNm));
 

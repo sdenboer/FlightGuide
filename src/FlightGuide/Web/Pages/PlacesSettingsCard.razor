@@ -33,6 +33,14 @@
                      Value="Now.RecommendationsNm" ValueChanged="nm => Save(now => now with { RecommendationsNm = nm })" />
     <NumberField Label="Max places" Min="SettingsEditor.LeastRecommendations" Max="SettingsEditor.MostRecommendations" Step="1"
                      Value="Now.RecommendationsCount" ValueChanged="count => Save(now => now with { RecommendationsCount = (int)Math.Round(count) })" />
+
+    <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Along route</FluentText>
+    <NumberField Label="Corridor (nm)" Min="SettingsEditor.LeastRouteCorridorNm" Max="SettingsEditor.MostRouteCorridorNm" Step="1"
+                     Value="Now.RouteCorridorNm" ValueChanged="nm => Save(now => now with { RouteCorridorNm = nm })" />
+    <NumberField Label="Sections" Min="SettingsEditor.LeastRouteSections" Max="SettingsEditor.MostRouteSections" Step="1"
+                     Value="Now.RouteSections" ValueChanged="count => Save(now => now with { RouteSections = (int)Math.Round(count) })" />
+    <NumberField Label="Places per section" Min="SettingsEditor.LeastRoutePlacesPerSection" Max="SettingsEditor.MostRoutePlacesPerSection" Step="1"
+                     Value="Now.RoutePlacesPerSection" ValueChanged="count => Save(now => now with { RoutePlacesPerSection = (int)Math.Round(count) })" />
 </SettingsCard>
 
 @code {

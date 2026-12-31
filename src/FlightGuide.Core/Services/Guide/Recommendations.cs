@@ -58,7 +58,7 @@ internal static class Recommendations
         var inGuideBook = PickForGuideBook(picked, onTheWay);
 
         return new RecommendationsResult(
-            [.. picked.OrderBy(sight => sight.Seen.DistanceNm).Select(ForPage)],
+            [.. picked.OrderBy(sight => sight.Seen.DistanceNm).Select(sight => ForPage(sight.Place, sight.Seen, sight.FitsTour))],
             [.. inGuideBook.OrderBy(sight => sight.Seen.DistanceNm).Select(sight => ForGuideBook(sight, fame))],
             [.. picked.Select(sight => sight.Place)]);
     }
@@ -74,13 +74,12 @@ internal static class Recommendations
         return inGuideBook;
     }
 
-    private static FarSight ForPage(Sight sight)
+    public static FarSight ForPage(Place place, Sighting seen, bool fitsTour)
     {
-        var (place, seen) = (sight.Place, sight.Seen);
         var spot = seen.Spot.Rounded();
         return new FarSight(
             place.Name, place.Type, place.Filter, Math.Round(seen.DistanceNm, 1), seen.Clock, seen.Compass,
-            spot.Latitude, spot.Longitude, sight.FitsTour, place.Id, place.AtlasObscuraLink, place.Description, place.WikipediaLink);
+            spot.Latitude, spot.Longitude, fitsTour, place.Id, place.AtlasObscuraLink, place.Description, place.WikipediaLink);
     }
 
     private static ListedPlace ForGuideBook(Sight sight, FameFilter fame) => fame.Describe(sight.Place, new ListedPlace

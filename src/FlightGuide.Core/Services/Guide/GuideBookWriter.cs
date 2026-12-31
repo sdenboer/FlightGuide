@@ -13,7 +13,7 @@ internal sealed record WrittenGuideBook(GuideBook GuideBook, FlightMap Map, IRea
 /// <summary>Writes the guide book and the page's map from the flight and what the lookups found.</summary>
 /// <param name="settings">With the ranges that are in use now.</param>
 internal sealed class GuideBookWriter(
-    FlightReading plane, CourseTracker course, Surroundings around, GuideSettings settings, ActiveFilters filters, FameFilter fame)
+    FlightReading plane, CourseTracker course, Surroundings around, RoutePlaces route, GuideSettings settings, ActiveFilters filters, FameFilter fame)
 {
     private const int PositionDecimals = 4;
 
@@ -38,10 +38,17 @@ internal sealed class GuideBookWriter(
         var hidden = withoutPicks.Hidden();
         var lists = new GuideBookListBuilder(plane, courseDegrees, nowSeconds, withoutPicks, fame).Build(around.Tracked);
         var picks = YourPicks.See(plane, settings, fame, around.ArticleOf);
-        var recommended = Recommendations.Pick(
-            plane, around.Famous, fame, lists.Shown, hidden, settings.AroundNowNm(plane),
+        RecommendationsResult Recommend(IReadOnlySet<string> listed) => Recommendations.Pick(
+            plane, around.Famous, fame, listed, hidden, settings.AroundNowNm(plane),
             onTheWay: lists.AheadNow.Count + lists.AheadCourse.Count + lists.Around.Count,
             Recommendations.RadiusNm(settings), Recommendations.MostOnPage(settings));
+
+        var alongRoute = route.Ahead(plane, fame, hidden, lists.Shown, settings);
+        var recommended = Recommend(lists.Shown);
+        // Only the page has the list "Along route". The guide does not, so it keeps every recommendation.
+        var recommendedOnPage = alongRoute.Count == 0
+            ? recommended.OnPage
+            : Recommend(lists.Shown.Concat(alongRoute.Select(sight => PlaceNames.Simplify(sight.Name))).ToHashSet()).OnPage;
 
         var guideBook = WhereYouAre(nowSeconds, updated) with
         {
@@ -56,7 +63,7 @@ internal sealed class GuideBookWriter(
             NearbyTowns = NullWhenEmpty(NearbyTowns.Pick(plane, around.Towns, hidden, settings.NearbyTownsNm)),
             Cities = NullWhenEmpty(BigCities.Pick(plane, around.Famous, fame, hidden, settings.BigCitiesNm)),
         };
-        return new WrittenGuideBook(guideBook, DrawMap(lists, recommended, picks), recommended.Articles);
+        return new WrittenGuideBook(guideBook, DrawMap(lists, recommendedOnPage, alongRoute, picks), recommended.Articles);
     }
 
     /// <summary>
@@ -125,7 +132,7 @@ internal sealed class GuideBookWriter(
         return below;
     }
 
-    private FlightMap DrawMap(PlaceListsResult lists, RecommendationsResult recommended, YourPicksResult picks)
+    private FlightMap DrawMap(PlaceListsResult lists, IReadOnlyList<FarSight> recommended, IReadOnlyList<FarSight> alongRoute, YourPicksResult picks)
     {
         var position = plane.Position.Rounded();
         return new FlightMap
@@ -141,17 +148,20 @@ internal sealed class GuideBookWriter(
             Places =
             [
                 .. lists.OnMap,
-                .. recommended.OnPage.Select(sight => new MapMarker(
-                    sight.Name, sight.Type, MarkerLists.Recommendations, sight.Filter, Wikipedia: true, sight.Lat, sight.Lon, sight.Id, sight.About,
-                    WikipediaLink: sight.WikipediaLink)),
+                .. recommended.Select(sight => MarkerOf(sight, MarkerLists.Recommendations)),
+                .. alongRoute.Select(sight => MarkerOf(sight, MarkerLists.AlongRoute)),
                 .. picks.OnPage.Select(pick => new MapMarker(
                     pick.Name, pick.Type, MarkerLists.YourPicks, pick.Filter, pick.Wikipedia, pick.Lat, pick.Lon, pick.Id, pick.About,
                     WikipediaLink: pick.WikipediaLink)),
             ],
-            Recommendations = recommended.OnPage,
+            Recommendations = recommended,
+            AlongRoute = alongRoute,
             Picks = picks.OnPage,
         };
     }
+
+    private static MapMarker MarkerOf(FarSight sight, string list) => new(
+        sight.Name, sight.Type, list, sight.Filter, Wikipedia: true, sight.Lat, sight.Lon, sight.Id, sight.About, WikipediaLink: sight.WikipediaLink);
 
     private static IReadOnlyList<ListedPlace>? NullWhenEmpty(IReadOnlyList<ListedPlace> places) => places.Count > 0 ? places : null;
 }

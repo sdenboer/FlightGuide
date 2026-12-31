@@ -12,11 +12,12 @@ public sealed record ShownPlace(MapMarker Marker, string Where, string About, bo
     public string Key => $"{Marker.List}|{Marker.Name}";
 }
 
-/// <summary>Everything the list on the Flight page and on the toolbar panel shows: the guide book, your picks and the recommendations.</summary>
+/// <summary>Everything the list on the Flight page and on the toolbar panel shows: the guide book, your picks, the recommendations and what is along your route.</summary>
 internal static class PlaceGroups
 {
     private const string YourPicks = "your_picks";
     private const string Recommendations = "recommendations";
+    private const string AlongRoute = "along_route";
 
     /// <summary>Only the groups with places in them.</summary>
     public static IReadOnlyList<PlaceGroup> Of(GuideBook guideBook, FlightMap map, ListWording? wording = null)
@@ -38,7 +39,8 @@ internal static class PlaceGroups
             Listed("On your course", "ahead_course", guideBook.AheadCourse, place => DistanceAndClock(place, wording)),
             Listed("Around you", "around", guideBook.Around, place => DistanceAndClock(place, wording)),
             Listed("Passed", "passed", guideBook.Passed, place => place.MinAgo is { } minutes ? $"{minutes} min ago" : ""),
-            new("Recommendations", [.. map.Recommendations.Select(sight => RecommendationOf(sight, map, wording))]),
+            new("Recommendations", [.. map.Recommendations.Select(sight => SightOf(sight, Recommendations, map, wording))]),
+            new("Along route", [.. map.AlongRoute.Select(sight => SightOf(sight, AlongRoute, map, wording))]),
         ];
         return [.. groups.Where(group => group.Places.Count > 0)];
     }
@@ -52,10 +54,10 @@ internal static class PlaceGroups
         WayThere.Text(map, pick.Lat, pick.Lon, wording),
         pick.About ?? PlaceKindName.Of(pick.Type));
 
-    /// <summary>The marker on the map knows more than the recommendation, such as whether there is an article.</summary>
-    private static ShownPlace RecommendationOf(FarSight sight, FlightMap map, ListWording wording) => new(
-        map.Places.FirstOrDefault(marker => marker.List == Recommendations && marker.Name == sight.Name)
-            ?? new MapMarker(sight.Name, sight.Type, Recommendations, sight.Filter, false, sight.Lat, sight.Lon, sight.Id, sight.About, WikipediaLink: sight.WikipediaLink),
+    /// <summary>The marker on the map knows more than the sight, such as whether there is an article.</summary>
+    private static ShownPlace SightOf(FarSight sight, string list, FlightMap map, ListWording wording) => new(
+        map.Places.FirstOrDefault(marker => marker.List == list && marker.Name == sight.Name)
+            ?? new MapMarker(sight.Name, sight.Type, list, sight.Filter, false, sight.Lat, sight.Lon, sight.Id, sight.About, WikipediaLink: sight.WikipediaLink),
         WayThere.Text(map, sight.Lat, sight.Lon, wording),
         sight.About ?? PlaceKindName.Of(sight.Type),
         sight.Tour,

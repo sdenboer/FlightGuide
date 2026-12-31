@@ -64,7 +64,7 @@ public class MapMarkersTests
     private void FlyWithAPlan()
     {
         test.Guide.Update(Sample(Start, track: 0.0));
-        test.Guide.SetFlightPlan([Start, Point(30, 90)]);
+        test.Guide.SetFlightPlan([Start, Point(30, 90)], next: 1);
     }
 
     [Fact]

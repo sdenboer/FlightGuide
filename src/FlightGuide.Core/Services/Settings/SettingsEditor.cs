@@ -32,6 +32,12 @@ public sealed class SettingsEditor(ISettingsStore store, ISecretStore secrets, M
     public const double MostRecommendationsNm = Recommendations.MostRadiusNm;
     public const int LeastRecommendations = Recommendations.LeastOnPage;
     public const int MostRecommendations = Recommendations.HighestMostOnPage;
+    public const double LeastRouteCorridorNm = RoutePlaces.LeastCorridorNm;
+    public const double MostRouteCorridorNm = RoutePlaces.MostCorridorNm;
+    public const int LeastRouteSections = RoutePlaces.LeastSections;
+    public const int MostRouteSections = RoutePlaces.MostSections;
+    public const int LeastRoutePlacesPerSection = RoutePlaces.LeastPerSection;
+    public const int MostRoutePlacesPerSection = RoutePlaces.MostPerSection;
     public const double LeastVoiceSpeed = 0.5;
     public const double MostVoiceSpeed = 2;
 
@@ -106,6 +112,9 @@ public sealed class SettingsEditor(ISettingsStore store, ISecretStore secrets, M
         CourseWindowSeconds = Within(changed.CourseWindowSeconds, now.CourseWindowSeconds, LeastCourseWindowSeconds, MostCourseWindowSeconds),
         RecommendationsNm = Within(changed.RecommendationsNm, now.RecommendationsNm, LeastRecommendationsNm, MostRecommendationsNm),
         RecommendationsCount = Within(changed.RecommendationsCount, now.RecommendationsCount, LeastRecommendations, MostRecommendations),
+        RouteCorridorNm = Within(changed.RouteCorridorNm, now.RouteCorridorNm, LeastRouteCorridorNm, MostRouteCorridorNm),
+        RouteSections = Within(changed.RouteSections, now.RouteSections, LeastRouteSections, MostRouteSections),
+        RoutePlacesPerSection = Within(changed.RoutePlacesPerSection, now.RoutePlacesPerSection, LeastRoutePlacesPerSection, MostRoutePlacesPerSection),
         NearbyTownsNm = Within(changed.NearbyTownsNm, now.NearbyTownsNm, LeastNearbyTownsNm, MostNearbyTownsNm),
         FollowUpPhrases = changed.FollowUpPhrases == now.FollowUpPhrases ? now.FollowUpPhrases : MoreRequest.Usable(changed.FollowUpPhrases),
         MaxModelPrice = Math.Max(changed.MaxModelPrice, LeastMaxModelPrice),

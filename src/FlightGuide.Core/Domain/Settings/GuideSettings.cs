@@ -28,6 +28,15 @@ public sealed partial record GuideSettings
     /// <summary>"Recommendations": at most this many places on the page.</summary>
     public int RecommendationsCount { get; init; } = DefaultRecommendationsCount;
 
+    /// <summary>"Along route": places this far to each side of your flight plan.</summary>
+    public double RouteCorridorNm { get; init; } = 5;
+
+    /// <summary>"Along route": the flight plan is cut into this many equal parts.</summary>
+    public int RouteSections { get; init; } = 5;
+
+    /// <summary>"Along route": at most this many places from each part.</summary>
+    public int RoutePlacesPerSection { get; init; } = 3;
+
     public const double DefaultRecommendationsNm = 40;
 
     public const int DefaultRecommendationsCount = 8;

@@ -15,7 +15,8 @@ public interface ITourGuide
     void SimNotRunning(string status);
 
     /// <summary>The points of the flight plan in the plane's GPS, in order: the toolbar panel reads it there. Empty without a plan.</summary>
-    void SetFlightPlan(IReadOnlyList<LatLon> points);
+    /// <param name="next">The place in the points of the one you fly to, or null when the GPS does not make that clear.</param>
+    void SetFlightPlan(IReadOnlyList<LatLon> points, int? next);
 
     /// <summary>Is it time for this lookup? How often is set in the settings.</summary>
     bool IsLookupDue(LookupKind kind);

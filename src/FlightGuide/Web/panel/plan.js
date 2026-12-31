@@ -29,9 +29,12 @@ const FlightPlan = (() => {
 		}).then(() => { isReading = false; });
 	}
 
-	/// The desktop's map draws the line too, and FlightGuide cannot ask the GPS itself.
+	/// The desktop's map draws the line too, the list "Along route" comes from it, and FlightGuide cannot ask the GPS itself.
 	function tellTheApp(plan) {
-		post('/api/flight-plan', {points: plan.line.map(point => ({lat: point.lat, lon: point.lon}))}).catch(() => {});      // the next reading tells it again
+		const beforeStops = plan.line.length - plan.stops.length;       // the airport you leave from is not a stop
+		post('/api/flight-plan', {
+			points: plan.line.map(point => ({lat: point.lat, lon: point.lon})), next: plan.next < 0 ? null : plan.next + beforeStops,
+		}).catch(() => {});      // the next reading tells it again
 	}
 
 	// ----- changing

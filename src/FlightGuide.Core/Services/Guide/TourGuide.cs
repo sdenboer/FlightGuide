@@ -35,6 +35,7 @@ public sealed class TourGuide : ITourGuide
     private readonly RangeKeeper ranges = new();
     private readonly LookupLog lookups = new();
     private readonly Surroundings around = new();
+    private readonly RoutePlaces route = new();
     private readonly ToldPlaces told = new();
     private readonly HeardStories heard;
     private readonly AreaStories areaStories;
@@ -44,7 +45,6 @@ public sealed class TourGuide : ITourGuide
     private string whyStoryOrSilence = "";
     private FlightReading? latest;
     private FlightMap map = FlightMap.Empty;
-    private IReadOnlyList<LatLon> flightPlan = [];
     private IReadOnlyList<Place> recommended = [];                 // the Recommendations of the latest guide book
 
     public TourGuide(
@@ -94,15 +94,15 @@ public sealed class TourGuide : ITourGuide
         lock (gate)
         {
             status = newStatus;
-            flightPlan = [];
+            route.Forget();
         }
     }
 
-    public void SetFlightPlan(IReadOnlyList<LatLon> points)
+    public void SetFlightPlan(IReadOnlyList<LatLon> points, int? next)
     {
         lock (gate)
         {
-            flightPlan = points;
+            route.Follow(points, next);
         }
     }
 
@@ -116,7 +116,7 @@ public sealed class TourGuide : ITourGuide
         told.Forget();
         areaStories.StartNewFlight();
         stories.StartNewFlight();
-        flightPlan = [];
+        route.Forget();
         recommended = [];
     }
 
@@ -212,14 +212,17 @@ public sealed class TourGuide : ITourGuide
         bool isTimeForFamous;
         Locality? regionToTell;
         AreasBelow? alreadyFound;
+        RouteQuestion? routeQuestion;
         lock (gate)
         {
             isTimeForFamous = around.IsTimeForFamous(here.Position, question, now);
             regionToTell = settings.NeedsStories() ? around.Where : null;
             alreadyFound = around.RegionArticlesOf;
+            routeQuestion = route.ToSearch(new FameFilter(filters, fameRules), settings);
         }
 
         var famous = isTimeForFamous ? search.FindFamousPlaces(here, filters, settings) : null;
+        var onRoute = routeQuestion is null ? null : search.FindRoutePlaces(routeQuestion);
         var past = isTimeForFamous && regionToTell is not null ? search.FindPastArticles(here) : null;
         var areas = regionToTell is null ? null : search.FindAreasBelow(here, regionToTell);
         var regionArticles = areas is null || areas.AreTheSameAs(alreadyFound) ? null : search.FindRegionArticles(areas);
@@ -229,6 +232,11 @@ public sealed class TourGuide : ITourGuide
             if (famous is not null)
             {
                 around.RememberFamous(famous, here.Position, question, now);
+            }
+
+            if (onRoute is not null)
+            {
+                route.Remember(routeQuestion!, onRoute);
             }
 
             around.PastArticles = past ?? around.PastArticles;
@@ -250,7 +258,7 @@ public sealed class TourGuide : ITourGuide
                 return GuideBook.WithoutFlight(status, updated);
             }
 
-            var written = new GuideBookWriter(plane, course, around, SettingsInUse(), filterChoices.Current, Fame())
+            var written = new GuideBookWriter(plane, course, around, route, SettingsInUse(), filterChoices.Current, Fame())
                 .Write(NowSeconds, updated, lookups.Problems());
             (map, recommended) = (written.Map, written.Recommended);
             return written.GuideBook;
@@ -261,7 +269,7 @@ public sealed class TourGuide : ITourGuide
     {
         lock (gate)
         {
-            return Plane is null ? FlightMap.Empty : map with { FlightPlan = flightPlan };
+            return Plane is null ? FlightMap.Empty : map with { FlightPlan = route.Points };
         }
     }
 

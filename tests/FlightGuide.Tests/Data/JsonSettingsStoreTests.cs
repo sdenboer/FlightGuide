@@ -136,7 +136,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
         Assert.Equal(AsText(saved), AsText(Store().Current));
         var file = JsonNode.Parse(Text("settings.json"))!;
-        Assert.Equal(["guide", "voice", "microphone", "ranges", "recommendations", "app"], file.AsObject().Select(group => group.Key));
+        Assert.Equal(["guide", "voice", "microphone", "ranges", "recommendations", "alongRoute", "app"], file.AsObject().Select(group => group.Key));
         Assert.Equal(1.2, (double)file["voice"]!["voiceSpeed"]!);
         Assert.Equal("Medium", (string)file["voice"]!["headsetSound"]!);
         Assert.Contains("Vecht", Text("my-places.json"));

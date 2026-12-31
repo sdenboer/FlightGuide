@@ -110,7 +110,7 @@ internal sealed class PageServer(
         page.MapPost("/api/tour", Posted(body => filters.PickTour(body.Text("tour") ?? "")));
         page.MapPost("/api/fame", Posted(body => filters.SetFame(body.Text("fame") ?? "")));
         page.MapPost("/api/pick", Posted(body => new { Picks = settings.SetPicked(PickOf(body), body.Switch("pick") ?? false) }));
-        page.MapPost("/api/flight-plan", Posted(body => { guide.SetFlightPlan(PointsOf(body)); return new { Done = true }; }));
+        page.MapPost("/api/flight-plan", Posted(body => { guide.SetFlightPlan(PointsOf(body), (int?)body.Number("next")); return new { Done = true }; }));
         page.MapPost("/api/tell-about", Posted(body => new { Started = voiceChat.TellAbout(MarkerOf(body)) }));
         page.MapPost("/api/read-aloud", Posted(body => new { Started = ReadAloud(body) }));
         page.MapPost("/api/stop-reading", Posted(_ => { voiceChat.StopReading(); return new { Done = true }; }));
