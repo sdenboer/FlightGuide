@@ -15,9 +15,9 @@ public class HeadsetFilterTests
     }
 
     [Theory]
-    [InlineData(HeadsetSound.Light)]
-    [InlineData(HeadsetSound.Medium)]
-    [InlineData(HeadsetSound.Strong)]
+    [InlineData(HeadsetSound.Intercom)]
+    [InlineData(HeadsetSound.Radio)]
+    [InlineData(HeadsetSound.Handheld)]
     public void A_headset_lets_the_middle_through_and_not_the_lows_and_the_highs(HeadsetSound chosen)
     {
         var middle = Loudness(HeadsetFilter.Apply(Tone(1000), chosen));
@@ -26,15 +26,32 @@ public class HeadsetFilterTests
         Assert.True(Loudness(HeadsetFilter.Apply(Tone(9000), chosen)) < middle / 4);
     }
 
-    [Theory]
-    [InlineData(HeadsetSound.Light)]
-    [InlineData(HeadsetSound.Medium)]
-    [InlineData(HeadsetSound.Strong)]
-    public void It_adds_no_noise(HeadsetSound chosen)
+    [Fact]
+    public void A_handheld_adds_no_noise()
     {
         var silence = new float[SoundPlayer.SampleRate];
 
-        Assert.Equal(silence, HeadsetFilter.Apply(silence, chosen));
+        Assert.Equal(silence, HeadsetFilter.Apply(silence, HeadsetSound.Handheld));
+    }
+
+    [Theory]
+    [InlineData(HeadsetSound.Intercom)]
+    [InlineData(HeadsetSound.Radio)]
+    public void The_hiss_is_always_the_same_and_much_softer_than_the_voice(HeadsetSound chosen)
+    {
+        var hiss = HeadsetFilter.Apply(new float[SoundPlayer.SampleRate], chosen);
+
+        Assert.InRange(Loudness(hiss), double.Epsilon, Loudness(HeadsetFilter.Apply(Tone(1000), chosen)) / 5);
+        Assert.Equal(hiss, HeadsetFilter.Apply(new float[SoundPlayer.SampleRate], chosen));
+    }
+
+    [Fact]
+    public void Only_a_radio_ends_with_static()
+    {
+        Assert.NotEmpty(HeadsetFilter.Ending(HeadsetSound.Radio));
+        Assert.Empty(HeadsetFilter.Ending(HeadsetSound.Intercom));
+        Assert.Empty(HeadsetFilter.Ending(HeadsetSound.Handheld));
+        Assert.Empty(HeadsetFilter.Ending(HeadsetSound.Off));
     }
 
     private static float[] Tone(double hz) =>

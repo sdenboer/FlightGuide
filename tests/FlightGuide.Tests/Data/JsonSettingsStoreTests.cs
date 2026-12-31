@@ -130,7 +130,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     [Fact]
     public void What_is_saved_is_read_again_in_groups()
     {
-        var saved = new GuideSettings { SpeaksUpSeconds = 90, StoryDistance = StoryDistance.Far, VoiceSpeed = 1.2, HeadsetSound = HeadsetSound.Medium, HiddenPlaces = [new HiddenPlace("Vecht", 52.1, 5.1)] };
+        var saved = new GuideSettings { SpeaksUpSeconds = 90, StoryDistance = StoryDistance.Far, VoiceSpeed = 1.2, HeadsetSound = HeadsetSound.Radio, HiddenPlaces = [new HiddenPlace("Vecht", 52.1, 5.1)] };
 
         Store().Save(saved);
 
@@ -138,7 +138,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
         var file = JsonNode.Parse(Text("settings.json"))!;
         Assert.Equal(["guide", "voice", "microphone", "ranges", "recommendations", "alongRoute", "app"], file.AsObject().Select(group => group.Key));
         Assert.Equal(1.2, (double)file["voice"]!["voiceSpeed"]!);
-        Assert.Equal("Medium", (string)file["voice"]!["headsetSound"]!);
+        Assert.Equal("Radio", (string)file["voice"]!["headsetSound"]!);
         Assert.Contains("Vecht", Text("my-places.json"));
         Assert.False(File.Exists(PathOf("tuning.json")));
     }

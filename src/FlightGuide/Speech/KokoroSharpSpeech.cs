@@ -29,6 +29,7 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
     private readonly string modelsFolder;
     private readonly HttpClient http;
     private readonly SentenceQueue sentences;
+    private readonly SoundPlayer player;
     private readonly MockTextToSpeech fallback;
     private KokoroModel? voice;
     private KokoroSounds? sounds;
@@ -43,6 +44,7 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
         this.modelsFolder = modelsFolder;
         this.http = http;
         sentences = new SentenceQueue(MakeSound, Play, log, clock);
+        player = new SoundPlayer(() => sentences.SentencesToSay);
         fallback = new MockTextToSpeech(log, clock);
     }
 
@@ -129,7 +131,8 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
     private void Play(float[] sound, CancellationToken stopped)
     {
         firstSoundAt ??= clock.Now;
-        SoundPlayer.Play(sound, stopped);
+        var headset = settings.Current.HeadsetSound;
+        player.Play(sound, HeadsetFilter.Apply(new float[SoundPlayer.SampleRate], headset), HeadsetFilter.Ending(headset), stopped);
     }
 
     public void Stop()

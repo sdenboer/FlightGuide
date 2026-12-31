@@ -11,9 +11,9 @@
                          Value="Now.VoiceSpeed" ValueChanged="speed => Save(now => now with { VoiceSpeed = speed })" />
         <FluentRadioGroup TValue="HeadsetSound" Label="Headset sound" Value="Now.HeadsetSound" ValueChanged="sound => Save(now => now with { HeadsetSound = sound })">
             <FluentRadio Value="HeadsetSound.Off" Label="Off" />
-            <FluentRadio Value="HeadsetSound.Light" Label="Light" />
-            <FluentRadio Value="HeadsetSound.Medium" Label="Medium" />
-            <FluentRadio Value="HeadsetSound.Strong" Label="Strong" />
+            <FluentRadio Value="HeadsetSound.Intercom" Label="Intercom" />
+            <FluentRadio Value="HeadsetSound.Radio" Label="Radio" />
+            <FluentRadio Value="HeadsetSound.Handheld" Label="Handheld" />
         </FluentRadioGroup>
         <FluentButton OnClick="TestVoiceAsync">Test voice</FluentButton>
         @if (VoiceChat.State().Voice.Problem is { } problem)

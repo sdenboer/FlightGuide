@@ -156,7 +156,7 @@ Subtitles: the sentence the guide is saying now. A bigger window gives bigger te
 **Voice and microphone**
 
 - **Voice** and **Speed:** ten voices, American and British. Test voice lets you hear one.
-- **Headset sound:** Light, Medium or Strong makes the voice sound as if it comes through an aviation headset. Off at first.
+- **Headset sound:** makes the voice sound as if it comes through the Intercom, the Radio or a Handheld radio. Off at first.
 - **Microphone:** which microphone to use.
 - **Speech model:** try a larger one if it often mishears you. It can run on your graphics card instead of the processor.
 - **More phrases:** what you say to hear more about the same thing, such as "tell me more".
