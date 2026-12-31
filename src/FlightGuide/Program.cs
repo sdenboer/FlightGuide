@@ -126,7 +126,7 @@ internal static class Program
         var editor = new SettingsEditor(settings, secrets, new ModelChoices(modelCatalog));
         var articles = new WikipediaArticles(folders.Writable(folders.Data, "articles"), clock, log: log);
         var facts = new PlaceFacts(guide, places, articles, settings, log, clock);
-        var voice = new KokoroSharpSpeech(settings, log, clock, ModelsFolder(folders));
+        var voice = new KokoroSharpSpeech(settings, log, clock, ModelsFolder(folders), WebClient);
         var voiceChat = VoiceChatOf(folders, settings, secrets, guide, lookAndFind, editor, instructions, facts, voice, log, clock);
         var keyboard = new WindowsKeyboard();
         var hotkeys = new Hotkeys(settings, keyboard, voiceChat);
@@ -175,8 +175,8 @@ internal static class Program
         }
 
         var finished = RunLoopsAsync(
-            new FlightLoop(new FlightWatcher(source, guide, log, clock), guide, log), new PushToTalkLoop(pushToTalk, hotkeys, log), new StepLoop(voiceChat.Step),
-            new StepLoop(facts.Step), control, page, log);
+            new FlightLoop(new FlightWatcher(source, guide, log, clock), guide, log), new PushToTalkLoop(pushToTalk, hotkeys, log),
+            new StepLoop("The voice chat loop", voiceChat.Step, log), new StepLoop("The Wikipedia texts loop", facts.Step, log), control, page);
         return new RunningApp(control, releases, finished, simConnect);
     }
 
@@ -187,7 +187,7 @@ internal static class Program
     {
         var models = ModelsFolder(folders);
         var session = new VoiceChatStatus();
-        var ears = new WhisperNetTranscriber(settings, log, models);
+        var ears = new WhisperNetTranscriber(settings, log, models, WebClient);
         var pronouncer = new EspeakPronouncer(EspeakFolder, log);
         var chatModels = new Dictionary<GuideAi, IChatModel>
         {
@@ -220,28 +220,14 @@ internal static class Program
 
     private static async Task RunLoopsAsync(
         FlightLoop flightLoop, PushToTalkLoop pushToTalkLoop, StepLoop voiceChatLoop, StepLoop placeFactsLoop, AppStopper control,
-        WebApplication page, ActivityLog log)
+        WebApplication page)
     {
         await Task.WhenAll(
-            LogWhenItStopsWorking("The flight loop", flightLoop.RunAsync(control.StopRequested), log),
-            LogWhenItStopsWorking("The push-to-talk loop", pushToTalkLoop.RunAsync(control.StopRequested), log),
-            LogWhenItStopsWorking("The voice chat loop", voiceChatLoop.RunAsync(control.StopRequested), log),
-            LogWhenItStopsWorking("The Wikipedia texts loop", placeFactsLoop.RunAsync(control.StopRequested), log));
+            flightLoop.RunAsync(control.StopRequested),
+            pushToTalkLoop.RunAsync(control.StopRequested),
+            voiceChatLoop.RunAsync(control.StopRequested),
+            placeFactsLoop.RunAsync(control.StopRequested));
         await page.StopAsync();
-    }
-
-    /// <summary>Otherwise an error in one loop is only seen when FlightGuide stops: until then the others go on without it.</summary>
-    private static async Task LogWhenItStopsWorking(string what, Task loop, ActivityLog log)
-    {
-        try
-        {
-            await loop;
-        }
-        catch (Exception problem)
-        {
-            log.Failure(what, problem);
-            throw;
-        }
     }
 
     private static void LogCrashes(ActivityLog log)

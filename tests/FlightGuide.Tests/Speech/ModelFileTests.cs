@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FlightGuide.Core.Services.Logging;
 using FlightGuide.Speech;
 using FlightGuide.Tests.Fakes;
@@ -7,6 +8,8 @@ namespace FlightGuide.Tests.Speech;
 /// <summary>The download of a speech model, without the internet.</summary>
 public sealed class ModelFileTests : IDisposable
 {
+    private static readonly byte[] Whole = "whole"u8.ToArray();
+
     private readonly DirectoryInfo folder = Directory.CreateTempSubdirectory("flightguide-model");
     private readonly ListLogWriter logLines = new();
     private int downloads;
@@ -18,8 +21,8 @@ public sealed class ModelFileTests : IDisposable
     [Fact]
     public void A_model_is_downloaded_once()
     {
-        Ensure(new MemoryStream("whole"u8.ToArray()));
-        Ensure(new MemoryStream("again"u8.ToArray()));
+        Ensure();
+        Ensure();
 
         Assert.Equal(1, downloads);
         Assert.Equal("whole", File.ReadAllText(Model));
@@ -27,20 +30,25 @@ public sealed class ModelFileTests : IDisposable
     }
 
     [Fact]
-    public void A_download_that_falls_silent_stops_and_the_next_try_gets_the_whole_model()
+    public void A_model_that_is_not_whole_is_downloaded_again()
     {
-        Assert.Throws<TimeoutException>(() => Ensure(new SilentAfter("ha"u8.ToArray())));
-        Assert.False(File.Exists(Model));
+        Directory.CreateDirectory(Path.GetDirectoryName(Model)!);
+        File.WriteAllText(Model, "who");
 
-        Ensure(new MemoryStream("whole"u8.ToArray()));
+        Ensure();
 
+        Assert.Equal(1, downloads);
         Assert.Equal("whole", File.ReadAllText(Model));
-        Assert.Equal([Model], Directory.GetFiles(Path.GetDirectoryName(Model)!));
     }
 
-    private void Ensure(Stream answer) => ModelFile.Ensure(Model, "the voice", () =>
+    private void Ensure()
     {
-        downloads++;
-        return Task.FromResult(answer);
-    }, new ActivityLog(new FakeClock(), logLines), longestSilence: TimeSpan.FromMilliseconds(50));
+        using var http = new HttpClient(new FakeHttpHandler((_, _) =>
+        {
+            downloads++;
+            return new HttpResponseMessage { Content = new ByteArrayContent(Whole) };
+        }));
+        var online = new CheckedFile("https://example.com/model.bin", Whole.Length, Convert.ToHexStringLower(SHA256.HashData(Whole)));
+        ModelFile.Ensure(Model, "the voice", online, new CheckedDownload(http), new ActivityLog(new FakeClock(), logLines));
+    }
 }

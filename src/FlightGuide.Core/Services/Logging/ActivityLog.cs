@@ -36,7 +36,7 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     /// <summary>What the pilot or the guide says, or what follows from it: only in the log file, when "Debug conversation" is on.</summary>
     public void Conversation(string text) => writer.WriteConversation(DetailLineOf(text));
 
-    /// <summary>The whole error, with its place in the code, as <see cref="Detail"/>.</summary>
+    /// <summary>The whole error, with its place in the code. Always in the log file, not on the page.</summary>
     public void Failure(string what, Exception problem) => Failure(what, $"{problem.GetType().Name}: {problem.Message}", problem.ToString());
 
     public void Failure(string what, string problem) => Failure(what, problem, problem);
@@ -44,9 +44,9 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     /// <param name="problem">Tells whether it is the same failure again. The place in the code cannot: .NET leaves steps out of it once it has made the code faster.</param>
     private void Failure(string what, string problem, string wholeProblem)
     {
-        if (writer.WantsDetail && FailureText(what, problem, wholeProblem) is { } text)
+        if (FailureText(what, problem, wholeProblem) is { } text)
         {
-            Detail(text);
+            writer.WriteFailure(DetailLineOf(text));
         }
     }
 

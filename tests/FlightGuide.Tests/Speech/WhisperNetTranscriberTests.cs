@@ -13,6 +13,7 @@ public class WhisperNetTranscriberTests
 {
     private const int BytesPerSample = 2;
     private const int WaveHeaderBytes = 44;
+    private static readonly HttpClient Web = new();
 
     [IntegrationFact]
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
@@ -20,7 +21,7 @@ public class WhisperNetTranscriberTests
     {
         var settings = new FakeSettings { Current = new GuideSettings { WhisperModel = "base.en" } };
         var log = new ActivityLog(new FakeClock(), new ListLogWriter());
-        using var ears = new WhisperNetTranscriber(settings, log, ModelsFolder());
+        using var ears = new WhisperNetTranscriber(settings, log, ModelsFolder(), Web);
 
         var said = ears.Transcribe(Speak("What is that tall tower out of my left window?"), "Dom Tower");
         var silence = ears.Transcribe(new float[ITranscriber.SampleRate * 2], "Dom Tower");
@@ -36,7 +37,7 @@ public class WhisperNetTranscriberTests
     public void It_listens_on_every_graphics_card_and_switches_without_a_restart()
     {
         var settings = new FakeSettings { Current = new GuideSettings { WhisperModel = "base.en" } };
-        using var ears = new WhisperNetTranscriber(settings, new ActivityLog(new FakeClock(), new ListLogWriter()), ModelsFolder());
+        using var ears = new WhisperNetTranscriber(settings, new ActivityLog(new FakeClock(), new ListLogWriter()), ModelsFolder(), Web);
         var question = Speak("What is that tall tower out of my left window?");
         ears.Load();                                             // first on the CPU
 
@@ -57,7 +58,7 @@ public class WhisperNetTranscriberTests
     public void Without_the_chosen_graphics_card_it_says_so_and_listens_on_the_cpu()
     {
         var settings = new FakeSettings { Current = new GuideSettings { WhisperModel = "base.en", WhisperDevice = "A card of another PC" } };
-        using var ears = new WhisperNetTranscriber(settings, new ActivityLog(new FakeClock(), new ListLogWriter()), ModelsFolder());
+        using var ears = new WhisperNetTranscriber(settings, new ActivityLog(new FakeClock(), new ListLogWriter()), ModelsFolder(), Web);
 
         var said = ears.Transcribe(Speak("What is that tall tower out of my left window?"), "Dom Tower");
 
@@ -103,9 +104,10 @@ public class WhisperNetTranscriberTests
         File.Copy(Path.Combine(ModelsFolder(), "whisper", "silero-vad.bin"), Path.Combine(models, "silero-vad.bin"));
         File.WriteAllText(Path.Combine(models, "ggml-small.en.bin"), "damaged");
         var settings = new FakeSettings { Current = new GuideSettings { WhisperModel = "base.en" } };
+        using var offline = new HttpClient(new FakeHttpHandler((_, _) => throw new HttpRequestException("no such host")));
         try
         {
-            using var ears = new WhisperNetTranscriber(settings, new ActivityLog(new FakeClock(), new ListLogWriter()), folder.FullName);
+            using var ears = new WhisperNetTranscriber(settings, new ActivityLog(new FakeClock(), new ListLogWriter()), folder.FullName, offline);
             var question = Speak("What is that tall tower out of my left window?");
             ears.Load();
             settings.Current = settings.Current with { WhisperModel = "small.en" };

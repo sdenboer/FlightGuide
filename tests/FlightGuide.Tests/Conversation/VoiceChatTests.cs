@@ -350,13 +350,60 @@ public class VoiceChatTests
     [MemberData(nameof(Failures))]
     public void A_question_that_fails_gets_a_spoken_reason_and_a_short_one_for_the_panel(Exception problem, string spoken, string shown)
     {
-        var failing = Build(new FakeClaude(Throwing(problem)));
+        var failing = Build(new FakeClaude(Throwing(problem), Throwing(problem)));
         Ask(failing);
 
         failing.Step();
 
         Assert.Equal([spoken], voice.Said);
         Assert.Equal(shown, failing.State().Problem);
+    }
+
+    [Fact]
+    public void An_AI_that_is_busy_is_asked_once_more()
+    {
+        var busy = new FakeClaude(Throwing(new ChatModelException("Claude", 529, "overloaded")), Streams.Text("A castle."));
+        var chat = Build(busy);
+        Ask(chat);
+        var askedAt = clock.Now;
+
+        chat.Step();
+
+        Assert.Equal(["A castle."], voice.Said);
+        Assert.Null(chat.State().Problem);
+        Assert.Equal(TimeSpan.FromSeconds(1), clock.Now - askedAt);
+        Assert.Contains(logLines.Lines, line => line.Contains("asking once more, because of Claude API 529: overloaded"));
+    }
+
+    [Theory]
+    [InlineData(429)]
+    [InlineData(400)]
+    public void An_AI_that_refuses_is_not_asked_again(int status)
+    {
+        var refusing = new FakeClaude(Throwing(new ChatModelException("Claude", status, "no")), Streams.Text("A castle."));
+        var chat = Build(refusing);
+        Ask(chat);
+
+        chat.Step();
+
+        Assert.Single(refusing.Sent);
+    }
+
+    [Fact]
+    public void A_voice_that_could_not_start_is_tried_again_every_minute()
+    {
+        voice.IsReady = false;
+        voice.Problem = "no download";
+        voiceChat.Step();
+        clock.Advance(59);
+        voiceChat.Step();
+        Assert.Equal(1, voice.Loads);
+
+        clock.Advance(1);
+        voiceChat.Step();
+        voiceChat.Step();
+
+        Assert.Equal(2, voice.Loads);
     }
 
     [Fact]

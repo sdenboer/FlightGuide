@@ -27,6 +27,7 @@ public sealed partial class ChatTurn(
 {
     private const int MaxToolRounds = 3;
     private const int MessagesInOneExchange = 2;
+    private static readonly TimeSpan BeforeAskingAgain = TimeSpan.FromSeconds(1);
 
     /// <summary>A tool's answer in the log is cut off after this many characters.</summary>
     private const int LongestToolResultInLog = 2000;
@@ -283,7 +284,7 @@ public sealed partial class ChatTurn(
             var text = new StringBuilder();
             var mayUseTools = calls <= maxToolRounds;                       // the last round: answer with what you have
             var request = new ChatRequest(now.ModelOf(ai), now.LongestAnswerTokens, instructions, messages, toolsOffered, mayUseTools, MayThinkFirst: now.IsSassy());
-            var reply = AskAndLog(chatModels[ai], apiKey, request, calls, bit =>
+            var reply = AskTwiceWhenBusy(chatModels[ai], apiKey, request, calls, bit =>
             {
                 FirstTextAt ??= clock.Now;
                 text.Append(bit);
@@ -299,6 +300,21 @@ public sealed partial class ChatTurn(
             toolsUsed.AddRange(reply.ToolCalls.Select(call => call.Name));
             speech.DropUnfinishedSentence();
             messages.Add(new ToolRound(reply, speech.SaidThisRound, reply.ToolCalls.Select(call => Run(call, guideBook)).ToList()));
+        }
+    }
+
+    /// <summary>Nothing has been said yet when the AI is busy, so asking again does not repeat anything.</summary>
+    private ChatReply AskTwiceWhenBusy(IChatModel model, string apiKey, ChatRequest request, int round, Action<string> onText)
+    {
+        try
+        {
+            return AskAndLog(model, apiKey, request, round, onText);
+        }
+        catch (ChatModelException problem) when (problem.IsTemporary && !WasInterrupted)
+        {
+            log.Write($"Tour guide: asking once more, because of {problem.Message}");
+            clock.Wait(BeforeAskingAgain);
+            return AskAndLog(model, apiKey, request, round, onText);
         }
     }
 

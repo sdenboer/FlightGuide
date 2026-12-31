@@ -15,15 +15,19 @@ namespace FlightGuide.Speech;
 internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
 {
     private const string ModelName = "kokoro.onnx";
-    private const string ModelUrl = "https://github.com/Lyrcaxis/KokoroSharpBinaries/releases/download/v2.0.0/" + ModelName;
     private const int Threads = 4;
     private const double PauseAfterSentenceSeconds = 0.3;
+
+    private static readonly CheckedFile Model = new(
+        "https://github.com/Lyrcaxis/KokoroSharpBinaries/releases/download/v2.0.0/" + ModelName, 325_508_342,
+        "0cfd5e79aab70a3d8c1a57dc639835110ddb32c9f5ff4fdd1f4db202ea43bb05");
 
     private readonly Lock gate = new();
     private readonly ISettingsStore settings;
     private readonly ActivityLog log;
     private readonly IClock clock;
     private readonly string modelsFolder;
+    private readonly HttpClient http;
     private readonly SentenceQueue sentences;
     private readonly MockTextToSpeech fallback;
     private KokoroModel? voice;
@@ -31,12 +35,13 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
     private bool hasFailed;
     private DateTimeOffset? firstSoundAt;
 
-    public KokoroSharpSpeech(ISettingsStore settings, ActivityLog log, IClock clock, string modelsFolder)
+    public KokoroSharpSpeech(ISettingsStore settings, ActivityLog log, IClock clock, string modelsFolder, HttpClient http)
     {
         this.settings = settings;
         this.log = log;
         this.clock = clock;
         this.modelsFolder = modelsFolder;
+        this.http = http;
         sentences = new SentenceQueue(MakeSound, Play, log, clock);
         fallback = new MockTextToSpeech(log, clock);
     }
@@ -53,7 +58,7 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
 
     public DateTimeOffset? FirstSoundAt => voice is null ? fallback.FirstSoundAt : firstSoundAt;
 
-    /// <summary>After a failure this tries again. The guide only does that at the next start, "Test voice" does it at once.</summary>
+    /// <summary>After a failure this tries again. The guide does that every minute, "Test voice" does it at once.</summary>
     public void Load()
     {
         lock (gate)
@@ -145,10 +150,6 @@ internal sealed class KokoroSharpSpeech : ITextToSpeech, IDisposable
         voice?.Dispose();
     }
 
-    private string EnsureModel()
-    {
-        using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
-        return ModelFile.Ensure(
-            Path.Combine(modelsFolder, "kokoro", ModelName), $"the tour guide's voice, {ModelName} (about 320 MB, once)", () => client.GetStreamAsync(ModelUrl), log);
-    }
+    private string EnsureModel() => ModelFile.Ensure(
+        Path.Combine(modelsFolder, "kokoro", ModelName), $"the tour guide's voice, {ModelName} (about 320 MB, once)", Model, new CheckedDownload(http), log);
 }

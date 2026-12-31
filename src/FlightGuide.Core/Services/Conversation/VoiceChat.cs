@@ -38,6 +38,8 @@ public sealed class VoiceChat(
     /// <summary>Nobody asked for a story, so an AI that is away or has no quota left is not asked again every few seconds.</summary>
     private static readonly TimeSpan AfterAFailedStory = TimeSpan.FromMinutes(1);
 
+    private static readonly TimeSpan TryTheVoiceAgainEvery = TimeSpan.FromMinutes(1);
+
     private readonly PilotRecording pilot = new(recorder, conversation, settings, log, clock);
     private readonly SpeakingUp speakingUp = new(guide, conversation, articleReader, voice, settings, session, clock);
     private DateTimeOffset? waitingForSoundSince;                // when the pilot let go of the key, until the answer is heard
@@ -45,6 +47,7 @@ public sealed class VoiceChat(
     private volatile MapMarker? selectedPlace;                    // the button on a selected place: waits for the loop, the latest click counts
     private volatile CommentaryType? askedCommentary;            // the key for it: waits for the loop
     private DateTimeOffset lookForAStoryAt = DateTimeOffset.MinValue;
+    private DateTimeOffset voiceTriedAt = DateTimeOffset.MinValue;
 
     // ----- the push-to-talk key
     /// <summary>Also in the seconds after a problem: what is recorded then is answered when they are over.</summary>
@@ -151,6 +154,10 @@ public sealed class VoiceChat(
             if (!AreSpeechModelsLoaded)
             {
                 LoadSpeechModels();
+            }
+            else if (voice.Problem is not null && !pilot.IsTalking && clock.Now - voiceTriedAt >= TryTheVoiceAgainEvery)
+            {
+                LoadTheVoice();
             }
 
             session.Status = GuideStatus.Ready;
@@ -270,7 +277,13 @@ public sealed class VoiceChat(
             ears.Load();
         }
 
+        LoadTheVoice();
+    }
+
+    private void LoadTheVoice()
+    {
         voice.Load();
+        voiceTriedAt = clock.Now;
     }
 
     /// <summary>The place that waits, unless the pilot is talking. A press after this cuts off what the guide says next.</summary>

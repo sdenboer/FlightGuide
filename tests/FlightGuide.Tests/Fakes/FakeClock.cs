@@ -9,5 +9,7 @@ internal sealed class FakeClock : IClock
 
     public DateTimeOffset Now => DateTimeOffset.FromUnixTimeMilliseconds((long)Math.Round(Seconds * 1000));
 
+    public void Wait(TimeSpan time) => Advance(time.TotalSeconds);
+
     public void Advance(double seconds) => Seconds += seconds;
 }

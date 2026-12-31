@@ -3,7 +3,10 @@ using FlightGuide.Core.Ports.Out;
 
 namespace FlightGuide.Logging;
 
-/// <summary>The log in the console window and, in debug mode, in a file that starts over at 5 MB. The full one is kept as ".old", in place of the one before.</summary>
+/// <summary>
+/// The log in the console window and in a file that starts over at 5 MB. The full one is kept as ".old", in place of the one before.
+/// Without debug mode the file only gets failures.
+/// </summary>
 /// <param name="settings">Null as long as they are not read yet.</param>
 /// <param name="header">What comes first each time the log starts: which version this is, on what PC.</param>
 internal sealed class ConsoleAndFileLog(string filePath, Func<GuideSettings?> settings, Func<IReadOnlyList<string>> header) : ILogSink
@@ -12,8 +15,9 @@ internal sealed class ConsoleAndFileLog(string filePath, Func<GuideSettings?> se
 
     private readonly Lock gate = new();
     private volatile bool hasHeader;
+    private volatile bool hasFailureHeader;
 
-    public bool WantsDetail => settings() is { DebugMode: true };
+    private bool WantsDetail => settings() is { DebugMode: true };
 
     public void Write(string line)
     {
@@ -33,6 +37,23 @@ internal sealed class ConsoleAndFileLog(string filePath, Func<GuideSettings?> se
         {
             hasHeader = true;
             WriteToFile(header());                 // not inside the lock: it asks for the settings, and saving settings writes in this log
+        }
+
+        WriteToFile([line]);
+    }
+
+    public void WriteFailure(string line)
+    {
+        if (WantsDetail)
+        {
+            WriteDetail(line);
+            return;
+        }
+
+        if (!hasFailureHeader)
+        {
+            hasFailureHeader = true;
+            WriteToFile(header());
         }
 
         WriteToFile([line]);

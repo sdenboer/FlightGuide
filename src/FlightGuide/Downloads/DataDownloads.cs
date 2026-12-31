@@ -1,7 +1,5 @@
 using System.IO.Compression;
 using System.Net;
-using System.Net.Http.Headers;
-using System.Security.Cryptography;
 using FlightGuide.Core.Domain.Data;
 using FlightGuide.Core.Ports.Out;
 
@@ -16,7 +14,6 @@ internal sealed class DataDownloads(HttpClient http, AppFolders folders, string 
     public const string ReleaseTag = "data";
     public const string Address = $"{AppVersion.ProjectPage}/releases/download/{ReleaseTag}/";
 
-    private const long ReportEveryBytes = 10_000_000;
     private const int UnpackBufferBytes = 1024 * 1024;
 
     public IReadOnlyList<PublishedFile> Published() =>
@@ -64,7 +61,8 @@ internal sealed class DataDownloads(HttpClient http, AppFolders folders, string 
     {
         try
         {
-            return Ask(DataIndex.FileName, from: 0);
+            using var request = new HttpRequestMessage(HttpMethod.Get, address + DataIndex.FileName);
+            return http.Send(request, HttpCompletionOption.ResponseHeadersRead);
         }
         catch (Exception problem) when (problem is HttpRequestException or TaskCanceledException)
         {
@@ -91,47 +89,8 @@ internal sealed class DataDownloads(HttpClient http, AppFolders folders, string 
             return path;                                     // checked before it got its name
         }
 
-        var unfinished = DownloadedFile.PartOf(path);
-        var have = File.Exists(unfinished) ? new FileInfo(unfinished).Length : 0;
-        if (have < part.Bytes)
-        {
-            GetRest(part, path, have, report);
-        }
-
-        if (Sha256Of(unfinished) != part.Sha256)
-        {
-            File.Delete(unfinished);
-            throw new InvalidOperationException("The download was damaged. Try again.");
-        }
-
-        File.Move(unfinished, path);
+        new CheckedDownload(http).Save(new CheckedFile(address + part.Name, part.Bytes, part.Sha256), path, report);
         return path;
-    }
-
-    private void GetRest(FilePart part, string path, long have, Action<long> report)
-    {
-        try
-        {
-            using var response = Ask(part.Name, have);
-            response.EnsureSuccessStatusCode();
-            var goesOn = response.StatusCode == HttpStatusCode.PartialContent;
-            DownloadedFile.SaveToPartAsync(response, path, ReportEveryBytes, report, CancellationToken.None, goesOn ? have : 0).GetAwaiter().GetResult();
-        }
-        catch (Exception problem) when (problem is HttpRequestException or HttpIOException or TimeoutException or TaskCanceledException)
-        {
-            throw new InvalidOperationException("The connection was lost. Try again to go on where it stopped.", problem);
-        }
-    }
-
-    private HttpResponseMessage Ask(string name, long from)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, address + name);
-        if (from > 0)
-        {
-            request.Headers.Range = new RangeHeaderValue(from, null);
-        }
-
-        return http.Send(request, HttpCompletionOption.ResponseHeadersRead);
     }
 
     private static void Unpack(IReadOnlyList<string> parts, long bytes, string target, Action<DownloadProgress> report)
@@ -152,12 +111,6 @@ internal sealed class DataDownloads(HttpClient http, AppFolders folders, string 
         {
             throw new InvalidOperationException("The download is not complete. Try again.");
         }
-    }
-
-    private static string Sha256Of(string path)
-    {
-        using var file = File.OpenRead(path);
-        return Convert.ToHexStringLower(SHA256.HashData(file));
     }
 
     /// <summary>The name comes from the internet: it may not point to another folder.</summary>

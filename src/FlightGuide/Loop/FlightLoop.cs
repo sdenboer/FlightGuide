@@ -21,42 +21,32 @@ internal sealed class FlightLoop(FlightWatcher watcher, ITourGuide guide, Activi
         // MSFS must always win the CPU.
         Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal;
 
-        var lookups = Enum.GetValues<LookupKind>().Select(kind => Task.Run(() => RunLookupsAsync(kind, stop), CancellationToken.None)).ToList();
+        var lookups = Enum.GetValues<LookupKind>().Select(kind => new StepLoop($"The {kind} lookup loop", () => LookUpWhenDue(kind), log));
+        StepLoop[] loops = [new StepLoop("Reading the sim", ReadTheSim, log), .. lookups];
         log.Write("FlightGuide running.");
-        await ReadTheSimAsync(stop);
-        await Task.WhenAll(lookups);
+        await Task.WhenAll(loops.Select(loop => loop.RunAsync(stop)));
         log.Write("Stopped.");
     }
 
-    private async Task ReadTheSimAsync(CancellationToken stop)
+    private TimeSpan ReadTheSim()
     {
-        while (!stop.IsCancellationRequested)
+        var started = Stopwatch.StartNew();
+        if (!watcher.Tick())
         {
-            var started = Stopwatch.StartNew();
-            var simIsRunning = watcher.Tick();
-            var wait = simIsRunning ? ReadEvery - started.Elapsed : WhenSimIsNotRunning;
-            await DelayAsync(wait, stop);
+            return WhenSimIsNotRunning;
         }
+
+        var left = ReadEvery - started.Elapsed;
+        return left > TimeSpan.Zero ? left : TimeSpan.Zero;
     }
 
-    private async Task RunLookupsAsync(LookupKind kind, CancellationToken stop)
+    private TimeSpan LookUpWhenDue(LookupKind kind)
     {
-        while (!stop.IsCancellationRequested)
+        if (guide.IsLookupDue(kind))
         {
-            if (guide.IsLookupDue(kind))
-            {
-                guide.RunLookup(kind);
-            }
-
-            await DelayAsync(LookupCheckEvery, stop);
+            guide.RunLookup(kind);
         }
-    }
 
-    private static async Task DelayAsync(TimeSpan time, CancellationToken stop)
-    {
-        if (time > TimeSpan.Zero)
-        {
-            await Task.Delay(time, stop).ContinueWith(_ => { }, CancellationToken.None);
-        }
+        return LookupCheckEvery;
     }
 }

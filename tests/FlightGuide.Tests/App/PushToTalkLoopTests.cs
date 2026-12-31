@@ -12,12 +12,13 @@ public class PushToTalkLoopTests
     private readonly FakeKeyboard keyboard = new();
     private readonly FakeMicrophones microphones = new();
     private readonly FakeMicrophone mic = new("Headset");
+    private readonly ListLogWriter logLines = new();
     private readonly PushToTalkLoop loop;
 
     public PushToTalkLoopTests()
     {
         microphones.Connected.Add(mic);
-        var log = new ActivityLog(new FakeClock(), new ListLogWriter());
+        var log = new ActivityLog(new FakeClock(), logLines);
         var pushToTalk = new PushToTalk(settings, keyboard, microphones, new FakeBeeper(), new FakeListenKey(), log, new FakeClock());
         loop = new PushToTalkLoop(pushToTalk, new Hotkeys(settings, keyboard, TestVoiceChat.With(settings)), log);
     }
@@ -27,9 +28,15 @@ public class PushToTalkLoopTests
     {
         keyboard.Problem = new InvalidCastException("wrong thread");
 
-        await Assert.ThrowsAsync<InvalidCastException>(() => loop.RunAsync(CancellationToken.None));
+        using var stop = new CancellationTokenSource();
+
+        var running = loop.RunAsync(stop.Token);
+        Assert.True(SpinWait.SpinUntil(() => logLines.Failures.Count > 0, TimeSpan.FromSeconds(10)));
 
         Assert.False(mic.IsSilent);
         Assert.True(mic.WasSilenced);
+        Assert.False(running.IsCompleted);
+        await stop.CancelAsync();
+        await running;
     }
 }

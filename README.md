@@ -174,7 +174,7 @@ Subtitles: the sentence the guide is saying now. A bigger window gives bigger te
 
 - **Theme:** light, dark, or the same as Windows.
 - **Map server:** for another map than OpenStreetMap.
-- **Debug mode:** also saves the log in `flightguide.log`, with your settings.
+- **Debug mode:** saves the whole log in `flightguide.log`, with your settings. Without it, only errors are saved there.
 
 ## Problems
 

@@ -38,6 +38,16 @@ public sealed class ConsoleAndFileLogTests : IDisposable
     }
 
     [Fact]
+    public void A_failure_is_in_the_file_without_debug_mode_too()
+    {
+        log.WriteFailure("failure");
+        log.Write("line");
+        log.WriteFailure("another failure");
+
+        Assert.Equal(["header", "failure", "another failure"], InTheFile());
+    }
+
+    [Fact]
     public void Debug_mode_writes_everything_but_the_conversation()
     {
         settings = settings with { DebugMode = true };

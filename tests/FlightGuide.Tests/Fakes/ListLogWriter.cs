@@ -13,11 +13,13 @@ internal sealed class ListLogWriter : ILogSink
 
     public List<string> Conversation { get; } = [];
 
-    public bool WantsDetail => true;
+    public List<string> Failures { get; } = [];
 
     public void Write(string line) => Add(Lines, line);
 
     public void WriteDetail(string line) => Add(Details, line);
+
+    public void WriteFailure(string line) => Add(Failures, line);
 
     public void WriteConversation(string line) => Add(Conversation, line);
 

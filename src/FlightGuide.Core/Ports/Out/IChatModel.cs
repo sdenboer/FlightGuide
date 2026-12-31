@@ -46,7 +46,12 @@ public sealed record ChatReply(IReadOnlyList<ToolCall> ToolCalls, string Ended, 
 /// <param name="isKeyRefused">The AI does not accept your key.</param>
 public sealed class ChatModelException(string api, int status, string reason, bool isKeyRefused = false) : Exception($"{api} API {status}: {reason}")
 {
+    private const int FirstServerError = 500;
+
     public int Status => status;
 
     public bool IsKeyRefused => isKeyRefused;
+
+    /// <summary>The trouble is at the AI's side, such as too many people asking: the same question can work a moment later.</summary>
+    public bool IsTemporary => status >= FirstServerError;
 }

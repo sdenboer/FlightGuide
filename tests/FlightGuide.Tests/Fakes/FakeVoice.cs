@@ -23,7 +23,13 @@ internal sealed class FakeVoice : ITextToSpeech
 
     public Exception? Failure { get; set; }
 
-    public void Load() => IsReady = true;
+    public int Loads { get; private set; }
+
+    public void Load()
+    {
+        Loads++;
+        IsReady = true;
+    }
 
     public void Say(string sentence)
     {

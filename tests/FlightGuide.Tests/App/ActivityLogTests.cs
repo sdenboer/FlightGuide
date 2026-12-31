@@ -20,9 +20,9 @@ public class ActivityLogTests
             clock.Advance(1);
         }
 
-        Assert.Equal(2, file.Details.Count);
-        Assert.EndsWith("Map lookup failed: the disk is gone", file.Details[0]);
-        Assert.Contains("Map lookup failed in the same way, 60 time(s) since", file.Details[1]);
+        Assert.Equal(2, file.Failures.Count);
+        Assert.EndsWith("Map lookup failed: the disk is gone", file.Failures[0]);
+        Assert.Contains("Map lookup failed in the same way, 60 time(s) since", file.Failures[1]);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class ActivityLogTests
             log.Failure("Map lookup", problem);
         }
 
-        Assert.Single(file.Details);
+        Assert.Single(file.Failures);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public class ActivityLogTests
         log.Failure("Map lookup", "the disk is full");
         log.Failure("Wikipedia lookup", "the disk is full");
 
-        Assert.Equal(3, file.Details.Count);
+        Assert.Equal(3, file.Failures.Count);
     }
 
     [Fact]

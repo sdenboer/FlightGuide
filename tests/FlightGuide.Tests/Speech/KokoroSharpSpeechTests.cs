@@ -4,23 +4,25 @@ using FlightGuide.Tests.Fakes;
 
 namespace FlightGuide.Tests.Speech;
 
-/// <summary>The guide's voice when its model is damaged.</summary>
+/// <summary>The guide's voice when its model is damaged and there is no internet to get it again.</summary>
 public sealed class KokoroSharpSpeechTests : IDisposable
 {
     private readonly DirectoryInfo folder = Directory.CreateTempSubdirectory("flightguide-voice");
     private readonly ListLogWriter logLines = new();
     private readonly FakeClock clock = new();
+    private readonly HttpClient offline = new(new FakeHttpHandler((_, _) => throw new HttpRequestException("no such host")));
     private readonly KokoroSharpSpeech voice;
 
     public KokoroSharpSpeechTests()
     {
         File.WriteAllText(Path.Combine(folder.CreateSubdirectory("kokoro").FullName, "kokoro.onnx"), "damaged");
-        voice = new KokoroSharpSpeech(new FakeSettings(), new ActivityLog(clock, logLines), clock, folder.FullName);
+        voice = new KokoroSharpSpeech(new FakeSettings(), new ActivityLog(clock, logLines), clock, folder.FullName, offline);
     }
 
     public void Dispose()
     {
         voice.Dispose();
+        offline.Dispose();
         folder.Delete(recursive: true);
     }
 

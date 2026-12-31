@@ -13,40 +13,30 @@ internal sealed class PushToTalkLoop(PushToTalk pushToTalk, Hotkeys hotkeys, Act
     /// In the background from the first step: a microphone found on the window's thread cannot be used on another one, and after the first
     /// wait the steps are on another one.
     /// </summary>
-    public Task RunAsync(CancellationToken stop) => Task.Run(() => FollowTheKeyAsync(stop), CancellationToken.None);
+    public async Task RunAsync(CancellationToken stop)
+    {
+        await new StepLoop("Push-to-talk", LookAtTheKeys, log).RunAsync(stop);
+        pushToTalk.Stop();
+    }
 
-    private async Task FollowTheKeyAsync(CancellationToken stop)
+    private TimeSpan LookAtTheKeys()
     {
         try
         {
-            await StepUntilStoppedAsync(stop);
+            pushToTalk.Step();
+            hotkeys.Step();
+            return LookEvery;
         }
-        finally
+        catch (ArgumentException problem)
         {
-            pushToTalk.Stop();                     // also after an error: the microphone must not stay muted
+            // A key name in the settings that Windows does not know.
+            log.Write($"Push-to-talk stopped: {problem.Message}");
+            return WhenSomethingFails;
         }
-    }
-
-    private async Task StepUntilStoppedAsync(CancellationToken stop)
-    {
-        while (!stop.IsCancellationRequested)
+        catch
         {
-            try
-            {
-                pushToTalk.Step();
-                hotkeys.Step();
-                await Task.Delay(LookEvery, stop);
-            }
-            catch (OperationCanceledException)
-            {
-                break;
-            }
-            catch (ArgumentException problem)
-            {
-                // A key name in the settings that Windows does not know.
-                log.Write($"Push-to-talk stopped: {problem.Message}");
-                await Task.Delay(WhenSomethingFails, CancellationToken.None);
-            }
+            pushToTalk.Stop();                     // the microphone must not stay muted
+            throw;
         }
     }
 }
