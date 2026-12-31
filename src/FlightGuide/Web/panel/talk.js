@@ -24,7 +24,7 @@ const Talk = (() => {
 		if (guide.problem) return guide.problem;
 		if (guide.voice.telling) return '';      // the card is there instead
 		if (guide.voice.is_talking) return 'Talking…';
-		return guide.voice.is_quiet ? 'Muted' : Panel.status.ptt.problem || '';
+		return guide.voice.is_quiet ? 'Paused' : Panel.status.ptt.problem || '';
 	}
 
 	byId('mic').onclick = () => {

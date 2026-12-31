@@ -1,6 +1,5 @@
 @inherits SettingsPart
 @inject PushToTalk PushToTalk
-@inject QuietKey QuietKey
 @inject VoiceChat VoiceChat
 @inject INotificationService Messages
 
@@ -25,15 +24,8 @@
 
     @if (Now.UseAi)
     {
+        <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Microphone</FluentText>
         <ChoiceField Label="Microphone" Choices="MicrophoneChoices()" Value="@ChosenMicrophone()" ValueChanged="name => Save(now => now with { MicName = name })" />
-
-        <KeyField Label="Talk" Key="@Now.PttKey" KeyChanged="key => Save(now => now with { PttKey = key })" Listen="PushToTalk.ListenForKey" />
-        <FluentSwitch Label="Beep" Value="Now.PttBeeps" ValueChanged="on => Save(now => now with { PttBeeps = on })" />
-    }
-
-    @if (Now.TalksItself())
-    {
-        <KeyField Label="Mute" Key="@Now.QuietKey" KeyChanged="key => Save(now => now with { QuietKey = key })" Listen="QuietKey.ListenForKey" />
     }
 
     @if (Now.AnswersThroughApi())
@@ -46,6 +38,15 @@
             <RemovableTexts Texts="Now.FollowUpPhrases" OnRemove="phrase => SavePhrases(Now.FollowUpPhrases.Where(other => other != phrase))" />
         </FluentStack>
         <FluentTextInput Width="100%" Label="Add a phrase" Placeholder="tell me more" Value="@("")" ValueChanged="AddPhrase" @key="Now.FollowUpPhrases" />
+    }
+
+    <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Hotkeys</FluentText>
+    @KeyFields([Hotkey.PushToTalk, Hotkey.PauseCommentary])
+
+    @if (Now.TalksItself())
+    {
+        <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">On-Demand Commentary</FluentText>
+        @KeyFields(Hotkey.OnDemand.Values)
     }
 </SettingsCard>
 
@@ -70,6 +71,14 @@
             graphicsCards = await Task.Run(VoiceChat.GraphicsCards);
         }
     }
+
+    private RenderFragment KeyFields(IEnumerable<Hotkey> hotkeys) =>
+        @<text>
+            @foreach (var hotkey in hotkeys.Where(hotkey => hotkey.WorksWith(Now)))
+            {
+                <KeyField @key="hotkey" Hotkey="hotkey" Key="@hotkey.KeyIn(Now)" KeyChanged="key => Save(now => hotkey.WithKey(now, key))" />
+            }
+        </text>;
 
     /// <summary>The setting may be just a part of the name.</summary>
     private string ChosenMicrophone() => Now.MicName.Length == 0

@@ -20,7 +20,7 @@ public sealed record ConversationLine(Speaker Who, string Text, string Time, boo
 
 /// <param name="Reading">What is being read aloud, or null.</param>
 /// <param name="Telling">What the guide is speaking up about, from its first word until a while after the last; or null.</param>
-/// <param name="IsQuiet">You pressed the quiet key: the guide does not talk by itself.</param>
+/// <param name="IsQuiet">You pressed the Pause Commentary key: the guide does not talk by itself.</param>
 public sealed record VoiceState(
     bool Ready, string? Problem, string? WhisperOn, bool IsTalking, SectionBeingRead? Reading, PlaceBeingTold? Telling, bool IsQuiet);
 

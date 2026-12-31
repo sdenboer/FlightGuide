@@ -1,6 +1,7 @@
 using FlightGuide.Core.Domain.Flight;
 using FlightGuide.Core.Domain.Geography;
 using FlightGuide.Core.Domain.Places;
+using FlightGuide.Core.Domain.Settings;
 
 namespace FlightGuide.Core.Ports.In;
 
@@ -46,7 +47,8 @@ public interface ITourGuide
     IReadOnlyList<MapMarker> Explore(MapBox box, int zoom);
 
     /// <summary>What the guide should speak up about now, or null for silence.</summary>
-    Story? NextStory();
+    /// <param name="asked">You pressed the key for this: then it does not wait for a pause to be over.</param>
+    Story? NextStory(CommentaryType? asked = null);
 
     /// <summary>What FlightGuide says itself before the AI's part of this story: where the place is now. Null when you have passed it.</summary>
     string? OpeningNow(Story story);

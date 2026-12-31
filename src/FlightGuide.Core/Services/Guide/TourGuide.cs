@@ -147,7 +147,7 @@ public sealed class TourGuide : ITourGuide
             flightAtStart = flight;
             direction = course.Course ?? here.TrackDegrees;
             settings = SettingsInUse();
-            scoredArticles = settings.SpeaksUp ? around.ScoredArticles : new HashSet<string>();
+            scoredArticles = settings.NeedsSights() ? around.ScoredArticles : new HashSet<string>();
         }
 
         // The database is asked outside the lock; what it found is remembered inside it.
@@ -215,7 +215,7 @@ public sealed class TourGuide : ITourGuide
         lock (gate)
         {
             isTimeForFamous = around.IsTimeForFamous(here.Position, question, now);
-            regionToTell = settings.Stories ? around.Where : null;
+            regionToTell = settings.NeedsStories() ? around.Where : null;
             alreadyFound = around.RegionArticlesOf;
         }
 
@@ -364,7 +364,7 @@ public sealed class TourGuide : ITourGuide
     }
 
     // ----- speaking up
-    public Story? NextStory()
+    public Story? NextStory(CommentaryType? asked = null)
     {
         lock (gate)
         {
@@ -373,7 +373,8 @@ public sealed class TourGuide : ITourGuide
                 return null;
             }
 
-            var story = stories.Pick(plane, around, Fame(), settingsStore.Current, NowSeconds);
+            var settings = settingsStore.Current;
+            var story = stories.Pick(plane, around, Fame(), asked?.ToTellNow(settings) ?? settings, NowSeconds);
             LogWhenNew(stories.Why);
             return story;
         }
@@ -441,7 +442,7 @@ public sealed class TourGuide : ITourGuide
         lock (gate)
         {
             var settings = settingsStore.Current;
-            return settings.Stories && Plane is { } plane ? areaStories.ToFetch(around, plane.Position, settings) : null;
+            return settings.NeedsStories() && Plane is { } plane ? areaStories.ToFetch(around, plane.Position, settings) : null;
         }
     }
 

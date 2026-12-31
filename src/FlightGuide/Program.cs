@@ -129,7 +129,7 @@ internal static class Program
         var voice = new KokoroSharpSpeech(settings, log, clock, ModelsFolder(folders));
         var voiceChat = VoiceChatOf(folders, settings, secrets, guide, lookAndFind, editor, instructions, facts, voice, log, clock);
         var keyboard = new WindowsKeyboard();
-        var quietKey = new QuietKey(settings, keyboard, voiceChat);
+        var hotkeys = new Hotkeys(settings, keyboard, voiceChat);
         var pushToTalk = new PushToTalk(settings, keyboard, new WindowsMicrophones(), new ConsoleBeeper(), voiceChat, log, clock);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => pushToTalk.Stop();
         var setup = new ClaudeDesktopSetup(instructions, folders.ClaudeToolsExe, () => settings.Current.PilotName);
@@ -156,7 +156,7 @@ internal static class Program
             new ReadyToFlyChecks(guide, dataFiles, pushToTalk, toolUse, settings, secrets, voiceChat),
             setup,
             pushToTalk,
-            quietKey,
+            hotkeys,
             voiceChat,
             new Subtitles(voice, clock),
             new ToolbarAddons(CommunityFolders.OfThisPc(), log),
@@ -175,7 +175,7 @@ internal static class Program
         }
 
         var finished = RunLoopsAsync(
-            new FlightLoop(new FlightWatcher(source, guide, log, clock), guide, log), new PushToTalkLoop(pushToTalk, quietKey, log), new StepLoop(voiceChat.Step),
+            new FlightLoop(new FlightWatcher(source, guide, log, clock), guide, log), new PushToTalkLoop(pushToTalk, hotkeys, log), new StepLoop(voiceChat.Step),
             new StepLoop(facts.Step), control, page, log);
         return new RunningApp(control, releases, finished, simConnect);
     }

@@ -278,10 +278,10 @@ public class WithoutAiTests
         Assert.Equal((false, "no loudspeaker"), (checks.Run()[^1].Ok, checks.Run()[^1].Detail));
 
         settings.Current = settings.Current with { UseAi = true };
-        Assert.Equal(["Talk", "AI"], checks.Run().Select(check => check.Name).TakeLast(2));
+        Assert.Equal(["Push to Talk", "AI"], checks.Run().Select(check => check.Name).TakeLast(2));
 
         settings.Current = settings.Current with { GuideMode = "desktop" };
-        Assert.Equal(["Talk", "Claude Desktop"], checks.Run().Select(check => check.Name).TakeLast(2));
+        Assert.Equal(["Push to Talk", "Claude Desktop"], checks.Run().Select(check => check.Name).TakeLast(2));
     }
 
     [Fact]

@@ -3,8 +3,8 @@ using FlightGuide.Core.Services.Logging;
 
 namespace FlightGuide.Loop;
 
-/// <summary>Drives push-to-talk and the quiet key: looks at the keys about every 20 milliseconds, until stopped.</summary>
-internal sealed class PushToTalkLoop(PushToTalk pushToTalk, QuietKey quietKey, ActivityLog log)
+/// <summary>Drives push-to-talk and the other hotkeys: looks at the keys about every 20 milliseconds, until stopped.</summary>
+internal sealed class PushToTalkLoop(PushToTalk pushToTalk, Hotkeys hotkeys, ActivityLog log)
 {
     private static readonly TimeSpan LookEvery = TimeSpan.FromMilliseconds(20);
     private static readonly TimeSpan WhenSomethingFails = TimeSpan.FromSeconds(2);
@@ -34,7 +34,7 @@ internal sealed class PushToTalkLoop(PushToTalk pushToTalk, QuietKey quietKey, A
             try
             {
                 pushToTalk.Step();
-                quietKey.Step(isPickingAKey: pushToTalk.State.Listening);
+                hotkeys.Step();
                 await Task.Delay(LookEvery, stop);
             }
             catch (OperationCanceledException)

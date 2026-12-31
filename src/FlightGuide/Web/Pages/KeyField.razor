@@ -1,32 +1,32 @@
+@inject Hotkeys Hotkeys
 @inject INotificationService Messages
 
-@* A key of the keyboard: "Change" takes the next key or combination you press. *@
+@* A hotkey: its button takes the next key or combination you press. *@
 <FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
-    <FluentText Block="true">@Label: @(isListening ? "Press a key or combination" : Key.Length > 0 ? Key : "none")</FluentText>
+    <FluentText>@Hotkey.Label</FluentText>
     <FluentSpacer />
-    <FluentButton Disabled="isListening" OnClick="ChangeAsync">Change</FluentButton>
-    <FluentButton Appearance="ButtonAppearance.Subtle" Disabled="isListening" OnClick="@(() => KeyChanged.InvokeAsync(""))">Clear</FluentButton>
+    <FluentButton Disabled="isListening" OnClick="ChangeAsync">@(isListening ? "Press a key" : Key.Length > 0 ? Key : "Set Key")</FluentButton>
+    <FluentButton Title="Clear" IconOnly="true" IconStart="@(new Icons.Size20.Dismiss())" Appearance="ButtonAppearance.Subtle"
+                  Disabled="@(isListening || Key.Length == 0)" OnClick="@(() => KeyChanged.InvokeAsync(""))" />
 </FluentStack>
 
 @code {
     private bool isListening;
 
-    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public Hotkey Hotkey { get; set; } = null!;
     [Parameter, EditorRequired] public string Key { get; set; } = "";
     [Parameter] public EventCallback<string> KeyChanged { get; set; }
 
     /// <summary>Waits for the key, for some seconds.</summary>
-    [Parameter, EditorRequired] public Func<KeyAnswer> Listen { get; set; } = null!;
-
     private async Task ChangeAsync()
     {
         isListening = true;
-        var answer = await Task.Run(Listen);
+        var answer = await Task.Run(() => Hotkeys.ListenForKey(Hotkey));
         isListening = false;
         await KeyChanged.InvokeAsync(answer.Key);
         if (answer.Refused is { } why)
         {
-            await Messages.ShowErrorToastAsync(Label, why);
+            await Messages.ShowErrorToastAsync(Hotkey.Label, why);
         }
     }
 }

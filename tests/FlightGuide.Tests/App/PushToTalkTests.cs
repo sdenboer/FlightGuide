@@ -8,7 +8,6 @@ namespace FlightGuide.Tests.App;
 public class PushToTalkTests
 {
     private const int F12 = 0x7B;
-    private const int K = 0x4B;
     private const int Shift = 0x10;
     private const int Ctrl = 0x11;
     private const int AccessDenied = unchecked((int)0x80070005);
@@ -35,7 +34,7 @@ public class PushToTalkTests
         pushToTalk.Step();
 
         Assert.True(mic.IsSilent);
-        Assert.Equal(new PushToTalkState("Headset", false, "F12", null, false), pushToTalk.State);
+        Assert.Equal(new PushToTalkState("Headset", false, "F12", null), pushToTalk.State);
         Assert.Contains("hold F12 to talk. Mic: Headset at 100% (muted until then)", logLines.Lines.Single());
     }
 
@@ -85,7 +84,7 @@ public class PushToTalkTests
         pushToTalk.Step();
 
         Assert.Equal((false, 1.0), (mic.IsSilent, mic.Volume));
-        Assert.Equal(new PushToTalkState(null, false, "", null, false), pushToTalk.State);
+        Assert.Equal(new PushToTalkState(null, false, "", null), pushToTalk.State);
         Assert.Empty(beeper.Beeps);
         Assert.Equal(0, listenKey.Presses);
     }
@@ -276,45 +275,6 @@ public class PushToTalkTests
         pushToTalk.Stop();
 
         Assert.False(mic.IsSilent);
-    }
-
-    [Fact]
-    public void Set_key_takes_the_next_key_pressed()
-    {
-        keyboard.NextKeys = KeyCombination.Of(K);
-
-        var key = pushToTalk.ListenForKey().Key;
-
-        Assert.Equal("K", key);
-        Assert.Equal("K", settings.Current.PttKey);
-        Assert.False(pushToTalk.State.Listening);
-    }
-
-    [Fact]
-    public void Set_key_takes_a_combination()
-    {
-        keyboard.NextKeys = KeyCombination.Of(Shift, F12);
-
-        Assert.Equal(new KeyAnswer("Shift+F12"), pushToTalk.ListenForKey());
-        Assert.Equal("Shift+F12", settings.Current.PttKey);
-    }
-
-    [Fact]
-    public void Escape_or_no_key_in_time_keeps_the_old_key()
-    {
-        keyboard.NextKeys = null;
-
-        Assert.Equal("F12", pushToTalk.ListenForKey().Key);
-    }
-
-    [Fact]
-    public void The_quiet_key_is_refused()
-    {
-        settings.Current = settings.Current with { QuietKey = "K" };
-        keyboard.NextKeys = KeyCombination.Of(K);
-
-        Assert.Equal(new KeyAnswer("F12", "K is too much like Mute (K)"), pushToTalk.ListenForKey());
-        Assert.Equal("F12", settings.Current.PttKey);
     }
 
     [Fact]

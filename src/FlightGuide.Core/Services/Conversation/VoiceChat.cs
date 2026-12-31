@@ -43,6 +43,7 @@ public sealed class VoiceChat(
     private DateTimeOffset? waitingForSoundSince;                // when the pilot let go of the key, until the answer is heard
     private volatile string? refusedKey;                         // the AI did not accept this one
     private volatile MapMarker? selectedPlace;                    // the button on a selected place: waits for the loop, the latest click counts
+    private volatile CommentaryType? askedCommentary;            // the key for it: waits for the loop
     private DateTimeOffset lookForAStoryAt = DateTimeOffset.MinValue;
 
     // ----- the push-to-talk key
@@ -58,17 +59,18 @@ public sealed class VoiceChat(
     public void Press()
     {
         session.Problem = null;
+        askedCommentary = null;
         pilot.Press();
     }
 
     public void Release() => pilot.Release();
 
-    // ----- the quiet key
+    // ----- the Pause Commentary key
     /// <summary>Stops the guide and keeps it from talking by itself, or lets it again. It still answers questions.</summary>
     public void SwitchQuiet()
     {
         speakingUp.IsQuiet = !speakingUp.IsQuiet;          // before the interruption: a story that begins now sees it
-        log.Write(speakingUp.IsQuiet ? "Tour guide: quiet until you press the Mute key again" : "Tour guide: may talk by itself again");
+        log.Write(speakingUp.IsQuiet ? "Tour guide: quiet until you press the Pause Commentary key again" : "Tour guide: may talk by itself again");
         if (!speakingUp.IsQuiet)
         {
             guide.GuideIsTalking(null);                          // the pauses start now, so it does not begin at once
@@ -82,6 +84,26 @@ public sealed class VoiceChat(
             conversation.Interrupt();
         }
     }
+
+    // ----- the keys for commentary
+    /// <summary>
+    /// Has the guide tell something of this type now, also while it is quiet. Does nothing while something else is about to be said, so
+    /// pressing twice does not start two.
+    /// </summary>
+    public void TellNow(CommentaryType type)
+    {
+        if (!settings.Current.TalksItself() || !session.Status.IsReadyOrThinking || pilot.IsTalking || pilot.IsWaitingForAnAnswer || IsAboutToTalk)
+        {
+            return;
+        }
+
+        conversation.Interrupt();
+        voice.ForgetFirstSound();
+        askedCommentary = type;
+    }
+
+    private bool IsAboutToTalk =>
+        askedCommentary is not null || ((session.Status.Phase == GuidePhase.Thinking || voice.IsBusy) && voice.FirstSoundAt is null);
 
     // ----- the button on a selected place
     /// <summary>Has the guide tell about this place as soon as it can. False when it cannot listen now, or is still thinking about an answer.</summary>
@@ -149,6 +171,14 @@ public sealed class VoiceChat(
                 hasAsked = true;
                 speakingUp.StopShowing();
                 TellAboutSelected(selected);
+            }
+            else if (askedCommentary is { } type && !pilot.IsTalking)
+            {
+                hasAsked = true;
+                if (!TellAsked(type))
+                {
+                    return LookForAStoryEvery;
+                }
             }
             else if (clock.Now >= lookForAStoryAt)
             {
@@ -347,6 +377,27 @@ public sealed class VoiceChat(
         }
     }
 
+    /// <summary>False while the Wikipedia text for it is still on its way.</summary>
+    private bool TellAsked(CommentaryType type)
+    {
+        session.Status = GuideStatus.Thinking;
+        askedCommentary = null;
+        var story = guide.NextStory(type);
+        if (story is not null && !conversation.IsReadyFor(story))
+        {
+            askedCommentary = type;
+            return false;
+        }
+
+        speakingUp.StopShowing();
+        if (story is null || !speakingUp.Tell(story))
+        {
+            Report(SpokenFailure.NothingToTell, outLoud: true);
+        }
+
+        return true;
+    }
+
     private void TellAboutSelected(MapMarker selected)
     {
         if (guide.PlaceNow(selected) is not { } place)
@@ -356,6 +407,7 @@ public sealed class VoiceChat(
         }
 
         AddToConversation(Speaker.You, ChatTurn.QuestionAbout(place));
+        voice.ForgetFirstSound();
         session.Status = GuideStatus.Thinking;
         var answer = conversation.TellAbout(place);
         Answered(answer);

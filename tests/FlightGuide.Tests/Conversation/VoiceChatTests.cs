@@ -727,6 +727,70 @@ public class VoiceChatTests
         Assert.Equal(["Hello Sven 0."], voice.Said);
     }
 
+    [Fact]
+    public void A_commentary_key_works_with_the_switches_off_and_while_it_is_paused()
+    {
+        voiceChat.SwitchQuiet();
+        voiceChat.Step();
+        guide.Stories.Enqueue(FakeTourGuide.StoryAbout("Dom Tower"));
+
+        voiceChat.TellNow(CommentaryType.All[1]);
+        voiceChat.Step();
+
+        Assert.Equal([CommentaryType.All[1]], guide.Asked);
+        Assert.Equal("Dom Tower", Assert.Single(guide.Told).Places[0].Name);
+        Assert.NotEmpty(voice.Said);
+        Assert.True(voiceChat.State().Voice.IsQuiet);
+    }
+
+    [Fact]
+    public void Pressing_a_commentary_key_twice_tells_one_and_once_you_hear_it_the_next_press_tells_another()
+    {
+        voiceChat.Step();
+        guide.Stories.Enqueue(FakeTourGuide.StoryAbout("Dom Tower"));
+        guide.Stories.Enqueue(FakeTourGuide.StoryAbout("Old Mill"));
+
+        voiceChat.TellNow(CommentaryType.All[0]);
+        voiceChat.TellNow(CommentaryType.All[2]);
+        voiceChat.Step();
+        voice.IsBusy = true;                                       // still making the sound
+        voiceChat.TellNow(CommentaryType.All[2]);
+        voiceChat.Step();
+        Assert.Equal([CommentaryType.All[0]], guide.Asked);
+
+        voice.FirstSoundAt = clock.Now;
+        voiceChat.TellNow(CommentaryType.All[2]);
+        voiceChat.Step();
+        Assert.Equal([CommentaryType.All[0], CommentaryType.All[2]], guide.Asked);
+        Assert.Equal(["Dom Tower", "Old Mill"], guide.Told.Select(story => story.Places[0].Name));
+    }
+
+    [Fact]
+    public void Without_anything_to_tell_the_guide_says_so()
+    {
+        voiceChat.Step();
+
+        voiceChat.TellNow(CommentaryType.All[0]);
+        voiceChat.Step();
+        voiceChat.Step();
+
+        Assert.Equal(["Sorry, I have nothing to tell right now."], voice.Said);
+        Assert.Single(guide.Asked);
+    }
+
+    [Fact]
+    public void In_Claude_Desktop_a_commentary_key_does_nothing()
+    {
+        voiceChat.Step();
+        settings.Current = settings.Current with { GuideMode = "desktop" };
+
+        voiceChat.TellNow(CommentaryType.All[0]);
+        settings.Current = settings.Current with { GuideMode = "api" };
+        voiceChat.Step();
+
+        Assert.Empty(guide.Asked);
+    }
+
     /// <summary>A chat that has just begun a story from the area.</summary>
     private VoiceChat TellingAStoryFromTheArea()
     {

@@ -26,6 +26,7 @@ internal sealed class SettingsFile(string name, IReadOnlyDictionary<string, stri
         ["microphone"] =
         [
             nameof(GuideSettings.MicName), nameof(GuideSettings.PttKey), nameof(GuideSettings.PttBeeps), nameof(GuideSettings.QuietKey),
+            nameof(GuideSettings.CommentaryKeys),
             nameof(GuideSettings.WhisperModel), nameof(GuideSettings.WhisperDevice),
         ],
         ["ranges"] =

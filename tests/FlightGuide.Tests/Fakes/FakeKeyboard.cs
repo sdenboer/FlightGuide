@@ -14,5 +14,12 @@ internal sealed class FakeKeyboard : IKeyboard
 
     public bool IsDown(int keyCode) => Problem is null ? Down.Contains(keyCode) : throw Problem;
 
-    public KeyCombination? NextKeysPressed(TimeSpan giveUpAfter) => NextKeys;
+    /// <summary>What happens while someone chooses a key.</summary>
+    public Action? WhileWaiting { get; set; }
+
+    public KeyCombination? NextKeysPressed(TimeSpan giveUpAfter)
+    {
+        WhileWaiting?.Invoke();
+        return NextKeys;
+    }
 }

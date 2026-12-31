@@ -32,6 +32,19 @@ public sealed class JsonSettingsStoreTests : IDisposable
 
     private static string AsText(GuideSettings settings) => JsonSerializer.Serialize(settings);
 
+    // ----- the hotkeys
+    [Fact]
+    public void The_keys_from_before_the_new_names_still_work_and_the_commentary_keys_are_kept()
+    {
+        Edit("settings.json", """{ "microphone": { "pttKey": "F9", "quietKey": "F10" } }""");
+        var store = Store();
+        store.Save(store.Current.WithKeyOf(CommentaryType.All[0], "F11"));
+
+        var read = Store().Current;
+
+        Assert.Equal(["F9", "F10", "F11", "", ""], Hotkey.All.Select(hotkey => hotkey.KeyIn(read)));
+    }
+
     // ----- a file that is in use
     [Fact]
     public void While_an_editor_has_a_file_locked_the_settings_stay_and_the_change_is_read_afterwards()

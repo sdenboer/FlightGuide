@@ -21,13 +21,12 @@ public sealed class PushToTalk(
 
     private static readonly TimeSpan CheckMuteEvery = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan CheckSettingsEvery = TimeSpan.FromSeconds(2);
-    internal static readonly TimeSpan ListenForKeyFor = TimeSpan.FromSeconds(10);
 
     /// <summary>The panel can be gone before it lets go: the microphone never stays open longer than this.</summary>
     private static readonly TimeSpan LongestPressOnThePanel = TimeSpan.FromMinutes(1);
 
     private readonly Lock gate = new();
-    private PushToTalkState state = new(null, false, "", null, false);
+    private PushToTalkState state = new(null, false, "", null);
     private IMicrophone? mic;
     private double volumeWhenOpen = FullVolume;
     private string keyInUse = "";
@@ -92,31 +91,6 @@ public sealed class PushToTalk(
 
     /// <summary>The Windows default microphone, if there is one.</summary>
     public string? DefaultMicrophone() => microphones.Names().FirstOrDefault();
-
-    /// <summary>Waits for the next key or combination you press, and makes it the push-to-talk key.</summary>
-    public KeyAnswer ListenForKey()
-    {
-        SetListening(true);
-        try
-        {
-            if (keyboard.NextKeysPressed(ListenForKeyFor) is { } keys)
-            {
-                var quietKey = settings.Current.QuietKey;
-                if (quietKey.Length > 0 && keys.Overlaps(KeyCombination.Parse(quietKey)))
-                {
-                    return new KeyAnswer(settings.Current.PttKey, $"{keys.Name} is too much like Mute ({quietKey})");
-                }
-
-                settings.Save(settings.Current with { PttKey = keys.Name });
-            }
-        }
-        finally
-        {
-            SetListening(false);
-        }
-
-        return new KeyAnswer(settings.Current.PttKey);
-    }
 
     private void FollowTheSettings(GuideSettings wanted)
     {
@@ -321,15 +295,7 @@ public sealed class PushToTalk(
 
         state = state with { Mic = micName, Key = key, Problem = problem, Live = false };
     }
-
-    private void SetListening(bool listening)
-    {
-        lock (gate)
-        {
-            state = state with { Listening = listening };
-        }
-    }
 }
 
 /// <summary>What the page shows: which mic, whether it is open, and any problem.</summary>
-public sealed record PushToTalkState(string? Mic, bool Live, string Key, string? Problem, bool Listening);
+public sealed record PushToTalkState(string? Mic, bool Live, string Key, string? Problem);

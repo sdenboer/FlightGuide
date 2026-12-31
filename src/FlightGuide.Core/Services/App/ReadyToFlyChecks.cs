@@ -50,7 +50,7 @@ public sealed class ReadyToFlyChecks(
 
         return
         [
-            ("Talk", PushToTalkWorks),
+            (Hotkey.PushToTalk.Label, PushToTalkWorks),
             .. now.Ai() is { } ai ? [("AI", () => GuideThroughTheApi(ai))] : DesktopChecks(),
         ];
     }
@@ -112,13 +112,13 @@ public sealed class ReadyToFlyChecks(
         var key = settings.Current.PttKey;
         if (key.Length == 0)
         {
-            return new CheckResult("Talk", null, "no key", "Settings, Voice and microphone: Talk");
+            return new CheckResult(Hotkey.PushToTalk.Label, null, "no key", $"Settings, Voice and microphone: {Hotkey.PushToTalk.Label}");
         }
 
         var state = pushToTalk.State;
         return state.Problem is not null
-            ? new CheckResult("Talk", false, state.Problem, "Switch on your headset, or pick another microphone at Settings, Voice and microphone.")
-            : new CheckResult("Talk", true, key, "");
+            ? new CheckResult(Hotkey.PushToTalk.Label, false, state.Problem, "Switch on your headset, or pick another microphone at Settings, Voice and microphone.")
+            : new CheckResult(Hotkey.PushToTalk.Label, true, key, "");
     }
 
     private CheckResult ClaudeDesktopTools()

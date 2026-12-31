@@ -75,7 +75,7 @@ back to your plane, and Ranges shows how far FlightGuide looks. With FG Map open
 ## Talk to the guide
 
 AI is off at first. Turn it on in Settings, under Guide, and choose a provider. Then choose a talk key under Voice and
-microphone: press Change next to Talk, and then the key or combination you want.
+microphone: press the button next to Push to Talk, and then the key or combination you want.
 
 You can ask things like:
 
@@ -122,7 +122,7 @@ The map and the list inside the sim. Here you can also read articles and add pla
 | Microphone | Click to talk, click again when you're done. Not there when AI is off |
 
 The microphone is green when you can talk, red while it listens, blue while the guide talks, and faded when you have no talk key.
-Next to it you see what the guide is doing: Listening, Thinking, Talking or Muted. If something is wrong, it says what.
+Next to it you see what the guide is doing: Listening, Thinking, Talking or Paused. If something is wrong, it says what.
 
 When the guide talks by itself, a card shows the place and where to look, such as "Ahead on the left". With Story, it is about something
 that happened nearby. With About this area, it is about the region. Click the card for the article. The place gets a blue ring
@@ -156,10 +156,13 @@ Subtitles: the sentence the guide is saying now. A bigger window gives bigger te
 
 - **Voice** and **Speed:** ten voices, American and British. Test voice lets you hear one.
 - **Headset sound:** Light, Medium or Strong makes the voice sound as if it comes through an aviation headset. Off at first.
-- **Mute:** a key that stops the guide. Press it again and it talks by itself again. It still answers your questions.
-- **Microphone** and **Beep:** which microphone to use, and a beep when it opens and closes.
+- **Microphone:** which microphone to use.
 - **Speech model:** try a larger one if it often mishears you. It can run on your graphics card instead of the processor.
 - **More phrases:** what you say to hear more about the same thing, such as "tell me more".
+- **Push to Talk:** the key you hold to talk.
+- **Pause Commentary:** a key that stops the guide. Press it again and it talks by itself again. It still answers your questions.
+- **On-Demand Commentary:** keys that have the guide tell something now, also while it is paused. Point Out a Sight is about a place you can
+  see, Tell a Story is about the area, and Surprise Me is a sight, or a story when there is none. Not with Claude Desktop.
 
 **Places**
 
@@ -182,7 +185,7 @@ Most messages say what to do. For these you may need more:
 | "Waiting for sim" | Load a flight |
 | No button in the sim's toolbar | Install the window in Settings and restart the sim |
 | "FlightGuide is off" in the sim | Start FlightGuide on the same PC |
-| The guide says nothing | It is quiet on the ground. In the air, press Test voice in Settings. If you hear that, check Sights, your Mute key and Fame |
+| The guide says nothing | It is quiet on the ground. In the air, press Test voice in Settings. If you hear that, check Sights, your Pause Commentary key and Fame |
 | "No talk key" | Choose one in Settings, under Voice and microphone |
 | It doesn't hear you | Check the microphone in Settings, and whether Windows lets apps use it |
 | "AI limit reached" | Check your account at the provider, or wait |

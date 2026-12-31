@@ -73,6 +73,12 @@ internal sealed class SpeakingUp(
             return;                                              // looks again in a second; the pilot can ask something in the meantime
         }
 
+        Tell(story);
+    }
+
+    /// <summary>False when the guide said nothing.</summary>
+    public bool Tell(Story story)
+    {
         saying = new StoryBeingTold(story, DateTimeOffset.MinValue);
         var interruptionsBefore = conversation.Interruptions;
         var answer = conversation.PointOut(story);
@@ -85,10 +91,11 @@ internal sealed class SpeakingUp(
         }
         else if (conversation.WasInterrupted || conversation.WasTooLate)
         {
-            return;                                              // the pilot came first, or you flew past: the place is not told yet
+            return false;                                        // the pilot came first, or you flew past: the place is not told yet
         }
 
         guide.MarkTold(story);
+        return answer.Length > 0;
     }
 
     /// <summary>A story counts as heard from its last sentence on, and not when you cut it off before that or the voice does not work.</summary>

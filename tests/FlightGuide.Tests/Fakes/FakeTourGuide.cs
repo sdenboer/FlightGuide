@@ -1,6 +1,7 @@
 using FlightGuide.Core.Domain.Flight;
 using FlightGuide.Core.Domain.Geography;
 using FlightGuide.Core.Domain.Places;
+using FlightGuide.Core.Domain.Settings;
 using FlightGuide.Core.Ports.In;
 
 namespace FlightGuide.Tests.Fakes;
@@ -34,9 +35,17 @@ internal sealed class FakeTourGuide : ITourGuide
     public static Story StoryAbout(string name) => 
         new([new ListedPlace { Name = name, Marker = new MapMarker(name, "landmark", MarkerLists.Told, null, Wikipedia: true, 52, 5) }], IsFiller: false);
 
-    public Story? NextStory()
+    /// <summary>What you pressed a key for.</summary>
+    public List<CommentaryType> Asked { get; } = [];
+
+    public Story? NextStory(CommentaryType? asked = null)
     {
         TimesAsked++;
+        if (asked is not null)
+        {
+            Asked.Add(asked);
+        }
+
         WhilePicking?.Invoke();
         return Stories.TryPeek(out var story) ? story : null;
     }

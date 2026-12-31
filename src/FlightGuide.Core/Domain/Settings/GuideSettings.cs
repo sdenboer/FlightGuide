@@ -70,10 +70,18 @@ public sealed partial record GuideSettings
     /// <summary>The key that stops the guide and keeps it from talking by itself, until you press it again. Empty: there is none.</summary>
     public string QuietKey { get; init; } = "";
 
+    /// <summary>The keys that have the guide tell something now, by the id of the <see cref="CommentaryType"/>.</summary>
+    public IReadOnlyDictionary<string, string> CommentaryKeys { get; init; } = new Dictionary<string, string>();
+
+    public string KeyOf(CommentaryType type) => CommentaryKeys.GetValueOrDefault(type.Id) ?? "";
+
+    public GuideSettings WithKeyOf(CommentaryType type, string key) =>
+        this with { CommentaryKeys = new Dictionary<string, string>(CommentaryKeys) { [type.Id] = key } };
+
     /// <summary>Your microphone, or part of its name. Empty, or not connected: the Windows default one.</summary>
     public string MicName { get; init; } = "";
 
-    /// <summary>A short click when the mic opens and closes.</summary>
+    /// <summary>A short beep when the mic opens and closes. Not on the page, only in the file.</summary>
     public bool PttBeeps { get; init; } = true;
 
     /// <summary>Off: the guide reads Wikipedia aloud, and no AI is ever asked. The choice of AI below is kept for when it is on again.</summary>
@@ -124,6 +132,15 @@ public sealed partial record GuideSettings
 
     /// <summary>With both off, the guide only answers questions.</summary>
     public bool SpeaksWithoutAQuestion() => SpeaksUp || Stories;
+
+    /// <summary>The guide may tell about sights: by itself, or when you press a key.</summary>
+    public bool NeedsSights() => SpeaksUp || CanAskFor(type => type.Sights);
+
+    /// <summary>The guide may tell stories: by itself, or when you press a key.</summary>
+    public bool NeedsStories() => Stories || CanAskFor(type => type.Stories);
+
+    private bool CanAskFor(Func<CommentaryType, bool> isWanted) =>
+        TalksItself() && CommentaryType.All.Any(type => isWanted(type) && KeyOf(type).Length > 0);
 
     /// <summary>The pilot's first name, so the guide can use it. Empty: the guide does not use a name.</summary>
     public string PilotName { get; init; } = "";

@@ -27,7 +27,7 @@ internal sealed class PageServer(
     ReadyToFlyChecks checks,
     ClaudeDesktopSetup setup,
     PushToTalk pushToTalk,
-    QuietKey quietKey,
+    Hotkeys hotkeys,
     VoiceChat voiceChat,
     Subtitles subtitles,
     ToolbarAddons toolbarAddons,
@@ -47,7 +47,7 @@ internal sealed class PageServer(
         BlazorPages.AddServices(builder.Services);
         builder.Services
             .AddSingleton(guide).AddSingleton(log).AddSingleton(filters).AddSingleton(settings).AddSingleton(data)
-            .AddSingleton(checks).AddSingleton(setup).AddSingleton(pushToTalk).AddSingleton(quietKey).AddSingleton(voiceChat)
+            .AddSingleton(checks).AddSingleton(setup).AddSingleton(pushToTalk).AddSingleton(hotkeys).AddSingleton(voiceChat)
             .AddSingleton(toolbarAddons).AddSingleton(appUpdate);
         var page = builder.Build();
         page.Use(OwnPageOnly.RefuseOthers(log));

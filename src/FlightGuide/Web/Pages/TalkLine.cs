@@ -8,11 +8,6 @@ internal static class TalkLine
 {
     public static string Of(PushToTalkState key, bool isApiMode, VoiceChatState guide)
     {
-        if (key.Listening)
-        {
-            return "Press a key";
-        }
-
         if (key.Key.Length == 0)
         {
             return "No talk key";
@@ -43,7 +38,7 @@ internal static class TalkLine
             return guide.Problem;
         }
 
-        return guide.Voice.IsQuiet ? "Muted" : "Push to talk";
+        return guide.Voice.IsQuiet ? "Paused" : "Push to talk";
     }
 
     /// <summary>Then there is nobody to talk to: the line says how the guide is.</summary>
@@ -59,6 +54,6 @@ internal static class TalkLine
             return guide.Problem;
         }
 
-        return guide.Voice.IsQuiet ? "Muted" : "Ready";
+        return guide.Voice.IsQuiet ? "Paused" : "Ready";
     }
 }

@@ -112,18 +112,18 @@ public class BlazorPagesTests
 
     [Theory]
     [InlineData(true, GuidePhase.Ready, null, false, "Push to talk")]
-    [InlineData(true, GuidePhase.Ready, null, true, "Muted")]
+    [InlineData(true, GuidePhase.Ready, null, true, "Paused")]
     [InlineData(true, GuidePhase.Ready, "AI refuses your key", true, "AI refuses your key")]
     [InlineData(true, GuidePhase.Loading, null, false, "Loading…")]
     [InlineData(false, GuidePhase.Off, null, false, "Push to talk")]
     public void The_talk_line_says_whether_you_can_talk(bool isApiMode, GuidePhase phase, string? problem, bool isQuiet, string expected)
     {
-        Assert.Equal(expected, TalkLine.Of(new PushToTalkState("Headset", Live: false, "F12", Problem: null, Listening: false), isApiMode, Guide(phase, problem, isQuiet)));
+        Assert.Equal(expected, TalkLine.Of(new PushToTalkState("Headset", Live: false, "F12", Problem: null), isApiMode, Guide(phase, problem, isQuiet)));
     }
 
     [Theory]
     [InlineData(GuidePhase.Ready, null, false, "Ready")]
-    [InlineData(GuidePhase.Ready, null, true, "Muted")]
+    [InlineData(GuidePhase.Ready, null, true, "Paused")]
     [InlineData(GuidePhase.Ready, "Something went wrong", false, "Something went wrong")]
     [InlineData(GuidePhase.Loading, null, false, "Loading…")]
     public void Without_ai_the_line_says_how_the_guide_is(GuidePhase phase, string? problem, bool isQuiet, string expected)

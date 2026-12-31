@@ -96,6 +96,29 @@ public class StoryPickerTests
     }
 
     [Fact]
+    public void A_sight_you_ask_for_does_not_wait_and_a_story_is_never_a_sight()
+    {
+        test.Settings.Current = test.Settings.Current with { SpeaksUp = false, Stories = false };
+        test.Places.Add(Article("Big Castle", 50_000, Point(1, 0)));
+        Assert.Null(Next());
+        test.Guide.GuideIsTalking(null);                           // the pauses start
+
+        Assert.Equal(["Big Castle", "Big Castle", null], CommentaryType.All.Select(type => Name(test.Guide.NextStory(type))));
+        Assert.Null(test.Guide.NextStory());
+    }
+
+    [Theory]
+    [InlineData("", "api", false)]
+    [InlineData("F8", "api", true)]
+    [InlineData("F8", "desktop", false)]
+    public void Stories_are_looked_up_when_a_key_can_ask_for_them(string key, string mode, bool isNeeded)
+    {
+        var settings = new GuideSettings { GuideMode = mode, Stories = false }.WithKeyOf(CommentaryType.All[2], key);
+
+        Assert.Equal(isNeeded, settings.NeedsStories());
+    }
+
+    [Fact]
     public void The_log_tells_why_it_is_quiet_and_only_when_that_changes()
     {
         var logLines = new ListLogWriter();

@@ -19,7 +19,7 @@ public class PushToTalkLoopTests
         microphones.Connected.Add(mic);
         var log = new ActivityLog(new FakeClock(), new ListLogWriter());
         var pushToTalk = new PushToTalk(settings, keyboard, microphones, new FakeBeeper(), new FakeListenKey(), log, new FakeClock());
-        loop = new PushToTalkLoop(pushToTalk, new QuietKey(settings, keyboard, TestVoiceChat.With(settings)), log);
+        loop = new PushToTalkLoop(pushToTalk, new Hotkeys(settings, keyboard, TestVoiceChat.With(settings)), log);
     }
 
     [Fact]
