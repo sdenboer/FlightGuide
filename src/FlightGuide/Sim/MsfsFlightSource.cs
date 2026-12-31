@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using FlightGuide.Core.Domain.Flight;
 using FlightGuide.Core.Ports.Out;
+using FlightGuide.Core.Services.Logging;
 
 namespace FlightGuide.Sim;
 
@@ -9,7 +10,7 @@ namespace FlightGuide.Sim;
 /// Reads MSFS through SimConnect (SimConnect.dll of the MSFS SDK, called directly): the plane's position and speed, once a second.
 /// Connects when MSFS is running, and again after it was closed.
 /// </summary>
-internal sealed class MsfsFlightSource : IFlightSource, IDisposable
+internal sealed class MsfsFlightSource(ActivityLog log) : IFlightSource, IDisposable
 {
     private const uint DefinitionId = 1;
     private const uint RequestId = 1;
@@ -39,6 +40,9 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
         ("MAGVAR", "Degrees"),
         ("CAMERA STATE", "Enum"),
     ];
+
+    /// <summary>What was asked, by the number that MSFS gives in an error about it.</summary>
+    private readonly Dictionary<uint, string> asked = [];
 
     private nint connection;
     private double[]? latest;
@@ -84,13 +88,24 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
         }
 
         connection = opened;
+        asked.Clear();
         heardAt = Stopwatch.GetTimestamp();
         for (uint index = 0; index < Variables.Length; index++)
         {
             Native.AddToDataDefinition(connection, DefinitionId, Variables[index].Name, Variables[index].Units, Native.DataTypeFloat64, 0, index);
+            RememberAsked($"{Variables[index].Name} in {Variables[index].Units}");
         }
 
         Native.RequestDataOnSimObject(connection, RequestId, DefinitionId, UserAircraft, Native.PeriodSecond, 0, 0, 0, 0);
+        RememberAsked("the flight data every second");
+    }
+
+    private void RememberAsked(string what)
+    {
+        if (Native.GetLastSentPacketId(connection, out var number) == 0)
+        {
+            asked[number] = what;
+        }
     }
 
     private void ReceiveWhatArrived()
@@ -104,12 +119,25 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
                 throw new SimNotAvailableException("MSFS closed");
             }
 
+            if (kind == Native.MessageError)
+            {
+                log.Failure("MSFS", ErrorText(message, asked));
+            }
+
             if (kind == Native.MessageSimObjectData)
             {
                 latest = ReadValues(message);
                 heardAt = Stopwatch.GetTimestamp();
             }
         }
+    }
+
+    /// <summary>The number is a SIMCONNECT_EXCEPTION, explained in the documentation of the MSFS SDK.</summary>
+    internal static string ErrorText(nint message, IReadOnlyDictionary<uint, string> asked)
+    {
+        var error = Marshal.ReadInt32(message, Native.ErrorOffset);
+        var number = (uint)Marshal.ReadInt32(message, Native.ErrorAboutOffset);
+        return $"SimConnect error {error}, asked for: {asked.GetValueOrDefault(number, "unknown")}";
     }
 
     private static double[] ReadValues(nint message)
@@ -151,11 +179,16 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
     {
         public const uint DataTypeFloat64 = 4;
         public const uint PeriodSecond = 4;
+        public const int MessageError = 1;
         public const int MessageQuit = 3;
         public const int MessageSimObjectData = 8;
 
         /// <summary>SIMCONNECT_RECV: size, version, then the id of the kind of message.</summary>
         public const int KindOffset = 8;
+
+        /// <summary>SIMCONNECT_RECV_EXCEPTION: the 12 bytes of SIMCONNECT_RECV, the error, and the number of what was asked.</summary>
+        public const int ErrorOffset = 12;
+        public const int ErrorAboutOffset = 16;
 
         /// <summary>SIMCONNECT_RECV_SIMOBJECT_DATA: the 12 bytes of SIMCONNECT_RECV and 7 numbers, then the values.</summary>
         public const int DataOffset = 40;
@@ -172,6 +205,9 @@ internal sealed class MsfsFlightSource : IFlightSource, IDisposable
         [DllImport("SimConnect.dll", EntryPoint = "SimConnect_RequestDataOnSimObject")]
         public static extern int RequestDataOnSimObject(
             nint connection, uint request, uint definition, uint objectId, uint period, uint flags, uint origin, uint interval, uint limit);
+
+        [DllImport("SimConnect.dll", EntryPoint = "SimConnect_GetLastSentPacketID")]
+        public static extern int GetLastSentPacketId(nint connection, out uint number);
 
         [DllImport("SimConnect.dll", EntryPoint = "SimConnect_GetNextDispatch")]
         public static extern int GetNextDispatch(nint connection, out nint message, out uint size);

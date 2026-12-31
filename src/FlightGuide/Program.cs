@@ -167,7 +167,7 @@ internal static class Program
             PagePort).Build();
         StartPage(page, log);
         page.Lifetime.ApplicationStopping.Register(control.Stop);          // Ctrl+C in a terminal (the host catches it) and Windows shutting down
-        var simConnect = new MsfsFlightSource();
+        var simConnect = new MsfsFlightSource(log);
         IFlightSource source = demoRoute is null ? simConnect : new DemoFlight(demoRoute, clock);
         if (demoRoute is not null)
         {
