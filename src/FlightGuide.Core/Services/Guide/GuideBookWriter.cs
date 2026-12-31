@@ -45,7 +45,7 @@ internal sealed class GuideBookWriter(
 
         var alongRoute = route.Ahead(plane, fame, hidden, lists.Shown, settings);
         var recommended = Recommend(lists.Shown);
-        // Only the page has the list "Along route". The guide does not, so it keeps every recommendation.
+        // Only the page has the list "Along GPS route". The guide does not, so it keeps every recommendation.
         var recommendedOnPage = alongRoute.Count == 0
             ? recommended.OnPage
             : Recommend(lists.Shown.Concat(alongRoute.Select(sight => PlaceNames.Simplify(sight.Name))).ToHashSet()).OnPage;

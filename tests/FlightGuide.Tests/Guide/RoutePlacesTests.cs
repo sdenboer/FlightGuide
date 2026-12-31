@@ -8,7 +8,7 @@ using static FlightGuide.Tests.TestGuide;
 
 namespace FlightGuide.Tests.Guide;
 
-/// <summary>"Along route": the best places of every section of the flight plan, 200 nm to the north in five sections of 40 nm.</summary>
+/// <summary>"Along GPS route": the best places of every section of the flight plan, 200 nm to the north in five sections of 40 nm.</summary>
 public class RoutePlacesTests
 {
     private readonly TestGuide test = new();
@@ -118,7 +118,7 @@ public class RoutePlacesTests
         AlongRoute();
 
         var group = PlaceGroups.Of(test.Guide.CurrentGuideBook(), test.Guide.CurrentMap())[^1];
-        Assert.Equal(("Along route", "along_route|Castle"), (group.Title, group.Places.Single().Key));
+        Assert.Equal(("Along GPS route", "along_route|Castle"), (group.Title, group.Places.Single().Key));
 
         test.Guide.SetFlightPlan([], next: null);
         test.Guide.CurrentGuideBook();

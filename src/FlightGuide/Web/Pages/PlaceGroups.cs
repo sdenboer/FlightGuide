@@ -40,7 +40,7 @@ internal static class PlaceGroups
             Listed("Around you", "around", guideBook.Around, place => DistanceAndClock(place, wording)),
             Listed("Passed", "passed", guideBook.Passed, place => place.MinAgo is { } minutes ? $"{minutes} min ago" : ""),
             new("Recommendations", [.. map.Recommendations.Select(sight => SightOf(sight, Recommendations, map, wording))]),
-            new("Along route", [.. map.AlongRoute.Select(sight => SightOf(sight, AlongRoute, map, wording))]),
+            new("Along GPS route", [.. map.AlongRoute.Select(sight => SightOf(sight, AlongRoute, map, wording))]),
         ];
         return [.. groups.Where(group => group.Places.Count > 0)];
     }

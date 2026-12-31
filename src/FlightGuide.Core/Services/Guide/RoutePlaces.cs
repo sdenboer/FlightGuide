@@ -14,7 +14,7 @@ internal sealed record RouteQuestion(FlightRoute Route, double CorridorNm, doubl
 internal sealed record PlaceOnRoute(Place Article, double AlongNm);
 
 /// <summary>
-/// The list "Along route": the flight plan is cut into equal sections, and each section shows its best places. So a big city does not
+/// The list "Along GPS route": the flight plan is cut into equal sections, and each section shows its best places. So a big city does not
 /// take the whole list, and the places stay the same while you fly.
 /// </summary>
 internal sealed class RoutePlaces

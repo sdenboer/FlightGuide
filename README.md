@@ -63,7 +63,7 @@ The Flight page shows your plane, the places around you, and what the guide said
 | Around you | Close by, on any side |
 | Passed | From the last 10 minutes |
 | Recommendations | Well known, but further away |
-| Along route | The best places near your flight plan that are still ahead. Needs FG Map open in the sim |
+| Along GPS route | The best places near the route in your GPS that are still ahead. Keep FG Map open in the sim |
 
 A yellow ring means the place fits your tour.
 
@@ -170,7 +170,7 @@ Subtitles: the sentence the guide is saying now. A bigger window gives bigger te
 - **Range:** Auto follows your speed and height. Custom uses your own distances.
 - **Towns within:** how far around you the guide knows the towns.
 - **Recommendations:** how far away they can be, and how many you see.
-- **Along route:** the corridor is how far to each side of your flight plan it looks. Your plan is cut into sections, and each one shows its
+- **Along GPS route:** the corridor is how far to each side of the route it looks. The route is cut into sections, and each one shows its
   best places.
 
 **App**

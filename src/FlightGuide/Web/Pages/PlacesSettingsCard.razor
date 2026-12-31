@@ -34,7 +34,7 @@
     <NumberField Label="Max places" Min="SettingsEditor.LeastRecommendations" Max="SettingsEditor.MostRecommendations" Step="1"
                      Value="Now.RecommendationsCount" ValueChanged="count => Save(now => now with { RecommendationsCount = (int)Math.Round(count) })" />
 
-    <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Along route</FluentText>
+    <FluentText Block="true" Weight="TextWeight.Semibold" Style="margin-top: 12px">Along GPS route</FluentText>
     <NumberField Label="Corridor (nm)" Min="SettingsEditor.LeastRouteCorridorNm" Max="SettingsEditor.MostRouteCorridorNm" Step="1"
                      Value="Now.RouteCorridorNm" ValueChanged="nm => Save(now => now with { RouteCorridorNm = nm })" />
     <NumberField Label="Sections" Min="SettingsEditor.LeastRouteSections" Max="SettingsEditor.MostRouteSections" Step="1"
