@@ -198,7 +198,8 @@ Most messages say what to do. For these you may need more:
 | A download stopped | Press Download again. It goes on where it was |
 | "Sim not found" in Settings | FlightGuide can't find the sim's Community folder on this PC |
 
-Still stuck? The Log page says more.
+Still stuck? The Log page says more. **Create report** there makes a zip in `data\reports` that you can send along. It has the errors and
+your settings, but not your name, keys, position or conversations.
 
 ## Update and remove
 

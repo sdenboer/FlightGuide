@@ -5,6 +5,9 @@ namespace FlightGuide.Core.Services.Logging;
 /// <summary>Keeps the latest lines for the page and passes every line on to the console and the log file.</summary>
 public sealed class ActivityLog(IClock clock, ILogSink writer)
 {
+    /// <summary>In front of detail and conversation in the log file, and of nothing else.</summary>
+    public const string DetailIndent = "  ";
+
     private const int LinesKept = 200;
     private const int LongestDetail = 8000;
 
@@ -25,9 +28,8 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     /// <summary>What the guide says, when the page has to show it because there is no voice. In the file it is conversation.</summary>
     public void WriteConversation(string text)
     {
-        var line = LineOf(text);
-        KeepForThePage(line);
-        writer.WriteConversation(line);
+        KeepForThePage(LineOf(text));
+        Conversation(text);
     }
 
     /// <summary>Extra detail that only goes to the log file (in debug mode), not to the page. For what is said there is <see cref="Conversation"/>.</summary>
@@ -46,7 +48,7 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
     {
         if (FailureText(what, problem, wholeProblem) is { } text)
         {
-            writer.WriteFailure(DetailLineOf(text));
+            writer.WriteFailure(LineOf(Shortened(text)));
         }
     }
 
@@ -61,7 +63,10 @@ public sealed class ActivityLog(IClock clock, ILogSink writer)
 
     private string LineOf(string text) => $"[{clock.Now:HH:mm:ss}] {text}";
 
-    private string DetailLineOf(string text) => LineOf("  " + (text.Length > LongestDetail ? text[..LongestDetail] + "…" : text));
+    /// <summary>With <see cref="DetailIndent"/>, so a problem report can leave out what is private.</summary>
+    private string DetailLineOf(string text) => LineOf(DetailIndent + Shortened(text));
+
+    private static string Shortened(string text) => text.Length > LongestDetail ? text[..LongestDetail] + "…" : text;
 
     private void KeepForThePage(string line)
     {

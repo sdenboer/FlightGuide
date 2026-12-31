@@ -1,8 +1,10 @@
 @page "/log"
 @inherits LivePage
 @inject ActivityLog Log
+@inject ProblemReport Report
 
 <PageHeading>Log</PageHeading>
+<FluentButton OnClick="Report.Create">Create report</FluentButton>
 <LogLines Lines="lines" />
 
 @code {

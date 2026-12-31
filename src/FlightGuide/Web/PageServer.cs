@@ -32,6 +32,7 @@ internal sealed class PageServer(
     Subtitles subtitles,
     ToolbarAddons toolbarAddons,
     AppUpdate appUpdate,
+    ProblemReport problemReport,
     PlaceFacts facts,
     IDesktopTools tools,
     string tilesFolder,
@@ -48,7 +49,7 @@ internal sealed class PageServer(
         builder.Services
             .AddSingleton(guide).AddSingleton(log).AddSingleton(filters).AddSingleton(settings).AddSingleton(data)
             .AddSingleton(checks).AddSingleton(setup).AddSingleton(pushToTalk).AddSingleton(hotkeys).AddSingleton(voiceChat)
-            .AddSingleton(toolbarAddons).AddSingleton(appUpdate);
+            .AddSingleton(toolbarAddons).AddSingleton(appUpdate).AddSingleton(problemReport);
         var page = builder.Build();
         page.Use(OwnPageOnly.RefuseOthers(log));
         page.Use(LogFailures);

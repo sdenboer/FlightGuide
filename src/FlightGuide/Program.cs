@@ -103,7 +103,8 @@ internal static class Program
         JsonSettingsStore? settings = null;                  // the log asks the settings whether to write a file, and the settings write to the log
         var dataFiles = new DataFilesOnDisk(folders.Map, folders.Wikipedia, folders.Borders, folders.BordersBuilt);
         var header = new LogHeader(() => settings?.Current, dataFiles);
-        var log = new ActivityLog(clock, new ConsoleAndFileLog(folders.Writable(folders.Data, "flightguide.log"), () => settings?.Current, header.Lines));
+        var logFile = folders.Writable(folders.Data, "flightguide.log");
+        var log = new ActivityLog(clock, new ConsoleAndFileLog(logFile, () => settings?.Current, header.Lines));
         settings = new JsonSettingsStore(folders.Writable(folders.Data), log.Write, log.Detail);
         LogCrashes(log);
         var secrets = new CredentialManagerSecrets();
@@ -161,6 +162,7 @@ internal static class Program
             new Subtitles(voice, clock),
             new ToolbarAddons(CommunityFolders.OfThisPc(), log),
             appUpdate,
+            new ProblemReport(logFile, folders.Writable(folders.Data, "reports"), settings, header.Lines, clock, ShowInExplorer),
             facts,
             new DesktopTools(guide, lookAndFind, toolUse),
             folders.Writable(folders.Data, "tiles"),
@@ -200,6 +202,8 @@ internal static class Program
         var articleReader = new ArticleReader(conversation, guide, voice, pronouncer);
         return new VoiceChat(settings, secrets, guide, conversation, articleReader, ears, voice, new WindowsRecorder(log), session, log, clock);
     }
+
+    private static void ShowInExplorer(string path) => Process.Start("explorer.exe", $"/select,\"{path}\"").Dispose();
 
     private static string UpdateFolder(AppFolders folders) => folders.Writable(folders.Data, "update");
 
