@@ -65,8 +65,8 @@ public class OpenAiAndGeminiTests
         Assert.Equal("Bearer sk-openai", requests[0].Headers.GetValues("Authorization").Single());
         Assert.Equal("gpt-6-luna", (string?)sent["model"]);
         Assert.False((bool)sent["store"]!);
-        Assert.Contains("The guide book comes with each message.", (string?)sent["instructions"]);
-        Assert.Contains("[Pilot]\nWhat's that road?", (string?)sent["input"]![0]!["content"]);
+        Assert.Contains("[What you see] comes with each message.", (string?)sent["instructions"]);
+        Assert.Contains("[I say]\nWhat's that road?", (string?)sent["input"]![0]!["content"]);
         Assert.Equal("look", (string?)sent["tools"]![0]!["name"]);
         Assert.Equal("integer", (string?)sent["tools"]![0]!["parameters"]!["properties"]!["clock"]!["type"]);
     }
@@ -166,8 +166,8 @@ public class OpenAiAndGeminiTests
         Assert.Equal("sk-gemini", requests[0].Headers.GetValues("x-goog-api-key").Single());
         Assert.Equal("gemini-3.5-flash-lite", (string?)sent["model"]);
         Assert.False((bool)sent["store"]!);
-        Assert.Contains("The guide book comes with each message.", (string?)sent["system_instruction"]);
-        Assert.Contains("[Pilot]\nWhat's that road?", (string?)sent["input"]![0]!["content"]![0]!["text"]);
+        Assert.Contains("[What you see] comes with each message.", (string?)sent["system_instruction"]);
+        Assert.Contains("[I say]\nWhat's that road?", (string?)sent["input"]![0]!["content"]![0]!["text"]);
         Assert.Equal("look", (string?)sent["tools"]![0]!["name"]);
     }
 

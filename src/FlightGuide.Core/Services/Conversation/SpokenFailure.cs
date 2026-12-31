@@ -11,6 +11,9 @@ internal sealed record SpokenFailure(string Sentence, string InShort)
 
     public static readonly SpokenFailure SomethingElse = new("Sorry, something went wrong. Please ask again.", "Something went wrong");
 
+    /// <summary>The sim is not running, or is in its menu.</summary>
+    public static readonly SpokenFailure NoFlight = new("Let's get in the plane first, then we'll talk.", "No flight yet");
+
     public static readonly SpokenFailure NothingToTell = new("Sorry, I have nothing to tell right now.", "Nothing to tell right now");
 
     /// <summary>The HTTP status that every AI answers with when you have used up its limit.</summary>

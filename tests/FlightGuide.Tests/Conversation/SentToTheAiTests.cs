@@ -16,7 +16,7 @@ namespace FlightGuide.Tests.Conversation;
 /// </summary>
 public class SentToTheAiTests
 {
-    private const string OnlyTheOldMill = "[Facts]\nOld Mill: About Old Mill.\nHistory: Long ago in Old Mill.\n\n(Go on about what you just told me. Don't switch to another place. Everything you tell about a place must be in [Facts]: pick what you haven't told me yet. Nothing from memory, also when you're sure of it: no extra dates, names, numbers, causes or details. When that runs out, just stop, without saying so. Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or the guide book, or how much you know.)\n\n[Pilot]\n";
+    private const string OnlyTheOldMill = "[What you know]\nOld Mill: About Old Mill.\nHistory: Long ago in Old Mill.\n\n(Go on about what you just told me. Don't switch to another place. Everything you tell about a place must be in [What you know]: pick what you haven't told me yet. Nothing from memory, also when you're sure of it: no extra dates, names, numbers, causes or details. When that runs out, just stop, without saying so. Only if there was nothing new at all, say in a few words that that's all there is to this place. Never mention facts or [What you see], or how much you know.)\n\n[I say]\n";
     private const string AboutTheOldMill = "(You just told me about Old Mill, the place I selected on my screen.";
 
     private readonly FakeSettings settings = new() { Current = new GuideSettings { GuideMode = "api" } };
@@ -57,14 +57,14 @@ public class SentToTheAiTests
         var asked = (string)Assert.Single(claude.Sent[1]["messages"]!.AsArray())!["content"]!;
         Assert.DoesNotContain("Dom Tower", asked);
         Assert.Contains("[Selected place]\n{\"name\":\"Old Mill\",\"wikipedia\":true,\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}", asked);
-        Assert.EndsWith("[Pilot]\nTell me about this place only, in two sentences.", asked);
-        Assert.Contains("[Facts]\nOld Mill: About Old Mill.", asked);
+        Assert.EndsWith("[I say]\nTell me about this place only, in two sentences.", asked);
+        Assert.Contains("[What you know]\nOld Mill: About Old Mill.", asked);
         Assert.Equal("none", (string?)claude.Sent[1]["tool_choice"]!["type"]);
         Assert.Equal((string)claude.Sent[0]["system"]![0]!["text"]!, (string)claude.Sent[1]["system"]![0]!["text"]!);
         Assert.Equal("Tell me about Old Mill.", (string)claude.Sent[2]["messages"]![2]!["content"]!);
         Assert.Equal("Old Mill it is.", (string)claude.Sent[2]["messages"]![3]!["content"]!);
         Assert.Contains(AboutTheOldMill, LastMessage(claude.Sent[2]));
-        Assert.Contains("[Facts]\nOld Mill: ", LastMessage(claude.Sent[2]));
+        Assert.Contains("[What you know]\nOld Mill: ", LastMessage(claude.Sent[2]));
         Assert.DoesNotContain(AboutTheOldMill, LastMessage(claude.Sent[3]));                  // only the first question after the button
     }
 
@@ -95,7 +95,7 @@ public class SentToTheAiTests
         conversation.Turn("Tell me more");
 
         Assert.Contains(OnlyTheOldMill, LastMessage(claude.Sent[2]));
-        Assert.Contains("[Facts]\nDom Tower: ", LastMessage(claude.Sent[4]));
+        Assert.Contains("[What you know]\nDom Tower: ", LastMessage(claude.Sent[4]));
         Assert.DoesNotContain("Old Mill: ", LastMessage(claude.Sent[4]));
     }
 
@@ -110,8 +110,8 @@ public class SentToTheAiTests
         conversation.Turn("Tell me more");
         conversation.Turn("Tell me more jokes");
 
-        Assert.Contains("[Facts]\nDom Tower: About Dom Tower.\n\n(If you tell something about a place, all of it must be in [Facts]", LastMessage(claude.Sent[0]));
-        Assert.Contains("[Facts]\nDom Tower: About Dom Tower.\n\n(Go on about", LastMessage(claude.Sent[1]));
+        Assert.Contains("[What you know]\nDom Tower: About Dom Tower.\n\n(If you tell something about a place, all of it must be in [What you know]", LastMessage(claude.Sent[0]));
+        Assert.Contains("[What you know]\nDom Tower: About Dom Tower.\n\n(Go on about", LastMessage(claude.Sent[1]));
         Assert.Contains("(Go on about", LastMessage(claude.Sent[2]));
         Assert.DoesNotContain("(Go on about", LastMessage(claude.Sent[3]));
         Assert.Contains("\"around\"", LastMessage(claude.Sent[3]));

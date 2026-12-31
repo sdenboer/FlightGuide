@@ -113,6 +113,22 @@ public class VoiceChatTests
     }
 
     [Fact]
+    public void Without_a_flight_the_key_gets_one_fixed_sentence_and_no_call()
+    {
+        guide.Current = GuideBook.WithoutFlight("sim not running", "12:00:00");
+        voiceChat.Step();
+
+        voiceChat.Press();
+        voiceChat.Release();
+        voiceChat.Step();
+
+        Assert.Equal(["Let's get in the plane first, then we'll talk."], voice.Said);
+        Assert.Equal("No flight yet", voiceChat.State().Problem);
+        Assert.Empty(claude.Sent);
+        Assert.Empty(voiceChat.State().Conversation);
+    }
+
+    [Fact]
     public void Speech_that_is_not_understood_gets_an_apology_and_no_call()
     {
         ears.Heard = "";

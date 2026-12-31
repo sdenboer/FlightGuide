@@ -18,7 +18,7 @@ public static class InstructionText
         WithName(Tone(For(template, keep: DesktopMarker, drop: ApiMarker), isSassy: false), pilotName);
 
     public static string ForApi(string template, string pilotName = "", bool isSassy = false) =>
-        WithName(Tone(For(template, keep: ApiMarker, drop: DesktopMarker), isSassy), pilotName);
+        SourceNames.For(WithName(Tone(For(template, keep: ApiMarker, drop: DesktopMarker), isSassy), pilotName), isSassy);
 
     /// <summary>A text of one tone, from a template with lines for both.</summary>
     public static string ForTone(string template, bool isSassy) => string.Join('\n', Tone(template.ReplaceLineEndings("\n").Split('\n'), isSassy));

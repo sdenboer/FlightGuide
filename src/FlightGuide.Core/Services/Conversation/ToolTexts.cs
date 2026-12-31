@@ -20,7 +20,7 @@ public static class ToolTexts
 
     public const string Look =
         "What's at a clock position and distance from the plane, or right below it (no arguments). "
-        + "Use when the pilot asks about something that isn't in the guide book, like "
+        + "Use when I ask about something that isn't in the guide book, like "
         + "\"what's that road below me?\" or \"what's that village at my two o'clock?\". "
         + "Returns the nearest places to that spot, with distance, clock position and side of the plane.";
 
@@ -39,22 +39,22 @@ public static class ToolTexts
 
     public const string WhatsNext =
         "The best place coming up ahead that you haven't told me about yet, with distance and heading. "
-        + "Use when the pilot asks \"what's next?\" or \"what's coming up?\", and talk about the place it gives.";
+        + "Use when I ask \"what's next?\" or \"what's coming up?\", and talk about the place it gives.";
 
     public const string FlightRecap =
-        "The places you have told the pilot about this flight, in order. "
-        + "Use when the pilot asks \"what did we see?\" or wants a recap of the flight.";
+        "The places you have told me about this flight, in order. "
+        + "Use when I ask \"what did we see?\" or want a recap of the flight.";
 
     public const string PlanTour =
         "Plans a tour of up to five stops from here, in the order to fly them; leg_nm is the distance from the stop before. "
-        + "Only when the pilot asks for a plan or where to go; never offer one yourself. "
-        + "Name the stops in a sentence or two and ask if they like it.";
+        + "Only when I ask for a plan or where to go; never offer one yourself. "
+        + "Name the stops in a sentence or two and ask if I like it.";
 
     public const string AcceptPlan =
-        "Puts the stops of the tour you just planned on the map as the pilot's picks. "
-        + "Only after plan_tour, and only when the pilot says yes to that plan.";
+        "Puts the stops of the tour you just planned on the map as my picks. "
+        + "Only after plan_tour, and only when I say yes to that plan.";
 
     public const string WebSearch =
-        "Search the web for anything the pilot asks that the guide book and [Facts] don't answer: facts and figures, "
+        "Search the web for anything I ask that the guide book and [Facts] don't answer: facts and figures, "
         + "news, opening hours. Returns the top results as short snippets.";
 }

@@ -48,6 +48,22 @@ public class ChatTurnTests
     }
 
     [Fact]
+    public void The_ai_knows_the_name_only_for_its_first_answer()
+    {
+        settings.Current = settings.Current with { PilotName = "Dana" };
+        var claude = new FakeClaude(Streams.Text("Hi there, Dana. Good to have you."), Streams.Text("A tower."));
+        var chat = ConversationWith(claude);
+
+        var greeting = chat.Turn("Hi.");
+        chat.Turn("What's that?");
+
+        Assert.Equal("Hi there, Dana. Good to have you.", greeting);
+        Assert.Contains("My name is Dana.", (string)claude.Sent[0]["system"]![0]!["text"]!);
+        Assert.DoesNotContain("Dana", claude.Sent[1].ToJsonString());
+        Assert.Equal("Hi there. Good to have you.", (string)claude.Sent[1]["messages"]![1]!["content"]!);
+    }
+
+    [Fact]
     public void The_wikipedia_texts_come_between_the_guide_book_and_the_question()
     {
         var claude = new FakeClaude(Streams.Text("A tower."), Streams.Text("Old."));
@@ -56,7 +72,7 @@ public class ChatTurnTests
         chat.Turn("What's that?");
         chat.Turn("Tell me more");
 
-        Assert.Contains("}\n\n[Facts]\nDom Tower: About Dom Tower.\n\n" + Prompts.OnlyFromTheTexts + "[Pilot]\nWhat's that?\n", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
+        Assert.Contains("}\n\n[What you know]\nDom Tower: About Dom Tower.\n\n" + SourceNames.For(Prompts.OnlyFromTheTexts, isSassy: false) + "[I say]\nWhat's that?\n", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
         Assert.Equal("What's that?", (string)claude.Sent[1]["messages"]![0]!["content"]!);       // the texts are not remembered
     }
 
@@ -74,6 +90,27 @@ public class ChatTurnTests
         Assert.Contains("(Answer what I asked.", (string)sent["messages"]!.FromEnd(1)["content"]!);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Only_the_sassy_guide_hears_of_a_guide_book_and_facts(bool isSassy)
+    {
+        settings.Current = settings.Current with { Sassy = isSassy };
+        var claude = new FakeClaude(Streams.Text("A tower."));
+
+        ConversationWith(claude, facts: FactsAboutTheDomTower()).Turn("What's behind us?");
+
+        var sent = claude.Sent[0];
+        var texts = sent["tools"]!.AsArray().Select(tool => (string)tool!["description"]!)
+            .Append((string)sent["system"]![0]!["text"]!)
+            .Append((string)sent["messages"]!.FromEnd(1)["content"]!);
+        var everything = string.Join('\n', texts);
+        Assert.Equal(isSassy, everything.Contains("guide book", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(isSassy, everything.Contains("[Facts]"));
+        Assert.Equal(!isSassy, everything.Contains("[What you see]"));
+        Assert.Equal(!isSassy, everything.Contains("[What you know]"));
+    }
+
     [Fact]
     public void The_sassy_guide_gets_its_own_instructions_and_lines_and_may_think_first()
     {
@@ -88,7 +125,7 @@ public class ChatTurnTests
         Assert.True((int)sent["max_tokens"]! > settings.Current.LongestAnswerTokens);
         Assert.Contains("Sharp.", (string)sent["system"]![0]!["text"]!);
         var prompt = (string)sent["messages"]!.FromEnd(1)["content"]!;
-        Assert.Contains(SassyPrompts.OnlyFromTheTexts + "[Pilot]\nWhat's that?\n", prompt);
+        Assert.Contains(SassyPrompts.OnlyFromTheTexts + "[I say]\nWhat's that?\n", prompt);
         Assert.EndsWith(SassyPrompts.AfterQuestion(""), prompt);
         Assert.DoesNotContain("(Answer what I asked.", prompt);
     }
@@ -135,8 +172,8 @@ public class ChatTurnTests
     }
 
     [Theory]
-    [InlineData("What's that on my left?", "\n\n[That side]\nleft: [{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]\n\n[Pilot]\n")]
-    [InlineData("What's behind us?", "\n\n[That side]\nbehind: no place in the guide book. Use look with that clock position.")]
+    [InlineData("What's that on my left?", "\n\n[That side]\nleft: [{\"name\":\"Old Mill\",\"dist_nm\":1,\"clock\":9,\"side\":\"left\"}]\n\n[I say]\n")]
+    [InlineData("What's behind us?", "\n\n[That side]\nbehind: no place in [What you see]. Use look with that clock position.")]
     public void A_question_about_one_side_comes_with_the_places_there(string question, string expected)
     {
         guide.Current = guide.Current with { Around = [new ListedPlace { Name = "Old Mill", DistNm = 1, Clock = 9, Side = "left" }] };
@@ -167,7 +204,7 @@ public class ChatTurnTests
 
         ConversationWith(claude).Turn("Do a lot of people live here?");
 
-        Assert.Equal(expected, ((string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!).Contains(Prompts.SearchBeforeGuessing));
+        Assert.Equal(expected, ((string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!).Contains(SourceNames.For(Prompts.SearchBeforeGuessing, isSassy: false)));
     }
 
     [Fact]
@@ -180,7 +217,7 @@ public class ChatTurnTests
         chat.Turn("What's that?");
         chat.Turn("Tell me more");
 
-        Assert.DoesNotContain(Prompts.SearchBeforeGuessing, (string)claude.Sent[1]["messages"]!.FromEnd(1)["content"]!);
+        Assert.DoesNotContain(SourceNames.For(Prompts.SearchBeforeGuessing, isSassy: false), (string)claude.Sent[1]["messages"]!.FromEnd(1)["content"]!);
     }
 
     [Fact]
@@ -199,7 +236,7 @@ public class ChatTurnTests
 
         ConversationWith(claude, facts: FactsAboutTheDomTower()).PointOut(FakeTourGuide.StoryAbout("Dom Tower"));
 
-        Assert.Contains("[Facts]\nDom Tower: About Dom Tower.\n\n[Point out]\n", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
+        Assert.Contains("[What you know]\nDom Tower: About Dom Tower.\n\n[Point out]\n", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
     }
 
     [Fact]
@@ -225,15 +262,15 @@ public class ChatTurnTests
         chat.PointOut(StoryAboutUtah);
         chat.Turn("Tell me more");
 
-        Assert.Contains("[Facts]\nUtah: About Utah.", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
+        Assert.Contains("[What you know]\nUtah: About Utah.", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
         Assert.Contains("So I know which region this is about", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
-        Assert.Contains("[Facts]\nUtah: About Utah.", (string)claude.Sent[1]["messages"]!.FromEnd(1)["content"]!);
+        Assert.Contains("[What you know]\nUtah: About Utah.", (string)claude.Sent[1]["messages"]!.FromEnd(1)["content"]!);
     }
 
     [Theory]
     [InlineData("Two sentences, three at most")]
     [InlineData("Size, area, population and rank only if there is nothing better")]
-    [InlineData("Every sentence retells what [Facts] says")]
+    [InlineData("Every sentence retells what [What you know] says")]
     public void Only_a_region_story_is_asked_to_be_short_and_to_add_nothing(string rule)
     {
         var claude = new FakeClaude(Streams.Text("This is Utah."), Streams.Text("The Dom Tower."));
@@ -342,7 +379,7 @@ public class ChatTurnTests
 
         ConversationWith(claude).Turn("What's that?");
 
-        Assert.DoesNotContain("[Facts]", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
+        Assert.DoesNotContain("[What you know]", (string)claude.Sent[0]["messages"]!.FromEnd(1)["content"]!);
     }
 
     [Fact]
@@ -357,9 +394,9 @@ public class ChatTurnTests
         var request = claude.Sent[0];
         Assert.Equal("claude-haiku-5-5", (string?)request["model"]);
         var question = (string)request["messages"]!.FromEnd(1)["content"]!;
-        Assert.Contains("[Guide book]", question);
+        Assert.Contains("[What you see]", question);
         Assert.Contains("Dom Tower", question);
-        Assert.Contains("[Pilot]\nWhat's that tower?", question);
+        Assert.Contains("[I say]\nWhat's that tower?", question);
         Assert.Equal("ephemeral", (string?)request["system"]![0]!["cache_control"]!["type"]);
         Assert.Equal("disabled", (string?)request["thinking"]!["type"]);                 // no pause, no tokens spent thinking
         Assert.Equal(["look", "find", "whats_next", "flight_recap", "plan_tour", "accept_plan"], ToolNames(request));                              // no Serper key: no web search
@@ -418,7 +455,7 @@ public class ChatTurnTests
         ConversationWith(claude).Turn("Hi");
 
         var system = (string)claude.Sent[0]["system"]![0]!["text"]!;
-        Assert.Contains("The guide book comes with each message.", system);
+        Assert.Contains("[What you see] comes with each message.", system);
         Assert.DoesNotContain("Call the guide_book tool.", system);
     }
 

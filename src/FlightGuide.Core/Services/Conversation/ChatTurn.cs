@@ -273,14 +273,16 @@ public sealed partial class ChatTurn(
         var now = settings.Current;
         var ai = now.Ai() ?? throw new InvalidOperationException("The guide is not in API mode.");
         var apiKey = secrets.Load(ai.KeyName);
-        var instructions = InstructionText.ForApi(instructionFiles.Template(), now.PilotName, now.IsSassy());
+        var nameToGreet = history.Count == 0 ? now.PilotName : "";
+        var instructions = InstructionText.ForApi(instructionFiles.Template(), nameToGreet, now.IsSassy());
+        var toolsOffered = tools.Select(tool => tool with { Description = SourceNames.For(tool.Description, now.IsSassy()) }).ToList();
         var toolsUsed = new List<string>();
         for (var calls = 1; ; calls++)
         {
             speech.StartRound();
             var text = new StringBuilder();
             var mayUseTools = calls <= maxToolRounds;                       // the last round: answer with what you have
-            var request = new ChatRequest(now.ModelOf(ai), now.LongestAnswerTokens, instructions, messages, tools, mayUseTools, MayThinkFirst: now.IsSassy());
+            var request = new ChatRequest(now.ModelOf(ai), now.LongestAnswerTokens, instructions, messages, toolsOffered, mayUseTools, MayThinkFirst: now.IsSassy());
             var reply = AskAndLog(chatModels[ai], apiKey, request, calls, bit =>
             {
                 FirstTextAt ??= clock.Now;
@@ -334,12 +336,16 @@ public sealed partial class ChatTurn(
 
     private static string Seconds(TimeSpan time) => string.Create(CultureInfo.InvariantCulture, $"{time.TotalSeconds:F1} s");
 
+    /// <summary>Without the pilot's name: a small model that sees it in the greeting says it in every answer after that.</summary>
     private void Remember(string said, string answer)
     {
         history.Add(("user", said));
-        history.Add(("assistant", answer));
+        history.Add(("assistant", WithoutName(answer, settings.Current.PilotName)));
         history.RemoveRange(0, Math.Max(0, history.Count - settings.Current.RememberedExchanges * MessagesInOneExchange));
     }
+
+    private static string WithoutName(string answer, string pilotName) =>
+        pilotName.Length == 0 ? answer : Regex.Replace(answer, $@",?\s*\b{Regex.Escape(pilotName)}\b", "");
 
     private void StartTopic(bool isCertain) => topic = new Topic(facts?.Sent ?? [], MessagesInOneExchange, isCertain);
 

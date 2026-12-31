@@ -13,7 +13,7 @@ public class ShippedInstructionsTests
     [Fact]
     public void Only_api_mode_hears_about_the_wikipedia_texts()
     {
-        Assert.Contains("[Facts]", InstructionText.ForApi(Template));
+        Assert.Contains("[What you know]", InstructionText.ForApi(Template));
         Assert.DoesNotContain("[Facts]", InstructionText.ForClaudeDesktop(Template));
     }
 
@@ -66,6 +66,24 @@ public class ShippedInstructionsTests
         {
             Assert.DoesNotContain("notes", text, StringComparison.OrdinalIgnoreCase);
         }
+    }
+
+    [Fact]
+    public void A_question_and_the_tool_texts_never_say_the_pilot()
+    {
+        var toolTexts = typeof(ToolTexts).GetFields().Select(field => (string)field.GetRawConstantValue()!);
+        var question = Prompts.ForQuestion("{}", "", "", "Hi.");
+        foreach (var text in toolTexts.Append(question))
+        {
+            Assert.DoesNotContain("pilot", text, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public void Only_claude_desktop_is_told_what_to_say_without_a_flight()
+    {
+        Assert.Contains("lost track of where we are", InstructionText.ForClaudeDesktop(Template));
+        Assert.DoesNotContain("lost track of where we are", InstructionText.ForApi(Template));
     }
 
     [Fact]

@@ -8,8 +8,13 @@ namespace FlightGuide.Core.Services.Conversation;
 internal static class Prompts
 {
     private const string PointOutMarker = "[Point out]";
+    private const string GuideBookMarker = "[Guide book]";
     private const string FactsMarker = "[Facts]";
     private const string SelectedMarker = "[Selected place]";
+
+    /// <summary>Not "[Pilot]": a small model then talks about "the pilot" instead of to me.</summary>
+    private const string QuestionMarker = "[I say]";
+
     private const string Sentences = "{sentences}";
     private const string FewSentences = "two";
     private const string MoreSentences = "about five";
@@ -152,14 +157,14 @@ internal static class Prompts
     {
         var search = canSearchWeb ? $"{SearchBeforeGuessing} " : "";
         var reminders = isSassy ? SassyPrompts.AfterQuestion(search) : $"{StayOnTopicReminder} {search}{NamesReminder} {StartRightAway}";
-        return $"{Background(guideBookJson, texts)}{aboutThePlaces}[Pilot]\n{said}\n\n{reminders}";
+        return $"{Background(guideBookJson, texts, isSassy)}{SourceNames.For(aboutThePlaces, isSassy)}{QuestionMarker}\n{said}\n\n{SourceNames.For(reminders, isSassy)}";
     }
 
     public static string ForSpeakingUp(string guideBookJson, string texts, Story story, bool isSassy = false)
     {
         var places = JsonSerializer.Serialize(story.Places.Select(WithoutWhereItIs), PageJson.Options);
         var reminders = isSassy ? $"{SassyReminderFor(story)}{SassyPrompts.LastNamesReminder}" : $"{ReminderFor(story)}{NamesReminder}";
-        return $"{Background(guideBookJson, texts)}{PointOutMarker}\n{places}\n\n{reminders}";
+        return $"{Background(guideBookJson, texts, isSassy)}{PointOutMarker}\n{places}\n\n{SourceNames.For(reminders, isSassy)}";
     }
 
     private static ListedPlace WithoutWhereItIs(ListedPlace place) => place with { DistNm = null, Clock = null, Side = null };
@@ -188,8 +193,8 @@ internal static class Prompts
     {
         var sentences = text.Length < ShortTextCharacters ? FewSentences : MoreSentences;
         var names = isSassy ? SassyPrompts.LastNamesReminder : NamesReminder;
-        return $"{Background(guideBookJson, text)}{SelectedMarker}\n{JsonSerializer.Serialize(place, PageJson.Options)}\n\n{names}\n\n"
-            + $"[Pilot]\n{request.Replace(Sentences, sentences, StringComparison.Ordinal)}";
+        return $"{Background(guideBookJson, text, isSassy)}{SelectedMarker}\n{JsonSerializer.Serialize(place, PageJson.Options)}\n\n{names}\n\n"
+            + $"{QuestionMarker}\n{SourceNames.For(request, isSassy).Replace(Sentences, sentences, StringComparison.Ordinal)}";
     }
 
     public static string JustSelected(ListedPlace place) =>
@@ -208,6 +213,6 @@ internal static class Prompts
         return $"{SideMarker}\n{side.Words}: {found}\n\n";
     }
 
-    private static string Background(string guideBookJson, string texts) =>
-        $"[Guide book]\n{guideBookJson}\n\n" + (texts.Length > 0 ? $"{FactsMarker}\n{texts}\n\n" : "");
+    private static string Background(string guideBookJson, string texts, bool isSassy) =>
+        $"{SourceNames.For(GuideBookMarker, isSassy)}\n{guideBookJson}\n\n" + (texts.Length > 0 ? $"{SourceNames.For(FactsMarker, isSassy)}\n{texts}\n\n" : "");
 }

@@ -297,6 +297,12 @@ public sealed class VoiceChat(
             return;
         }
 
+        if (!guide.CurrentGuideBook().IsOk())
+        {
+            Report(SpokenFailure.NoFlight, outLoud: true);
+            return;
+        }
+
         var said = ears.Transcribe(audio, PlaceNamesFromTheGuideBook());
         log.Detail($"heard {said.Length} characters in {PilotRecording.LengthOf(audio)} of audio");
         if (said.Length == 0)
