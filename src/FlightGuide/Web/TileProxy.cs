@@ -12,6 +12,7 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
 {
     public const string OpenStreetMap = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
     private const int MostDetailedZoom = 19;
+    private const int MostBytesInATile = 5_000_000;
     private static readonly TimeSpan KeptFor = TimeSpan.FromDays(7);
 
     private readonly HttpClient http = Client(handler);
@@ -21,6 +22,7 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
     {
         var client = handler is null ? new HttpClient() : new HttpClient(handler);
         client.Timeout = TimeSpan.FromSeconds(15);
+        client.MaxResponseContentBufferSize = MostBytesInATile;
         // One connection with many tiles at once is much quicker than a new connection for each tile.
         client.DefaultRequestVersion = HttpVersion.Version20;
         client.DefaultVersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
@@ -47,6 +49,11 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
             var url = Template().Replace("{z}", z.ToString()).Replace("{x}", x.ToString()).Replace("{y}", y.ToString());
             using var response = await http.GetAsync(url, cancel);
             response.EnsureSuccessStatusCode();
+            if (!IsImage(response))
+            {
+                throw new HttpRequestException("The answer is not an image.");
+            }
+
             var bytes = await response.Content.ReadAsByteArrayAsync(cancel);
             await KeepAsync(path, bytes, cancel);
             return Png(bytes);
@@ -79,6 +86,10 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
             // It is asked for again the next time it is on the map.
         }
     }
+
+    /// <summary>The address in the settings can be of anything, also a page on the home network that is not for the map.</summary>
+    private static bool IsImage(HttpResponseMessage response) =>
+        response.Content.Headers.ContentType?.MediaType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true;
 
     private string Template() => string.IsNullOrWhiteSpace(tileUrl()) ? OpenStreetMap : tileUrl();
 

@@ -1,6 +1,8 @@
 using System.Net;
+using System.Net.Http.Headers;
 using FlightGuide.Tests.Fakes;
 using FlightGuide.Web;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace FlightGuide.Tests.Web;
@@ -11,11 +13,16 @@ public class TileProxyTests : IDisposable
     private readonly List<string> asked = [];
     private string tileUrl = "";
     private HttpStatusCode answer = HttpStatusCode.OK;
+    private string contentType = "image/png";
+    private byte[] content = [1, 2, 3];
 
     private TileProxy Proxy() => new(folder.FullName, () => tileUrl, new FakeHttpHandler((request, _) =>
     {
         asked.Add(request.RequestUri!.ToString());
-        return new HttpResponseMessage(answer) { Content = new ByteArrayContent([1, 2, 3]) };
+        return new HttpResponseMessage(answer)
+        {
+            Content = new ByteArrayContent(content) { Headers = { ContentType = new MediaTypeHeaderValue(contentType) } },
+        };
     }));
 
     public void Dispose() => folder.Delete(recursive: true);
@@ -53,6 +60,28 @@ public class TileProxyTests : IDisposable
         var tile = await Proxy().TileAsync(5, 1, 1, CancellationToken.None);
 
         Assert.Equal([1, 2, 3], Assert.IsType<FileContentHttpResult>(tile).FileContents.ToArray());
+    }
+
+    [Fact]
+    public async Task An_answer_that_is_not_an_image_is_not_passed_on_or_kept()
+    {
+        contentType = "text/html";
+
+        var tile = await Proxy().TileAsync(5, 1, 1, CancellationToken.None);
+
+        Assert.Equal(StatusCodes.Status502BadGateway, Assert.IsType<StatusCodeHttpResult>(tile).StatusCode);
+        Assert.False(File.Exists(TileFile(5, 1, 1)));
+    }
+
+    [Fact]
+    public async Task An_image_that_is_far_too_big_is_not_passed_on_or_kept()
+    {
+        content = new byte[5_000_001];
+
+        var tile = await Proxy().TileAsync(5, 1, 1, CancellationToken.None);
+
+        Assert.Equal(StatusCodes.Status502BadGateway, Assert.IsType<StatusCodeHttpResult>(tile).StatusCode);
+        Assert.False(File.Exists(TileFile(5, 1, 1)));
     }
 
     [Fact]
