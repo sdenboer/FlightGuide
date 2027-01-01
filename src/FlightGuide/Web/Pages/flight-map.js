@@ -82,7 +82,7 @@ window.FlightMap = (() => {
     let entry = markers.get(key);
     if (!entry) {
       entry = {marker: L.marker([place.lat, place.lon], {icon: iconOf(place, look), keyboard: false}), look};
-      entry.marker.bindTooltip(place.name, {direction: 'top'});
+      entry.marker.bindTooltip(nameOf(place), {direction: 'top'});
       entry.marker.on('click', () => page.invokeMethodAsync('Picked', markers.get(key).place));
       entry.marker.addTo(map);
       markers.set(key, entry);
@@ -96,6 +96,13 @@ window.FlightMap = (() => {
     entry.marker.setOpacity(isOffRoute && !isSelected ? FADED : 1);
     entry.marker.getElement().style.filter = place.list === 'your_picks' ? YELLOW_GLOW : '';
     entry.marker.setZIndexOffset(isSelected ? 10000 : isOffRoute ? -500 : place.wikipedia ? 100 : 0);
+  }
+
+  /// As an element, because Leaflet shows a text as HTML and anyone can put HTML in a name on OpenStreetMap.
+  function nameOf(place) {
+    const name = document.createElement('span');
+    name.textContent = place.name;
+    return name;
   }
 
   /// A pin when selected, a badge when the place has an article (and the map is zoomed in), else a dot. Your picks always have their badge.
