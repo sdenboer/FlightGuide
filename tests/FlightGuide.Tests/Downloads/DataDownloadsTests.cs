@@ -122,6 +122,19 @@ public sealed class DataDownloadsTests : IDisposable
     }
 
     [Fact]
+    public void A_file_that_is_bigger_than_announced_does_not_fill_the_disk()
+    {
+        data.Pack();
+        ChangeIndex(index => index with { Files = [.. index.Files.Select(file => file with { Bytes = 10 })] });
+
+        var problem = Assert.Throws<InvalidOperationException>(() => Download(DataKind.Map));
+
+        Assert.Equal("The download is bigger than it should be.", problem.Message);
+        Assert.True(new FileInfo(data.User.Map + ".new").Length <= 10);
+        Assert.False(File.Exists(data.User.Map));
+    }
+
+    [Fact]
     public void A_name_that_points_to_another_folder_is_refused()
     {
         data.Pack();

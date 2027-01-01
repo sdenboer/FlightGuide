@@ -102,8 +102,13 @@ internal sealed class DataDownloads(HttpClient http, AppFolders folders, string 
         int read;
         while ((read = packed.Read(buffer)) > 0)
         {
-            unpacked.Write(buffer, 0, read);
             done += read;
+            if (done > bytes)
+            {
+                throw new InvalidOperationException("The download is bigger than it should be.");
+            }
+
+            unpacked.Write(buffer, 0, read);
             report(new DownloadProgress(DownloadStep.Unpacking, done, bytes));
         }
 
