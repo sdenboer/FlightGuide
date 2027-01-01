@@ -30,6 +30,7 @@ public sealed class OwnPageOnlyTests : IAsyncLifetime
         server = builder.Build();
         server.Use(OwnPageOnly.RefuseOthers(new ActivityLog(new FakeClock(), new ListLogWriter())));
         server.MapPost("/command", () => { commands++; return Results.Ok(); });
+        server.MapGet("/picture", () => Results.Ok());
         await server.StartAsync();
         address = new Uri(server.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
     }
@@ -60,6 +61,22 @@ public sealed class OwnPageOnlyTests : IAsyncLifetime
     {
         Assert.Equal(HttpStatusCode.Forbidden, await SendAsync(host, origin));
         Assert.Equal(0, commands);
+    }
+
+    [Theory]
+    [InlineData("cross-site", "no-cors", HttpStatusCode.Forbidden)]
+    [InlineData("same-site", "no-cors", HttpStatusCode.Forbidden)]
+    [InlineData("same-origin", "no-cors", HttpStatusCode.OK)]
+    [InlineData("cross-site", "navigate", HttpStatusCode.OK)]
+    public async Task A_picture_on_another_website_is_refused_and_a_link_to_flightguide_works(string site, string mode, HttpStatusCode expected)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(address, "/picture"));
+        request.Headers.Add("Sec-Fetch-Site", site);
+        request.Headers.Add("Sec-Fetch-Mode", mode);
+
+        using var answer = await browser.SendAsync(request);
+
+        Assert.Equal(expected, answer.StatusCode);
     }
 
     private async Task<HttpStatusCode> SendAsync(string host, string? origin)

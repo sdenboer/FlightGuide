@@ -15,6 +15,7 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
     private static readonly TimeSpan KeptFor = TimeSpan.FromDays(7);
 
     private readonly HttpClient http = Client(handler);
+    private readonly TileFolderLimit limit = new(folder);
 
     private static HttpClient Client(HttpMessageHandler? handler)
     {
@@ -63,7 +64,7 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
     }
 
     /// <summary>A tile that cannot be kept, because another request is just writing or reading the same one, is still shown.</summary>
-    private static async Task KeepAsync(string path, byte[] tile, CancellationToken cancel)
+    private async Task KeepAsync(string path, byte[] tile, CancellationToken cancel)
     {
         try
         {
@@ -71,6 +72,7 @@ internal sealed class TileProxy(string folder, Func<string> tileUrl, HttpMessage
             var part = path + ".part";
             await File.WriteAllBytesAsync(part, tile, cancel);
             File.Move(part, path, overwrite: true);
+            limit.TileKept();
         }
         catch (Exception inUse) when (inUse is IOException or UnauthorizedAccessException)
         {
