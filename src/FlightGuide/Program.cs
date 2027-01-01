@@ -135,7 +135,7 @@ internal static class Program
         AppDomain.CurrentDomain.ProcessExit += (_, _) => pushToTalk.Stop();
         var setup = new ClaudeDesktopSetup(instructions, folders.ClaudeToolsExe, () => settings.Current.PilotName);
 
-        var releases = new GitHubReleases(WebClient, AppVersion.Number, UpdateFolder(folders));
+        var releases = new GitHubReleases(WebClient, AppVersion.Number, UpdateFolder(folders), ReleaseSignature.PublicKey);
         var appUpdate = new AppUpdate(releases, control, log);
         if (folders.IsPortable)
         {

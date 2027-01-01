@@ -1,5 +1,4 @@
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Text.Json;
 using FlightGuide.Core.Ports.Out;
 
@@ -8,11 +7,11 @@ namespace FlightGuide.Updates;
 /// <summary>The releases on GitHub. Its "latest" leaves out drafts and pre-releases, so also the release with the data files.</summary>
 /// <param name="current">The version of this FlightGuide, such as "1.1.0".</param>
 /// <param name="updateFolder">For the download and the unpacked new version. On the same drive as the program, so the files only have to be moved.</param>
-internal sealed class GitHubReleases(HttpClient http, string current, string updateFolder) : IAppReleases
+/// <param name="publicKey">Checks the signature of a release.</param>
+internal sealed class GitHubReleases(HttpClient http, string current, string updateFolder, Func<string> publicKey) : IAppReleases
 {
     private const string LatestRelease = "https://api.github.com/repos/sdenboer/FlightGuide/releases/latest";
     private const string FolderInTheZip = "FlightGuide";
-    private const string DigestKind = "sha256:";
 
     private ReleaseZip? found;
 
@@ -33,10 +32,15 @@ internal sealed class GitHubReleases(HttpClient http, string current, string upd
         }
 
         var zipName = $"FlightGuide-{latest}.zip";
-        var zip = release.RootElement.GetProperty("assets").EnumerateArray().First(asset => asset.GetProperty("name").GetString() == zipName);
-        found = new ReleaseZip(
-            zip.GetProperty("browser_download_url").GetString()!, zip.GetProperty("size").GetInt64(), zip.GetProperty("digest").GetString()!);
-        return latest.ToString();
+        var files = release.RootElement.GetProperty("assets").EnumerateArray().ToDictionary(file => file.GetProperty("name").GetString()!);
+        if (!files.TryGetValue(zipName + ReleaseSignature.FileEnding, out var signature))
+        {
+            return null;                                         // not signed yet, so it cannot be installed
+        }
+
+        var zip = files[zipName];
+        found = new ReleaseZip(latest.ToString(), AddressOf(zip), zip.GetProperty("size").GetInt64(), AddressOf(signature));
+        return found.Version;
     }
 
     public void Download(Action<int> report)
@@ -50,10 +54,10 @@ internal sealed class GitHubReleases(HttpClient http, string current, string upd
                 response, zip, release.Bytes / 100, bytes => report((int)(bytes * 100 / release.Bytes)), CancellationToken.None).GetAwaiter().GetResult();
         }
 
-        if (DigestKind + Sha256Of(zip) != release.Digest)
+        if (!ReleaseSignature.IsValid(zip, release.Version, Read(release.SignatureAddress), publicKey()))
         {
             File.Delete(zip);
-            throw new InvalidOperationException("The download is damaged. Try again.");
+            throw new InvalidOperationException("The download is damaged or was changed. Try again.");
         }
 
         var unpacked = Path.GetDirectoryName(NewProgram)!;
@@ -76,12 +80,15 @@ internal sealed class GitHubReleases(HttpClient http, string current, string upd
         return response.EnsureSuccessStatusCode();
     }
 
-    private static string Sha256Of(string path)
+    private byte[] Read(string address)
     {
-        using var file = File.OpenRead(path);
-        return Convert.ToHexStringLower(SHA256.HashData(file));
+        using var response = Ask(address);
+        using var bytes = new MemoryStream();
+        response.Content.ReadAsStream().CopyTo(bytes);
+        return bytes.ToArray();
     }
 
-    /// <param name="Digest">"sha256:" and the checksum GitHub made of the file.</param>
-    private sealed record ReleaseZip(string Address, long Bytes, string Digest);
+    private static string AddressOf(JsonElement file) => file.GetProperty("browser_download_url").GetString()!;
+
+    private sealed record ReleaseZip(string Version, string Address, long Bytes, string SignatureAddress);
 }

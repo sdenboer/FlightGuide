@@ -34,3 +34,15 @@ keep what was online. When it stops halfway, run it again: it goes on where it w
 `undo` goes back to the version before. Users who have the newest version already keep it, until you publish a better one.
 
 New data does not need a new version of FlightGuide.
+
+## Sign a release
+
+FlightGuide only installs an update that is signed with the release key. This also needs `gh`, see above.
+
+Once: `key` makes the key and asks for a password. It makes two files:
+
+- `flightguide-release-key.pem` in your user folder is the private key. Keep a copy of it and the password in a safe place outside GitHub.
+  If you lose it, people have to download the next version by hand. Never put it in Git.
+- `src\FlightGuide\Updates\release-key.pem` is the public key. Commit it: it is built into FlightGuide.
+
+For every release: `sign v1.2.0` takes the zip from the draft on GitHub, signs it and adds the signature to the draft. Publish it after that.

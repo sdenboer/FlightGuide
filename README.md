@@ -235,7 +235,11 @@ assistants.
 2. Make a tag with the new version: `git tag vMAJOR.MINOR.PATCH`.
 3. Push the tag: `git push origin vMAJOR.MINOR.PATCH`.
 4. GitHub runs the tests, makes the zip and puts it on a draft release. If something fails, there is no draft and nothing is published.
-5. Open the draft under [Releases](https://github.com/sdenboer/FlightGuide/releases), read it and press Publish release.
+5. Sign the draft: `dotnet run --project src\FlightGuide.Builds -- sign vMAJOR.MINOR.PATCH`. It asks for the password of the release key.
+   FlightGuide does not offer or install an update without this signature.
+6. Open the draft under [Releases](https://github.com/sdenboer/FlightGuide/releases), read it and press Publish release.
+
+[The update app](src/FlightGuide.Builds/README.md) has more about the key.
 
 The data files are not part of this.
 

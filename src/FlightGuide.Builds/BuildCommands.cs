@@ -3,7 +3,7 @@ using FlightGuide.Builds.Publishing;
 namespace FlightGuide.Builds;
 
 /// <summary>What the update app can do, by the word you type.</summary>
-internal sealed class BuildCommands(AppFolders folders, DataBuilder builder, DataPublisher publisher, Func<string, bool> confirm)
+internal sealed class BuildCommands(AppFolders folders, DataBuilder builder, DataPublisher publisher, ReleaseSigning signing, Func<string, bool> confirm)
 {
     private const int Worked = 0;
     private const int Failed = 1;
@@ -19,10 +19,12 @@ internal sealed class BuildCommands(AppFolders folders, DataBuilder builder, Dat
         ("map", "Build the map from the world map file (or \"map some.osm.pbf\": from that one, into map-some.sqlite, to compare)"),
         ("publish", "Put the data files on GitHub, for all users (it asks first)"),
         ("undo", "Go back to the data files that were on GitHub before the last publish (it asks first)"),
+        ("key", "Make the key that signs releases (once)"),
+        ("sign", "Sign a draft release, such as \"sign v1.1.0\""),
     ];
 
     /// <summary>Does it and shows how it goes in the console and in data\build.log. Returns the exit code: 0 when it worked.</summary>
-    public int Run(string name, string? extract)
+    public int Run(string name, string? argument)
     {
         var logPath = folders.Writable(folders.Data, "build.log");
         Directory.CreateDirectory(folders.Data);
@@ -34,7 +36,7 @@ internal sealed class BuildCommands(AppFolders folders, DataBuilder builder, Dat
             File.AppendAllText(logPath, line + Environment.NewLine);
         }
 
-        if (WorkFor(name, extract) is not { } work)
+        if (WorkFor(name, argument) is not { } work)
         {
             Report($"Unknown command '{name}'. Use: {string.Join(", ", All.Select(command => command.Name))}.");
             return UnknownCommand;
@@ -52,17 +54,19 @@ internal sealed class BuildCommands(AppFolders folders, DataBuilder builder, Dat
         }
     }
 
-    private Action<Action<string>>? WorkFor(string name, string? extract) => name switch
+    private Action<Action<string>>? WorkFor(string name, string? argument) => name switch
     {
         "wiki" => builder.BuildWikipedia,
         "atlas" => builder.UpdateAtlasObscura,
         "fame" => builder.UpdateFame,
         "borders" => builder.BuildBorders,
         "planet" => builder.DownloadPlanet,
-        "map" when extract is not null => report => builder.BuildMapFromExtract(FindExtract(extract), report),
+        "map" when argument is not null => report => builder.BuildMapFromExtract(FindExtract(argument), report),
         "map" => builder.BuildMap,
         "publish" => report => publisher.Publish(report, confirm),
         "undo" => report => publisher.Undo(report, confirm),
+        "key" => signing.CreateKey,
+        "sign" => report => signing.Sign(argument, report),
         _ => null,
     };
 

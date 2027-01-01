@@ -57,6 +57,8 @@
     <!-- Embedded below, so they do not have to be beside the exe as well. -->
     <Content Remove="Data\*.json" />
     <EmbeddedResource Include="Data\filter-catalog.json" LogicalName="FlightGuide.Data.filter-catalog.json" />
+    <!-- Checks the signature of an update. FlightGuide.Builds makes it, with the command "key". -->
+    <EmbeddedResource Include="Updates\*.pem" LogicalName="FlightGuide.Updates.%(Filename)%(Extension)" />
     <!-- All numbers and lists of the fame score. -->
     <EmbeddedResource Include="Data\fame.json" LogicalName="FlightGuide.Data.fame.json" />
     <EmbeddedResource Include="Data\languages.json" LogicalName="FlightGuide.Data.languages.json" />
