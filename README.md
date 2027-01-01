@@ -231,8 +231,11 @@ assistants.
 
 ## Release it
 
-1. On an up-to-date `master`, push a tag with the new version: `git tag vMAJOR.MINOR.PATCH`, then `git push origin vMAJOR.MINOR.PATCH`.
-2. GitHub runs the tests, makes the zip and puts it on a draft release. Read it on the Releases page and publish it.
+1. Push `master`: `git push origin master`. Wait until the Test run under [Actions](https://github.com/sdenboer/FlightGuide/actions) is green.
+2. Make a tag with the new version: `git tag vMAJOR.MINOR.PATCH`.
+3. Push the tag: `git push origin vMAJOR.MINOR.PATCH`.
+4. GitHub runs the tests, makes the zip and puts it on a draft release. If something fails, there is no draft and nothing is published.
+5. Open the draft under [Releases](https://github.com/sdenboer/FlightGuide/releases), read it and press Publish release.
 
 The data files are not part of this.
 
